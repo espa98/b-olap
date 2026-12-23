@@ -1,15 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
-import { SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
+import { menuGroup, SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
 import { api, ApiError } from './api.ts';
 import { Bm151 } from './screens/Bm151.tsx';
 import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
 import { Bm661 } from './screens/Bm661.tsx';
+import { Bm552, Bm553, Bm554, Bm555, Bm556, Bm557, Bm558, Bm559, Bm572, Bm574, Bm575 } from './screens/pos.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
 
-const PAGES = { bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661 };
+const PAGES = { bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661,
+  bm552: Bm552, bm553: Bm553, bm554: Bm554, bm555: Bm555, bm556: Bm556, bm557: Bm557, bm558: Bm558, bm559: Bm559,
+  bm572: Bm572, bm574: Bm574, bm575: Bm575 };
 
 export function App() {
   const client = useQueryClient();
@@ -75,13 +78,16 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-4 bg-blue-900 px-3 py-2 text-white">
         <strong>B-OLAP</strong>
-        <nav className="flex flex-wrap gap-x-3">
-          <span className="text-blue-200">판매관리</span>
-          {me.menu.map((id) => (
-            <button key={id} type="button" className="cursor-pointer hover:underline" onClick={() => open(id)}>
-              {SCREENS[id].title}
-            </button>
-          ))}
+        <nav className="flex flex-wrap items-center gap-x-3">
+          {me.menu.map((id, i) => {
+            const group = menuGroup(SCREENS[id].progId);
+            return (
+              <span key={id} className="flex gap-3">
+                {(i === 0 || menuGroup(SCREENS[me.menu[i - 1]].progId) !== group) && <span className="text-blue-200">{group}</span>}
+                <button type="button" className="cursor-pointer hover:underline" onClick={() => open(id)}>{SCREENS[id].title}</button>
+              </span>
+            );
+          })}
         </nav>
         {me.source === 'sample' && <span className="rounded bg-orange-500 px-2">샘플 데이터</span>}
         <span className="ml-auto">{me.name}</span>

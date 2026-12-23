@@ -7,10 +7,21 @@ import type { Warehouse } from './etl/warehouse.ts';
 export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean }> = {
   bm151: { duckdb: true },
   bm152: { duckdb: true },
-  bm654: { duckdb: true },
-  bm661: { duckdb: true },
   bm651: { duckdb: true },
+  bm654: { duckdb: true },
   bm659: { duckdb: true },
+  bm661: { duckdb: true },
+  bm552: { duckdb: false },
+  bm553: { duckdb: false },
+  bm554: { duckdb: false },
+  bm555: { duckdb: false },
+  bm556: { duckdb: false },
+  bm557: { duckdb: false },
+  bm558: { duckdb: false },
+  bm559: { duckdb: false },
+  bm572: { duckdb: false },
+  bm574: { duckdb: false },
+  bm575: { duckdb: false },
 };
 
 export async function route(

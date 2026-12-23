@@ -1,30 +1,10 @@
 // 시범 화면 3개의 조회. SQL은 Specs의 추출 결과를 바탕으로 표준 SQL로 다듬은 것.
-import { z } from 'zod';
 import { ALL_BRANCHES, ratio, type Row, type ScreenId } from '../shared/screens.ts';
 import { HttpError, requireBranch, type User } from './auth.ts';
-import type { DataSource, Params } from './db/source.ts';
+import { base, branchCond, code, define, period, pubCode, text, type Report } from './report-kit.ts';
+import { POS_REPORTS } from './reports-pos.ts';
 
-export const MAX_DAYS = 366; // (제안) 화면별 조회 기간 상한
-
-const date = z.string().regex(/^\d{8}$/, '날짜 형식은 yyyymmdd').refine((s) => !Number.isNaN(toTime(s)), '없는 날짜입니다');
-function toTime(s: string) {
-  const d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
-  return d.getUTCMonth() === +s.slice(4, 6) - 1 ? d.getTime() : NaN;
-}
-const code = z.string().regex(/^\w{1,20}$/);
-const text = z.string().max(50).default('');
-/** 출판사코드. 상품·출판사 정보가 없는 판매는 '-'로 묶는다 */
-const pubCode = z.union([code, z.literal('-')]);
-
-function period<T extends z.ZodRawShape>(shape: T) {
-  return z.object({ from: date, to: date, ...shape }).superRefine((v, ctx) => {
-    const { from, to } = v as unknown as { from: string; to: string };
-    if (from > to) ctx.addIssue({ code: 'custom', message: '판매일자를 확인하세요' });
-    else if ((toTime(to) - toTime(from)) / 86_400_000 >= MAX_DAYS) {
-      ctx.addIssue({ code: 'custom', message: `이 화면은 최대 ${MAX_DAYS}일까지 조회할 수 있습니다` });
-    }
-  });
-}
+export { MAX_DAYS, type Report } from './report-kit.ts';
 
 const SALES = '(select * from salede union all select * from tsalede)';
 
@@ -62,8 +42,6 @@ const goodsReport = (where: string, pubFilter = '') => `
   group by ${PUBNAME}, ${GOODSNAME}, g.writer, g.price
   order by goodsname, pubname, writer`;
 
-/** 지점 조건. "전 지점"(200)이면 지점으로 거르지 않는다(담당자 확인 2026-12-23) */
-const branchCond = (branch: string, col = 'branchcode') => (branch === ALL_BRANCHES ? '' : `${col} = :branchCode and `);
 const branchBiz = (branch: string) => `${branchCond(branch)}bizcode = :bizCode`;
 /** 지점만 거르는 조건(전 지점이면 조건 없음) */
 const branchOnly = (branch: string) => (branch === ALL_BRANCHES ? '1 = 1' : 'branchcode = :branchCode');
@@ -82,19 +60,8 @@ function pivotBranches(user: User) {
 /** 이름이 비어 있는 매입처는 매입처코드로 대신한다(담당자 확인 2026-12-23) */
 const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), ${code})`;
 
-export interface Report {
-  screen: ScreenId;
-  params: z.ZodType;
-  run(source: DataSource, user: User, params: any): Promise<Row[]>;
-}
-
-const define = <S extends z.ZodType>(screen: ScreenId, params: S, run: (source: DataSource, user: User, p: z.infer<S>) => Promise<Row[]>): Report => ({
-  screen, params, run,
-});
-
-const base = (p: { from: string; to: string }): Params => ({ fromDate: p.from, toDate: p.to });
-
 export const REPORTS: Record<string, Report> = {
+  ...POS_REPORTS,
   // ── uBM659 상품별 판매현황 ──
   'bm659': define('bm659', period({ branch: code, bizName: text, bizCode: code.optional(), kind: code }), async (source, user, p) => {
     requireBranch(user, p.branch, { allowAll: true });

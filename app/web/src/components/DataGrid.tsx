@@ -49,7 +49,13 @@ export function DataGrid(props: {
     () => (props.rows.length && !props.noTotals ? [totals(props.columns, props.rows)] : []),
     [props.columns, props.rows, props.noTotals],
   );
-  const rowClassRules = useMemo(() => ({ 'row-selected': (p: { data?: Row }) => !!p.data && p.data === selected.current }), []);
+  const rowClassRules = useMemo(
+    () => ({
+      'row-selected': (p: { data?: Row }) => !!p.data && p.data === selected.current,
+      'row-red': (p: { data?: Row }) => p.data?.tone === 'red',
+    }),
+    [],
+  );
   useEffect(() => void grid.current?.api?.redrawRows(), [props.selected]);
 
   return (

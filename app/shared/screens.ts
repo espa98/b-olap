@@ -98,6 +98,79 @@ export const COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 전표·정산 화면 (1단계 2번 묶음) ──
+const money = (field: string, header: string, group?: string, width = 100) => c(field, header, 'money', width, { group, ...sum });
+const qty = (field: string, header: string, width = 80) => c(field, header, 'qty', width, sum);
+const RECEIVED = '받은금액';
+const REPAID = '환불금액';
+const received = (mileage: string): Column[] => [
+  money('cash_money', '현금', RECEIVED), money('card_money', '카드', RECEIVED), money('coupon_money', '상품권', RECEIVED),
+  money('exchange_money', '교환권', RECEIVED), money('mileage_money', mileage, RECEIVED), money('coupon1_money', '기프트', RECEIVED),
+  money('coupon2_money', '모바일', RECEIVED),
+];
+const repaid: Column[] = [
+  money('cash_repay', '현금', REPAID), money('card_repay', '카드', REPAID), money('coupon_repay', '상품권', REPAID),
+  money('exchange_repay', '교환권', REPAID), money('mileage_repay', '적립금', REPAID), money('coupon1_repay', '기프트', REPAID),
+  money('coupon2_repay', '모바일', REPAID), money('return_money', '거스름돈'),
+];
+const salesHead: Column[] = [money('sale_money', '판매금액', undefined, 110), money('discount', '할인금액'), money('dc_money', '실판매액', undefined, 110)];
+const posColumns: Column[] = [
+  c('item', '항목', 'text', 130),
+  ...[1, 2, 3, 4, 5].flatMap((i) => [
+    c(`c${i}`, '건수', 'qty', 60, { group: `제${i}포스` }),
+    c(`m${i}`, '금액', 'money', 100, { group: `제${i}포스` }),
+  ]),
+  c('ct', '건수', 'qty', 70, { group: '합계' }),
+  c('mt', '금액', 'money', 110, { group: '합계' }),
+];
+const dateCol = c('sale_date', '판매일자', 'code', 100);
+const bookCols: Column[] = [c('pubname', '출판사명', 'text', 130), c('goodsname', '도서명', 'text', 220), c('writer', '저자명', 'text', 100)];
+const empCol = c('emp_name', '담당자', 'text', 90);
+const cardColumns = (withTotals: boolean): Column[] => {
+  const t = withTotals ? sum : {};
+  return [
+    c('cardname', '카드사명', 'text', 150), c('inputcnt', '건수', 'qty', 70, t), c('supply', '공급가액', 'money', 110, t),
+    c('vat', '부가세액', 'money', 100, t), c('taxfree', '면세금액', 'money', 100, t), c('total', '매출금액', 'money', 120, t),
+  ];
+};
+
+export const POS_COLUMNS = {
+  bm552: posColumns,
+  bm553: [c('pos_no', 'POS NO', 'text', 80), ...salesHead, ...received('적립금'), ...repaid],
+  bm554: [rowno, c('sale_time', '판매시간', 'code', 90), ...salesHead, ...received('적립금'), ...repaid],
+  bm554Items: [
+    rowno, ...bookCols, c('price', '정가', 'money', 80), c('dc_price', '판매가', 'money', 80), qty('ea', '수량', 60),
+    money('sale_money', '판매금액'), money('discount', '할인금액'), c('note', '비고', 'code', 60),
+  ],
+  bm555: [c('sale_date', '판매일자', 'text', 100), ...salesHead, ...received('마일리지')],
+  bm556: [
+    rowno, dateCol, ...bookCols, c('goods_price', '정가', 'money', 80), c('price', '판매가', 'money', 80),
+    c('ea', '판매수량', 'qty', 80), empCol,
+  ],
+  bm557: [
+    rowno, dateCol, c('pos_no', '포스번호', 'code', 80), c('sale_time', '취소시간', 'code', 80), ...bookCols,
+    c('goods_price', '정가', 'money', 80), c('price', '판매가', 'money', 80), c('ea', '판매수량', 'qty', 80), empCol,
+  ],
+  bm558: [
+    rowno, c('sale_date', '판매일자', 'text', 100), c('pos_no', '포스번호', 'code', 80), c('sale_time', '반품시간', 'code', 80),
+    ...bookCols, c('price', '정가', 'money', 80), c('dc_price', '판매가', 'money', 80), qty('ea', '수량', 70), money('sale_money', '반품금액'), empCol,
+  ],
+  bm559: [
+    rowno, c('sale_date', '판매일자', 'text', 100), c('pos_no', '포스번호', 'code', 80), c('sale_time', '판매시간', 'code', 80),
+    c('goodsname', '도서명', 'text', 220), c('price', '정가', 'money', 80), money('dc_price', '판매가'), qty('ea', '판매수량'),
+    money('sale_money', '판매금액'), empCol,
+  ],
+  bm572: posColumns,
+  bm574: [
+    c('hour', '시간대', 'text', 100), qty('sale_count', '고객수', 70), money('cash_money', '현금'), money('card_money', '신용카드'),
+    money('coupon_money', '상품권'), money('mileage_money', '적립금'), money('exchange_money', '교환권'),
+    money('coupon1_money', '기프트사용'), money('coupon2_money', '모바일상품권'), money('easypay_money', '간편결제'),
+    money('sale_money', '판매금액', undefined, 110), money('discount_money', '할인금액'), money('dc_money', '실판매액', undefined, 110),
+  ],
+  bm575: cardColumns(true),
+  bm575Cash: cardColumns(false),
+} satisfies Record<string, Column[]>;
+
 /** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
 export const isAllKind = (k: { kind: string; name: string }) => k.kind === '0' || k.name.trim() === '전체';
 /** 서버로 보내는 구분 값. 서버는 '0'이면 구분 조건을 붙이지 않는다 */
@@ -137,7 +210,8 @@ export function totals(columns: Column[], rows: Row[]): Row {
   const out: Row = {};
   for (const col of columns) {
     // 값이 모두 비어 있으면(가려진 열) 합계도 비운다
-    if (col.total === 'sum') out[col.field] = rows.every((r) => r[col.field] == null) ? null : rows.reduce((a, r) => a + Number(r[col.field] ?? 0), 0);
+    // `nosum` 행(취소 줄)은 합계에서 뺀다
+    if (col.total === 'sum') out[col.field] = rows.every((r) => r[col.field] == null) ? null : rows.reduce((a, r) => a + (r.nosum ? 0 : Number(r[col.field] ?? 0)), 0);
   }
   for (const col of columns) if (typeof col.total === 'function') out[col.field] = col.total(out);
   const label = columns.find((x) => x.type === 'text');
@@ -152,7 +226,20 @@ export const SCREENS = {
   bm654: { progId: '4112', title: '출판사별 판매현황(II)' },
   bm659: { progId: '4115', title: '상품별 판매현황' },
   bm661: { progId: '4117', title: '매입처별 집계현황' },
+  bm552: { progId: '4202', title: '포스별 정산현황' },
+  bm553: { progId: '4203', title: '시간대별 집계현황' },
+  bm554: { progId: '4204', title: '시간대별 판매현황' },
+  bm555: { progId: '4205', title: '일자별 집계현황' },
+  bm556: { progId: '4206', title: '매가변경현황' },
+  bm557: { progId: '4207', title: '판매취소현황' },
+  bm558: { progId: '4208', title: '판매반입현황' },
+  bm559: { progId: '4209', title: '임시판매현황' },
+  bm572: { progId: '4402', title: '포스별 정산현황' },
+  bm574: { progId: '4404', title: '시간대별 정산현황' },
+  bm575: { progId: '4405', title: '포스별 신용거래현황' },
 } as const;
+/** 메뉴 묶음: 프로그램 번호 앞 두 자리 */
+export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : '판매관리');
 export type ScreenId = keyof typeof SCREENS;
 export const ALL_BRANCHES = '200';
 

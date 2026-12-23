@@ -13,6 +13,7 @@ import { nextRun } from '../server/etl/schedule.ts';
 import { TABLES, type TableConfig } from '../server/etl/tables.ts';
 import { openWarehouse } from '../server/etl/warehouse.ts';
 import { REPORTS } from '../server/reports.ts';
+import { SCREEN_ROUTING } from '../server/router.ts';
 import { openWebDb } from '../server/webdb.ts';
 
 const today = new Date(2026, 11, 13);
@@ -66,7 +67,8 @@ test('초기 적재: 기준일(전날)까지만 받고, 모든 화면 조회가 
   const all = { ...period, branch: '201', bizName: '', pubName: '', kind: '4', bizCode: first.bizcode, pubCode: pub.pubcode };
   const warehouse = openWarehouse(dir);
   const target = (await warehouse.current())!.source;
-  for (const [path, report] of Object.entries(REPORTS)) {
+  // 저장소를 쓰는 화면만 비교한다
+  for (const [path, report] of Object.entries(REPORTS).filter(([, r]) => SCREEN_ROUTING[r.screen].duckdb)) {
     // 매입처별 집계 상세는 그 매입처의 제작사로 조회해야 결과가 있다
     const own = path === 'bm661/goods' ? (await REPORTS.bm661.run(source, user, { ...all, kind: '0' }))[0] : undefined;
     const params = { ...all, kind: path === 'bm651' || own ? '0' : '4', ...(own ? { bizCode: own.bizcode, pubCode: own.pubcode } : {}) };
