@@ -50,7 +50,7 @@ export function Bm151({ me, active }: { me: Me; active: boolean }) {
   return (
     <>
       <ConditionBar active={active} onSearch={onSearch}>
-        <BranchSelect me={me} value={branch} onChange={setBranch} />
+        <BranchSelect me={me} value={branch} onChange={setBranch} allowAll />
         <CodeField target="biz" value={biz} onChange={setBiz} />
         <Period from={from} to={to} onFrom={setFrom} onTo={setTo} />
       </ConditionBar>

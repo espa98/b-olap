@@ -28,7 +28,7 @@ export function Bm659({ me, active }: { me: Me; active: boolean }) {
   return (
     <>
       <ConditionBar active={active} onSearch={onSearch}>
-        <BranchSelect me={me} value={branch} onChange={setBranch} />
+        <BranchSelect me={me} value={branch} onChange={setBranch} allowAll />
         <Period from={from} to={to} onFrom={setFrom} onTo={setTo} />
         <CodeField target="biz" value={biz} onChange={setBiz} />
         <Field label="구분">

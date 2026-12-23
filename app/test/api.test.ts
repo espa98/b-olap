@@ -80,7 +80,22 @@ test('입력 검증', async () => {
   assert.equal(await bad({ from: '20260231', to: '20261201' }), 400);
   assert.equal(await bad({ from: '20240101', to: '20261201' }), 400);
   assert.equal(await bad({ from: "2026' or", to: '20261201' }), 400);
-  assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch: '200' })).status, 400, '전 지점 미지원 화면');
+  assert.equal((await get((await login('branch')).cookie, 'reports/bm151', { ...PERIOD, branch: '200' })).status, 403, '전 지점은 권한이 있는 사용자만');
+});
+
+test('전 지점: 상품별·매입처별 현황이 모든 지점을 합산하고, 상세 합계가 목록과 같다 (담당자 확인)', async () => {
+  const { cookie } = await login('hq');
+  const all = { ...PERIOD, branch: '200' };
+  const main = (await get(cookie, 'reports/bm151', all)).body.rows;
+  assert.equal(sum(main, 'sale_ea'), await scalar(bothTables('sum(ea)', `${inPeriod} and salediv_flag in ('1','2')`)));
+  const biz = main[0];
+  const pubs = (await get(cookie, 'reports/bm151/pubs', { ...all, bizCode: String(biz.bizcode) })).body.rows;
+  assert.equal(sum(pubs, 'sale_price'), Number(biz.sale_price), '출판사별 합계 = 목록 금액');
+  assert.equal(sum(pubs, 'sale_ea'), Number(biz.sale_ea));
+  const goods = (await get(cookie, 'reports/bm151/goods', { ...all, bizCode: String(biz.bizcode), pubCode: String(pubs[0].pubcode) })).body.rows;
+  assert.equal(sum(goods, 'sale_price'), Number(pubs[0].sale_price), '도서별 합계 = 출판사 행');
+  const one = (await get(cookie, 'reports/bm659', { ...all, bizName: '', kind: '0' })).body.rows;
+  assert.ok(one.length > 0, '전체 구분 + 전 지점');
 });
 
 test('uBM151: 목록 합계가 원자료와 같고, 상세 합계가 목록 행과 같다', async () => {
@@ -140,4 +155,6 @@ test('uBM659: 도서(구분 1)는 나오지 않고 합계가 원자료와 같다
   );
   assert.equal(sum(rows, 'sale_money'), expected);
   assert.equal((await get(cookie, 'reports/bm659', { ...q, kind: '1' })).body.rows.length, 0);
+  const everything = (await get(cookie, 'reports/bm659', { ...q, kind: '0' })).body.rows;
+  assert.ok(everything.length > rows.length, '구분 "전체"는 구분 조건 없이 조회(도서 제외는 원본과 같음)');
 });

@@ -26,11 +26,11 @@ function period<T extends z.ZodRawShape>(shape: T) {
 
 const SALES = '(select * from salede union all select * from tsalede)';
 
-/** 매입처 → 출판사/도서 집계 (uBM151, uBM652). trunc 여부는 원본 쿼리를 따른다 */
-const salesByGoods = (where: string, trunc: boolean, extraColumns = '') => `
+/** 매입처 → 출판사/도서 집계 (uBM151, uBM652). 매입가액은 행마다 소수점을 버리고 합산한다(담당자 확인 2026-12-23) */
+const salesByGoods = (where: string, extraColumns = '') => `
   select ${extraColumns} goodscode, sum(ea) as sale_ea, sum(ea * price) as sale_price,
          sum((ea * price) - (ea * dc_price)) as sale_discount, sum(ea * dc_price) as sale_cost,
-         sum(${trunc ? 'trunc(ea * price * buy_rate * 0.01)' : 'ea * price * buy_rate * 0.01'}) as sale_buy
+         sum(trunc(ea * price * buy_rate * 0.01)) as sale_buy
   from ${SALES} t
   where ${where} and sale_date between :fromDate and :toDate and salediv_flag in ('1', '2')
   group by ${extraColumns} goodscode`;
@@ -38,21 +38,33 @@ const salesByGoods = (where: string, trunc: boolean, extraColumns = '') => `
 const SUMS = `sum(s.sale_ea) as sale_ea, sum(s.sale_price) as sale_price, sum(s.sale_discount) as sale_discount,
   sum(s.sale_cost) as sale_cost, sum(s.sale_buy) as sale_buy`;
 
-const pubReport = (where: string, trunc = false) => `
-  select g.pubcode, p.name as pubname, ${SUMS}
-  from goods g, pub p, (${salesByGoods(where, trunc)}) s
-  where g.pubcode = p.pubcode and s.goodscode = g.goodscode
-  group by p.name, g.pubcode
-  order by pubname, g.pubcode`;
+/** 상품·출판사 정보가 없는 판매도 빼지 않는다: 목록과 상세 합계가 항상 같아야 함(담당자 확인 2026-12-23) */
+const NO_PUB = '(미등록)';
+const NO_PUBCODE = '-';
+const joins = (sales: string) =>
+  `(${sales}) s left join goods g on g.goodscode = s.goodscode left join pub p on p.pubcode = g.pubcode`;
+const PUBNAME = `coalesce(p.name, '${NO_PUB}')`;
+const PUBCODE = `coalesce(g.pubcode, '${NO_PUBCODE}')`;
+const GOODSNAME = 'coalesce(g.name, s.goodscode)';
 
-const goodsReport = (where: string, trunc: boolean, pubFilter = '') => `
-  select g.name as goodsname, p.name as pubname, g.writer, g.price, ${SUMS}
-  from goods g, pub p, (${salesByGoods(where, trunc)}) s
-  where g.pubcode = p.pubcode and s.goodscode = g.goodscode ${pubFilter}
-  group by p.name, g.name, g.writer, g.price
+const pubReport = (where: string) => `
+  select ${PUBCODE} as pubcode, ${PUBNAME} as pubname, ${SUMS}
+  from ${joins(salesByGoods(where))}
+  group by ${PUBNAME}, ${PUBCODE}
+  order by pubname, pubcode`;
+
+const goodsReport = (where: string, pubFilter = '') => `
+  select ${GOODSNAME} as goodsname, ${PUBNAME} as pubname, g.writer, g.price, ${SUMS}
+  from ${joins(salesByGoods(where))}
+  ${pubFilter ? `where ${PUBCODE} = :pubCode` : ''}
+  group by ${PUBNAME}, ${GOODSNAME}, g.writer, g.price
   order by goodsname, pubname, writer`;
 
-const BRANCH_BIZ = 'branchcode = :branchCode and bizcode = :bizCode';
+/** 지점 조건. "전 지점"(200)이면 지점으로 거르지 않는다(담당자 확인 2026-12-23) */
+const branchCond = (branch: string, col = 'branchcode') => (branch === ALL_BRANCHES ? '' : `${col} = :branchCode and `);
+const branchBiz = (branch: string) => `${branchCond(branch)}bizcode = :bizCode`;
+/** 이름이 비어 있는 매입처는 매입처코드로 대신한다(담당자 확인 2026-12-23) */
+const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), ${code})`;
 
 export interface Report {
   screen: ScreenId;
@@ -69,15 +81,19 @@ const base = (p: { from: string; to: string }): Params => ({ fromDate: p.from, t
 export const REPORTS: Record<string, Report> = {
   // ── uBM659 상품별 판매현황 ──
   'bm659': define('bm659', period({ branch: code, bizName: text, bizCode: code.optional(), kind: code }), async (source, user, p) => {
-    requireBranch(user, p.branch);
+    requireBranch(user, p.branch, { allowAll: true });
+    const name = bizName('b.name', 's.bizcode');
     return source.query(
-      `select g.goodscode, g.barcode, g.name as goodsname, p.name as pubname, g.pubcode, b.name as bizname,
+      `select g.goodscode, g.barcode, g.name as goodsname, p.name as pubname, g.pubcode, ${name} as bizname,
               s.bizcode, s.dc_price, s.buy_rate, sum(s.ea) as sale_ea, sum(s.sale_money) as sale_money
-       from ${SALES} s, goods g, pub p, biz b
-       where s.salediv_flag in ('1', '2') and s.goodscode = g.goodscode and g.pubcode = p.pubcode
-         and s.bizcode = b.bizcode and s.branchcode = :branchCode and s.sale_date between :fromDate and :toDate
-         and ${p.bizCode ? 's.bizcode = :bizCode' : "b.name like '%' || :bizName || '%'"} and g.book_or_not = :kind and g.book_or_not <> '1'
-       group by g.goodscode, g.barcode, g.name, p.name, g.pubcode, b.name, s.bizcode, s.dc_price, s.buy_rate
+       from ${SALES} s
+       join goods g on s.goodscode = g.goodscode
+       join pub p on g.pubcode = p.pubcode
+       left join biz b on s.bizcode = b.bizcode
+       where s.salediv_flag in ('1', '2') and ${branchCond(p.branch, 's.branchcode')}s.sale_date between :fromDate and :toDate
+         and ${p.bizCode ? 's.bizcode = :bizCode' : `${name} like '%' || :bizName || '%'`}
+         ${p.kind === '0' ? '' : 'and g.book_or_not = :kind'} and g.book_or_not <> '1'
+       group by g.goodscode, g.barcode, g.name, p.name, g.pubcode, ${name}, s.bizcode, s.dc_price, s.buy_rate
        order by goodsname, pubname, bizname, s.dc_price, s.buy_rate`,
       { ...base(p), branchCode: p.branch, bizName: p.bizName, bizCode: p.bizCode ?? '', kind: p.kind },
     );
@@ -85,51 +101,50 @@ export const REPORTS: Record<string, Report> = {
 
   // ── uBM151 매입처별 판매현황 ──
   'bm151': define('bm151', period({ branch: code, bizName: text, bizCode: code.optional() }), async (source, user, p) => {
-    requireBranch(user, p.branch);
-    const name = p.bizCode ? 'where s.bizcode = :bizCode' : p.bizName.trim() ? "where b.name like '%' || :bizName || '%'" : '';
+    requireBranch(user, p.branch, { allowAll: true });
+    const shown = bizName('b.name', 's.bizcode');
+    const name = p.bizCode ? 'where s.bizcode = :bizCode' : p.bizName.trim() ? `where ${shown} like '%' || :bizName || '%'` : '';
     return source.query(
-      `select coalesce(b.name, s.bizcode) as bizname, s.bizcode, sum(s.sale_ea) as sale_ea,
+      `select ${shown} as bizname, s.bizcode, sum(s.sale_ea) as sale_ea,
               sum(s.sale_price) as sale_price, sum(s.sale_discount) as sale_discount, sum(s.sale_cost) as sale_cost
        from (select bizcode, sum(ea) as sale_ea, sum(ea * price) as sale_price,
                     sum((ea * price) - (ea * dc_price)) as sale_discount, sum(ea * dc_price) as sale_cost
              from ${SALES} t
-             where branchcode = :branchCode and sale_date between :fromDate and :toDate and salediv_flag in ('1', '2')
+             where ${branchCond(p.branch)}sale_date between :fromDate and :toDate and salediv_flag in ('1', '2')
              group by bizcode) s
        left join biz b on s.bizcode = b.bizcode
        ${name}
-       group by b.name, s.bizcode
-       order by b.name, s.bizcode`,
+       group by ${shown}, s.bizcode
+       order by bizname, s.bizcode`,
       { ...base(p), branchCode: p.branch, bizName: p.bizName, bizCode: p.bizCode ?? '' },
     );
   }),
   'bm151/pubs': define('bm151', period({ branch: code, bizCode: code }), async (source, user, p) => {
-    requireBranch(user, p.branch);
-    return source.query(pubReport(BRANCH_BIZ), { ...base(p), branchCode: p.branch, bizCode: p.bizCode });
+    requireBranch(user, p.branch, { allowAll: true });
+    return source.query(pubReport(branchBiz(p.branch)), { ...base(p), branchCode: p.branch, bizCode: p.bizCode });
   }),
   'bm151/goods': define('bm151', period({ branch: code, bizCode: code, pubCode: code }), async (source, user, p) => {
-    requireBranch(user, p.branch);
-    return source.query(goodsReport(BRANCH_BIZ, false, 'and p.pubcode = :pubCode'), {
+    requireBranch(user, p.branch, { allowAll: true });
+    return source.query(goodsReport(branchBiz(p.branch), 'pub'), {
       ...base(p), branchCode: p.branch, bizCode: p.bizCode, pubCode: p.pubCode,
     });
   }),
   /** 엑셀용: 원본은 행마다 다시 조회한다. 여기서는 출판사·도서를 한 번에 읽는다 */
   'bm151/export': define('bm151', period({ branch: code }), async (source, user, p) => {
-    requireBranch(user, p.branch);
-    const sales = salesByGoods('branchcode = :branchCode', false, 'bizcode,');
+    requireBranch(user, p.branch, { allowAll: true });
+    const sales = salesByGoods(branchCond(p.branch).replace(/ and $/, '') || '1 = 1', 'bizcode,');
     const params = { ...base(p), branchCode: p.branch };
     const pubs = await source.query(
-      `select s.bizcode, g.pubcode, p.name as pubname, ${SUMS}
-       from goods g, pub p, (${sales}) s
-       where g.pubcode = p.pubcode and s.goodscode = g.goodscode
-       group by s.bizcode, p.name, g.pubcode order by s.bizcode, pubname, g.pubcode`,
+      `select s.bizcode, ${PUBCODE} as pubcode, ${PUBNAME} as pubname, ${SUMS}
+       from ${joins(sales)}
+       group by s.bizcode, ${PUBNAME}, ${PUBCODE} order by s.bizcode, pubname, pubcode`,
       params,
     );
     const goods = await source.query(
-      `select s.bizcode, g.pubcode, g.name as goodsname, p.name as pubname, g.writer, g.price, ${SUMS}
-       from goods g, pub p, (${sales}) s
-       where g.pubcode = p.pubcode and s.goodscode = g.goodscode
-       group by s.bizcode, g.pubcode, p.name, g.name, g.writer, g.price
-       order by s.bizcode, g.pubcode, goodsname, pubname, writer`,
+      `select s.bizcode, ${PUBCODE} as pubcode, ${GOODSNAME} as goodsname, ${PUBNAME} as pubname, g.writer, g.price, ${SUMS}
+       from ${joins(sales)}
+       group by s.bizcode, ${PUBCODE}, ${PUBNAME}, ${GOODSNAME}, g.writer, g.price
+       order by s.bizcode, pubcode, goodsname, pubname, writer`,
       params,
     );
     return [...pubs.map((r) => ({ ...r, level: 'pub' })), ...goods.map((r) => ({ ...r, level: 'goods' }))];
@@ -139,21 +154,22 @@ export const REPORTS: Record<string, Report> = {
   'bm651': define('bm651', period({ branch: code, kind: code, bizName: text, bizCode: code.optional() }), async (source, user, p) => {
     requireBranch(user, p.branch, { allowAll: true });
     const all = p.branch === ALL_BRANCHES;
+    const shown = bizName('z.name', 's.bizcode');
     const rows = await source.query(
-      `select b.branchcode, b.nickname as branchname, z.name as bizname, z.bizcode, ${SUMS}
-       from biz z, branch b,
-            (select s.branchcode, s.bizcode, sum(s.ea) as sale_ea, sum(s.ea * s.price) as sale_price,
+      `select b.branchcode, b.nickname as branchname, ${shown} as bizname, s.bizcode, ${SUMS}
+       from (select s.branchcode, s.bizcode, sum(s.ea) as sale_ea, sum(s.ea * s.price) as sale_price,
                     sum((s.ea * s.price) - (s.ea * s.dc_price)) as sale_discount, sum(s.ea * s.dc_price) as sale_cost,
                     sum(trunc(s.ea * s.price * s.buy_rate * 0.01)) as sale_buy
-             from ${SALES} s, goods g
-             where s.goodscode = g.goodscode and s.sale_date between :fromDate and :toDate and s.salediv_flag in ('1', '2')
+             from ${SALES} s left join goods g on s.goodscode = g.goodscode
+             where s.sale_date between :fromDate and :toDate and s.salediv_flag in ('1', '2')
                ${all ? '' : 'and s.branchcode = :branchCode'}
                ${p.kind === '0' ? '' : 'and g.book_or_not = :kind'}
              group by s.branchcode, s.bizcode) s
-       where b.branchcode = s.branchcode and z.bizcode = s.bizcode
-         ${p.bizCode ? 'and z.bizcode = :bizCode' : p.bizName.trim() ? "and z.name like '%' || :bizName || '%'" : ''}
-       group by b.branchcode, b.nickname, z.name, z.bizcode
-       order by z.name, z.bizcode, b.branchcode`,
+       join branch b on b.branchcode = s.branchcode
+       left join biz z on z.bizcode = s.bizcode
+       ${p.bizCode ? 'where s.bizcode = :bizCode' : p.bizName.trim() ? `where ${shown} like '%' || :bizName || '%'` : ''}
+       group by b.branchcode, b.nickname, ${shown}, s.bizcode
+       order by bizname, s.bizcode, b.branchcode`,
       { ...base(p), branchCode: p.branch, kind: p.kind, bizName: p.bizName, bizCode: p.bizCode ?? '' },
     );
     return rows.map((r) => ({
@@ -165,11 +181,11 @@ export const REPORTS: Record<string, Report> = {
   // uBM652 상세 팝업: 출판사별(trunc 없음) / 도서별(trunc 있음) — 원본과 같음
   'bm651/pubs': define('bm651', period({ branch: code, bizCode: code }), async (source, user, p) => {
     requireBranch(user, p.branch);
-    return source.query(pubReport(BRANCH_BIZ), { ...base(p), branchCode: p.branch, bizCode: p.bizCode });
+    return source.query(pubReport(branchBiz(p.branch)), { ...base(p), branchCode: p.branch, bizCode: p.bizCode });
   }),
   'bm651/goods': define('bm651', period({ branch: code, bizCode: code }), async (source, user, p) => {
     requireBranch(user, p.branch);
-    return source.query(goodsReport(BRANCH_BIZ, true), { ...base(p), branchCode: p.branch, bizCode: p.bizCode });
+    return source.query(goodsReport(branchBiz(p.branch)), { ...base(p), branchCode: p.branch, bizCode: p.bizCode });
   }),
   // uBM653 상세 팝업: 지점이 열. 세로 결과를 조회해 여기서 펼친다(FR-GRD-13).
   // 원본은 지점 권한을 보지 않지만, 웹은 허용 지점만 포함한다(PRD FR-BR-03).
@@ -177,15 +193,14 @@ export const REPORTS: Record<string, Report> = {
     const allowed = bm653Branches(user);
     if (!allowed.length) throw new HttpError(403, '조회할 수 있는 지점이 없습니다');
     const long = await source.query(
-      `select g.barcode, g.name as goodsname, p.name as pubname, g.writer, g.price, s.goodscode, s.buydiv_flag,
+      `select g.barcode, ${GOODSNAME} as goodsname, ${PUBNAME} as pubname, g.writer, g.price, s.goodscode, s.buydiv_flag,
               case when s.buydiv_flag = '1' then '위탁' else '현매' end as buydiv_text, s.buy_rate, s.dc_price,
               s.branchcode, s.ea
-       from goods g, pub p,
-            (select branchcode, goodscode, buydiv_flag, buy_rate, dc_price, sum(ea) as ea
+       from (select branchcode, goodscode, buydiv_flag, buy_rate, dc_price, sum(ea) as ea
              from ${SALES} t
              where sale_date between :fromDate and :toDate and salediv_flag in ('1', '2') and bizcode = :bizCode
              group by branchcode, goodscode, buydiv_flag, buy_rate, dc_price) s
-       where g.goodscode = s.goodscode and g.pubcode = p.pubcode
+       left join goods g on g.goodscode = s.goodscode left join pub p on p.pubcode = g.pubcode
        order by goodsname, pubname, g.writer, g.price, s.buydiv_flag, s.buy_rate, s.goodscode, s.dc_price`,
       { ...base(p), bizCode: p.bizCode },
     );
