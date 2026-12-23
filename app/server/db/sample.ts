@@ -121,13 +121,13 @@ export function sampleSetup(today = new Date()) {
     ]);
 
     await run(`create table programlist (prog_id varchar, name varchar)`);
-    await insert('programlist', [['4101', 'BM151'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191']]);
+    await insert('programlist', [['4101', 'BM151'], ['4102', 'BM152'], ['4112', 'BM654'], ['4117', 'BM661'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191']]);
 
     // staff는 4111(매입처별 판매현황 II) 차단
     await run(`create table "right" (emp_no varchar, prog_id varchar, access_flag varchar)`);
     const rights: string[][] = [];
     for (const emp of ['S0001', 'S0002', 'S0003']) {
-      for (const prog of ['4101', '4111', '4115']) rights.push([emp, prog, emp === 'S0003' && prog === '4111' ? '1' : '0']);
+      for (const prog of ['4101', '4102', '4111', '4112', '4115', '4117']) rights.push([emp, prog, emp === 'S0003' && prog === '4111' ? '1' : '0']);
     }
     rights.push(['S0001', '1091', '0']); // 회원 조회 권한은 본사 계정에만
     await insert('"right"', rights);

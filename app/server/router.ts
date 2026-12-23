@@ -6,6 +6,9 @@ import type { Warehouse } from './etl/warehouse.ts';
 /** 화면별 설정. 현재고·주문처럼 당일 상태가 필요한 화면은 false */
 export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean }> = {
   bm151: { duckdb: true },
+  bm152: { duckdb: true },
+  bm654: { duckdb: true },
+  bm661: { duckdb: true },
   bm651: { duckdb: true },
   bm659: { duckdb: true },
 };

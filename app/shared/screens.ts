@@ -68,6 +68,26 @@ export const COLUMNS = {
     c('rate_cost', '판매가', 'percent', 80, { group: '원가(%)', total: (t) => ratio(Number(t.sale_buy), Number(t.sale_cost)) }),
   ],
   bm652Pub: [rowno, c('pubname', '출판사명', 'text', 150), c('pubcode', '출판사코드', 'code', 100), ...saleAmounts(), buyAmount],
+  bm152Main: [rowno, c('pubname', '출판사명', 'text', 170), ...saleAmounts()],
+  bm654: [
+    rowno,
+    c('branchname', '지점명', 'text', 90),
+    c('pubname', '출판사명', 'text', 160),
+    c('pubcode', '출판사코드', 'code', 100),
+    ...saleAmounts(),
+    buyAmount,
+    c('rate_price', '정가', 'percent', 80, { group: '원가(%)', total: (t) => ratio(Number(t.sale_buy), Number(t.sale_price)) }),
+    c('rate_cost', '판매가', 'percent', 80, { group: '원가(%)', total: (t) => ratio(Number(t.sale_buy), Number(t.sale_cost)) }),
+  ],
+  bm661: [
+    rowno,
+    c('bizcode', '매입처코드', 'code', 100),
+    c('bizname', '매입처명', 'text', 180),
+    c('pubcode', '제작사코드', 'code', 100),
+    c('pubname', '제작사명', 'text', 180),
+    c('sale_ea', '판매수량', 'qty', 90, sum),
+    c('sale_money', '판매금액', 'money', 120, sum),
+  ],
   bm652Goods: [
     rowno,
     c('pubname', '출판사명', 'text', 130),
@@ -99,6 +119,20 @@ export function bm653Columns(branches: { code: string; name: string }[]): Column
   ];
 }
 
+/** uBM656: 출판사의 도서를 지점별 수량으로 펼친다 */
+export function bm656Columns(branches: { code: string; name: string }[]): Column[] {
+  return [
+    rowno,
+    c('goodsname', '도서명', 'text', 220),
+    c('pubname', '출판사명', 'text', 130),
+    ...goodsColumns,
+    c('buydiv_text', '구분', 'code', 60),
+    c('buy_rate', '(%)', 'code', 60),
+    c('dc_price', '판매가', 'money', 80),
+    ...branches.map((b) => c(`b${b.code}`, b.name, 'qty', 70, { group: '지점현황', ...sum })),
+  ];
+}
+
 export function totals(columns: Column[], rows: Row[]): Row {
   const out: Row = {};
   for (const col of columns) {
@@ -113,8 +147,11 @@ export function totals(columns: Column[], rows: Row[]): Row {
 
 export const SCREENS = {
   bm151: { progId: '4101', title: '매입처별 판매현황' },
+  bm152: { progId: '4102', title: '출판사별 판매현황' },
   bm651: { progId: '4111', title: '매입처별 판매현황(II)' },
+  bm654: { progId: '4112', title: '출판사별 판매현황(II)' },
   bm659: { progId: '4115', title: '상품별 판매현황' },
+  bm661: { progId: '4117', title: '매입처별 집계현황' },
 } as const;
 export type ScreenId = keyof typeof SCREENS;
 export const ALL_BRANCHES = '200';

@@ -63,11 +63,13 @@ test('초기 적재: 기준일(전날)까지만 받고, 모든 화면 조회가 
   const period = { from: d(-90), to: d(-1) };
   const [first] = await REPORTS.bm151.run(source, user, { ...period, branch: '201', bizName: '' });
   const [pub] = await REPORTS['bm151/pubs'].run(source, user, { ...period, branch: '201', bizCode: first.bizcode });
-  const all = { ...period, branch: '201', bizName: '', kind: '4', bizCode: first.bizcode, pubCode: pub.pubcode };
+  const all = { ...period, branch: '201', bizName: '', pubName: '', kind: '4', bizCode: first.bizcode, pubCode: pub.pubcode };
   const warehouse = openWarehouse(dir);
   const target = (await warehouse.current())!.source;
   for (const [path, report] of Object.entries(REPORTS)) {
-    const params = { ...all, kind: path === 'bm651' ? '0' : '4' };
+    // 매입처별 집계 상세는 그 매입처의 제작사로 조회해야 결과가 있다
+    const own = path === 'bm661/goods' ? (await REPORTS.bm661.run(source, user, { ...all, kind: '0' }))[0] : undefined;
+    const params = { ...all, kind: path === 'bm651' || own ? '0' : '4', ...(own ? { bizCode: own.bizcode, pubCode: own.pubcode } : {}) };
     const live = await report.run(source, user, params);
     assert.ok(live.length > 0, `${path} 결과가 있어야 비교가 의미 있음`);
     assert.deepEqual(await report.run(target, user, params), live, path);

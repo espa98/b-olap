@@ -13,6 +13,8 @@ function toTime(s: string) {
 }
 const code = z.string().regex(/^\w{1,20}$/);
 const text = z.string().max(50).default('');
+/** 출판사코드. 상품·출판사 정보가 없는 판매는 '-'로 묶는다 */
+const pubCode = z.union([code, z.literal('-')]);
 
 function period<T extends z.ZodRawShape>(shape: T) {
   return z.object({ from: date, to: date, ...shape }).superRefine((v, ctx) => {
@@ -63,6 +65,20 @@ const goodsReport = (where: string, pubFilter = '') => `
 /** 지점 조건. "전 지점"(200)이면 지점으로 거르지 않는다(담당자 확인 2026-12-23) */
 const branchCond = (branch: string, col = 'branchcode') => (branch === ALL_BRANCHES ? '' : `${col} = :branchCode and `);
 const branchBiz = (branch: string) => `${branchCond(branch)}bizcode = :bizCode`;
+/** 지점만 거르는 조건(전 지점이면 조건 없음) */
+const branchOnly = (branch: string) => (branch === ALL_BRANCHES ? '1 = 1' : 'branchcode = :branchCode');
+/** 원가(%) 두 열(정가·판매가 대비) */
+const withRates = (r: Row): Row => ({
+  ...r,
+  rate_price: ratio(Number(r.sale_buy), Number(r.sale_price)),
+  rate_cost: ratio(Number(r.sale_buy), Number(r.sale_cost)),
+});
+/** 지점을 열로 펼칠 때의 허용 지점과 열(uBM653, uBM656) */
+function pivotBranches(user: User) {
+  const allowed = user.branches.map((b) => b.code).filter((c) => c !== ALL_BRANCHES);
+  if (!allowed.length) throw new HttpError(403, '조회할 수 있는 지점이 없습니다');
+  return { allowed, columns: user.operating.map((b) => b.code).filter((c) => c !== ALL_BRANCHES) };
+}
 /** 이름이 비어 있는 매입처는 매입처코드로 대신한다(담당자 확인 2026-12-23) */
 const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), ${code})`;
 
@@ -123,7 +139,7 @@ export const REPORTS: Record<string, Report> = {
     requireBranch(user, p.branch, { allowAll: true });
     return source.query(pubReport(branchBiz(p.branch)), { ...base(p), branchCode: p.branch, bizCode: p.bizCode });
   }),
-  'bm151/goods': define('bm151', period({ branch: code, bizCode: code, pubCode: code }), async (source, user, p) => {
+  'bm151/goods': define('bm151', period({ branch: code, bizCode: code, pubCode }), async (source, user, p) => {
     requireBranch(user, p.branch, { allowAll: true });
     return source.query(goodsReport(branchBiz(p.branch), 'pub'), {
       ...base(p), branchCode: p.branch, bizCode: p.bizCode, pubCode: p.pubCode,
@@ -172,11 +188,7 @@ export const REPORTS: Record<string, Report> = {
        order by bizname, s.bizcode, b.branchcode`,
       { ...base(p), branchCode: p.branch, kind: p.kind, bizName: p.bizName, bizCode: p.bizCode ?? '' },
     );
-    return rows.map((r) => ({
-      ...r,
-      rate_price: ratio(Number(r.sale_buy), Number(r.sale_price)),
-      rate_cost: ratio(Number(r.sale_buy), Number(r.sale_cost)),
-    }));
+    return rows.map(withRates);
   }),
   // uBM652 상세 팝업: 출판사별(trunc 없음) / 도서별(trunc 있음) — 원본과 같음
   'bm651/pubs': define('bm651', period({ branch: code, bizCode: code }), async (source, user, p) => {
@@ -190,9 +202,7 @@ export const REPORTS: Record<string, Report> = {
   // uBM653 상세 팝업: 지점이 열. 세로 결과를 조회해 여기서 펼친다(FR-GRD-13).
   // 원본은 지점 권한을 보지 않지만, 웹은 허용 지점만 포함한다(PRD FR-BR-03).
   'bm651/by-branch': define('bm651', period({ bizCode: code }), async (source, user, p) => {
-    const allowed = user.branches.map((b) => b.code).filter((c) => c !== ALL_BRANCHES);
-    const columns = user.operating.map((b) => b.code).filter((c) => c !== ALL_BRANCHES);
-    if (!allowed.length) throw new HttpError(403, '조회할 수 있는 지점이 없습니다');
+    const { allowed, columns } = pivotBranches(user);
     const long = await source.query(
       `select g.barcode, ${GOODSNAME} as goodsname, ${PUBNAME} as pubname, g.writer, g.price, s.goodscode, s.buydiv_flag,
               case when s.buydiv_flag = '1' then '위탁' else '현매' end as buydiv_text, s.buy_rate, s.dc_price,
@@ -206,6 +216,117 @@ export const REPORTS: Record<string, Report> = {
       { ...base(p), bizCode: p.bizCode },
     );
     return pivotByBranch(long, columns, allowed, ['goodscode', 'buydiv_flag', 'buy_rate', 'dc_price']);
+  }),
+
+  // ── uBM152 출판사별 판매현황 ──
+  'bm152': define('bm152', period({ branch: code, pubName: text }), async (source, user, p) => {
+    requireBranch(user, p.branch, { allowAll: true });
+    const name = p.pubName.trim() ? `where ${PUBNAME} like '%' || :pubName || '%'` : '';
+    return source.query(
+      `select ${PUBCODE} as pubcode, ${PUBNAME} as pubname, ${SUMS}
+       from ${joins(salesByGoods(branchOnly(p.branch)))}
+       ${name}
+       group by ${PUBNAME}, ${PUBCODE}
+       order by pubname, pubcode`,
+      { ...base(p), branchCode: p.branch, pubName: p.pubName },
+    );
+  }),
+  'bm152/goods': define('bm152', period({ branch: code, pubCode }), async (source, user, p) => {
+    requireBranch(user, p.branch, { allowAll: true });
+    return source.query(goodsReport(branchOnly(p.branch), 'pub'), { ...base(p), branchCode: p.branch, pubCode: p.pubCode });
+  }),
+  /** 엑셀용: 출판사별 도서를 한 번에 읽는다 */
+  'bm152/export': define('bm152', period({ branch: code }), async (source, user, p) => {
+    requireBranch(user, p.branch, { allowAll: true });
+    return source.query(
+      `select ${PUBCODE} as pubcode, ${GOODSNAME} as goodsname, ${PUBNAME} as pubname, g.writer, g.price, ${SUMS}
+       from ${joins(salesByGoods(branchOnly(p.branch)))}
+       group by ${PUBCODE}, ${PUBNAME}, ${GOODSNAME}, g.writer, g.price
+       order by pubcode, goodsname, pubname, writer`,
+      { ...base(p), branchCode: p.branch },
+    );
+  }),
+
+  // ── uBM654 출판사별 판매현황(II) ──
+  'bm654': define('bm654', period({ branch: code, pubName: text }), async (source, user, p) => {
+    requireBranch(user, p.branch, { allowAll: true });
+    const name = p.pubName.trim() ? `where ${PUBNAME} like '%' || :pubName || '%'` : '';
+    const rows = await source.query(
+      `select b.branchcode, b.nickname as branchname, ${PUBCODE} as pubcode, ${PUBNAME} as pubname, ${SUMS}
+       from (select branchcode, goodscode, sum(ea) as sale_ea, sum(ea * price) as sale_price,
+                    sum((ea * price) - (ea * dc_price)) as sale_discount, sum(ea * dc_price) as sale_cost,
+                    sum(trunc(ea * price * buy_rate * 0.01)) as sale_buy
+             from ${SALES} t
+             where ${branchOnly(p.branch)} and sale_date between :fromDate and :toDate and salediv_flag in ('1', '2')
+             group by branchcode, goodscode) s
+       join branch b on b.branchcode = s.branchcode
+       left join goods g on g.goodscode = s.goodscode left join pub p on p.pubcode = g.pubcode
+       ${name}
+       group by b.branchcode, b.nickname, ${PUBNAME}, ${PUBCODE}
+       order by pubname, pubcode, b.branchcode`,
+      { ...base(p), branchCode: p.branch, pubName: p.pubName },
+    );
+    return rows.map(withRates);
+  }),
+  // uBM655: 한 지점·출판사의 도서별
+  'bm654/goods': define('bm654', period({ branch: code, pubCode }), async (source, user, p) => {
+    requireBranch(user, p.branch);
+    return source.query(goodsReport('branchcode = :branchCode', 'pub'), { ...base(p), branchCode: p.branch, pubCode: p.pubCode });
+  }),
+  // uBM656: 지점이 열. 원본은 지점 10곳이 고정이지만 uBM653과 같이 운영 중인 지점 전체를 열로 만든다
+  'bm654/by-branch': define('bm654', period({ pubCode }), async (source, user, p) => {
+    const { allowed, columns } = pivotBranches(user);
+    const long = await source.query(
+      `select ${GOODSNAME} as goodsname, ${PUBNAME} as pubname, g.writer, s.price, s.buydiv_flag,
+              case when s.buydiv_flag = '1' then '위탁' else '현매' end as buydiv_text, s.buy_rate, s.dc_price,
+              s.branchcode, s.ea
+       from (select branchcode, goodscode, price, buydiv_flag, buy_rate, dc_price, sum(ea) as ea
+             from ${SALES} t
+             where sale_date between :fromDate and :toDate and salediv_flag in ('1', '2')
+             group by branchcode, goodscode, price, buydiv_flag, buy_rate, dc_price) s
+       left join goods g on g.goodscode = s.goodscode left join pub p on p.pubcode = g.pubcode
+       where ${PUBCODE} = :pubCode
+       order by goodsname, pubname, g.writer, s.price, s.buydiv_flag, s.buy_rate, s.dc_price`,
+      { ...base(p), pubCode: p.pubCode },
+    );
+    return pivotByBranch(long, columns, allowed, ['goodsname', 'writer', 'price', 'buydiv_flag', 'buy_rate', 'dc_price']);
+  }),
+
+  // ── uBM661 매입처별 집계현황 ── (조인은 원본대로: 매입처·상품·출판사가 모두 있는 판매)
+  'bm661': define('bm661', period({ branch: code, kind: code }), async (source, user, p) => {
+    requireBranch(user, p.branch, { allowAll: true });
+    const name = bizName('b.name', 's.bizcode');
+    return source.query(
+      `select s.bizcode, ${name} as bizname, p.pubcode, p.name as pubname, sum(s.ea) as sale_ea, sum(s.sale_money) as sale_money
+       from ${SALES} s
+       join goods g on g.goodscode = s.goodscode
+       join pub p on p.pubcode = g.pubcode
+       join biz b on b.bizcode = s.bizcode
+       where s.salediv_flag in ('1', '2') and ${branchCond(p.branch, 's.branchcode')}s.sale_date between :fromDate and :toDate
+         ${p.kind === '0' ? '' : 'and g.book_or_not = :kind'}
+       group by ${name}, s.bizcode, p.name, p.pubcode
+       order by bizname, s.bizcode, pubname, p.pubcode`,
+      { ...base(p), branchCode: p.branch, kind: p.kind },
+    );
+  }),
+  // uBM661_1: 매입처·제작사의 상품별
+  'bm661/goods': define('bm661', period({ branch: code, kind: code, bizCode: code, pubCode: code }), async (source, user, p) => {
+    requireBranch(user, p.branch, { allowAll: true });
+    const name = bizName('b.name', 's.bizcode');
+    return source.query(
+      `select g.goodscode, g.barcode, g.name as goodsname, p.name as pubname, g.pubcode, ${name} as bizname,
+              s.bizcode, s.dc_price, s.buy_rate, sum(s.ea) as sale_ea, sum(s.sale_money) as sale_money
+       from ${SALES} s
+       join goods g on g.goodscode = s.goodscode
+       join pub p on p.pubcode = g.pubcode
+       join biz b on b.bizcode = s.bizcode
+       where s.salediv_flag in ('1', '2') and ${branchCond(p.branch, 's.branchcode')}s.sale_date between :fromDate and :toDate
+         and s.bizcode = :bizCode and g.pubcode = :pubCode
+         ${p.kind === '0' ? '' : 'and g.book_or_not = :kind'}
+       group by g.goodscode, g.barcode, g.name, p.name, g.pubcode, ${name}, s.bizcode, s.dc_price, s.buy_rate
+       order by goodsname, pubname, bizname, s.dc_price, s.buy_rate`,
+      { ...base(p), branchCode: p.branch, kind: p.kind, bizCode: p.bizCode, pubCode: p.pubCode },
+    );
   }),
 };
 

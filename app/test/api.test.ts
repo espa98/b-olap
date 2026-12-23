@@ -59,7 +59,7 @@ test('지점·메뉴 권한은 서버가 강제한다', async () => {
   const { cookie } = await login('staff'); // 202 소속, 4111 차단
   const me = (await get(cookie, 'me')).body;
   assert.deepEqual(me.branches.map((b: { code: string }) => b.code), ['202']);
-  assert.deepEqual(me.menu, ['bm151', 'bm659']);
+  assert.deepEqual(me.menu, ['bm151', 'bm152', 'bm654', 'bm659', 'bm661']);
   assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch: '201' })).status, 403);
   assert.equal((await get(cookie, 'reports/bm651', { ...PERIOD, branch: '202', kind: '0' })).status, 403);
   assert.ok(webdb.auditRows().some((r) => r.event === 'denied'));
@@ -162,4 +162,43 @@ test('uBM659: 도서(구분 1)는 나오지 않고 합계가 원자료와 같다
   assert.equal((await get(cookie, 'reports/bm659', { ...q, kind: '1' })).body.rows.length, 0);
   const everything = (await get(cookie, 'reports/bm659', { ...q, kind: '0' })).body.rows;
   assert.ok(everything.length > rows.length, '구분 "전체"는 구분 조건 없이 조회(도서 제외는 원본과 같음)');
+});
+
+test('출판사별 판매현황: 목록·도서·엑셀 합계가 매입처별과 같고, 미등록 출판사 상세도 열린다', async () => {
+  const { cookie } = await login('hq');
+  const q = { ...PERIOD, branch: '201' };
+  const main = (await get(cookie, 'reports/bm152', q)).body.rows;
+  const byBiz = (await get(cookie, 'reports/bm151', q)).body.rows;
+  assert.equal(sum(main, 'sale_price'), sum(byBiz, 'sale_price'));
+  const goods = (await get(cookie, 'reports/bm152/goods', { ...q, pubCode: String(main[0].pubcode) })).body.rows;
+  assert.equal(sum(goods, 'sale_price'), Number(main[0].sale_price));
+  const all = (await get(cookie, 'reports/bm152/export', q)).body.rows;
+  assert.equal(sum(all, 'sale_price'), sum(main, 'sale_price'));
+  assert.equal((await get(cookie, 'reports/bm152/goods', { ...q, pubCode: '-' })).status, 200);
+});
+
+test('출판사별 판매현황(II): 전 지점 합계, 상세 두 팝업의 수량이 목록과 같다', async () => {
+  const { cookie } = await login('hq');
+  const rows = (await get(cookie, 'reports/bm654', { ...PERIOD, branch: '200' })).body.rows;
+  const first = rows[0];
+  const code = String(first.pubcode);
+  const books = (await get(cookie, 'reports/bm654/goods', { ...PERIOD, branch: String(first.branchcode), pubCode: code })).body.rows;
+  assert.equal(sum(books, 'sale_ea'), Number(first.sale_ea));
+  const pivot = (await get(cookie, 'reports/bm654/by-branch', { ...PERIOD, pubCode: code })).body.rows;
+  for (const r of rows.filter((x) => x.pubcode === code)) assert.equal(sum(pivot, `b${r.branchcode}`), Number(r.sale_ea));
+  const staff = await login('staff');
+  assert.equal((await get(staff.cookie, 'reports/bm654', { ...PERIOD, branch: '200' })).status, 403);
+  const masked = (await get(staff.cookie, 'reports/bm654/by-branch', { ...PERIOD, pubCode: code })).body.rows;
+  assert.ok(masked.every((r) => r.b201 === null && r.b202 !== null));
+});
+
+test('매입처별 집계: 상세 합계가 목록 행과 같고, 구분을 거른다', async () => {
+  const { cookie } = await login('hq');
+  const q = { ...PERIOD, branch: '201', kind: '0' };
+  const rows = (await get(cookie, 'reports/bm661', q)).body.rows;
+  const first = rows[0];
+  const goods = (await get(cookie, 'reports/bm661/goods', { ...q, bizCode: String(first.bizcode), pubCode: String(first.pubcode) })).body.rows;
+  assert.equal(sum(goods, 'sale_money'), Number(first.sale_money));
+  const books = (await get(cookie, 'reports/bm661', { ...q, kind: '1' })).body.rows;
+  assert.ok(sum(books, 'sale_ea') < sum(rows, 'sale_ea'));
 });

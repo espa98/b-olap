@@ -86,6 +86,22 @@ export function bm151Workbook(
   return book;
 }
 
+/** uBM152: 출판사 → 도서를 펼친 시트 (원본 grdExcel 배치) */
+export function bm152Workbook(condition: string, columns: { main: Column[]; goods: Column[] }, main: Row[], detail: Row[]) {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('출판사별 판매현황');
+  sheet.addRow([condition]);
+  addHeader(sheet, columns.main);
+  main.forEach((pub, i) => {
+    addData(sheet, columns.main, pub, i + 1).font = { bold: true };
+    addHeader(sheet, columns.goods, 2);
+    detail.filter((r) => r.pubcode === pub.pubcode).forEach((g, k) => addData(sheet, columns.goods, g, k + 1, 2));
+  });
+  setWidths(sheet, columns.main);
+  setWidths(sheet, columns.goods, 2);
+  return book;
+}
+
 export async function download(book: ExcelJS.Workbook, name: string) {
   const blob = new Blob([await book.xlsx.writeBuffer()], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

@@ -3,10 +3,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
 import { api, ApiError } from './api.ts';
 import { Bm151 } from './screens/Bm151.tsx';
+import { Bm152 } from './screens/Bm152.tsx';
+import { Bm654 } from './screens/Bm654.tsx';
+import { Bm661 } from './screens/Bm661.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
 
-const PAGES = { bm151: Bm151, bm651: Bm651, bm659: Bm659 };
+const PAGES = { bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661 };
 
 export function App() {
   const client = useQueryClient();
@@ -72,7 +75,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-4 bg-blue-900 px-3 py-2 text-white">
         <strong>B-OLAP</strong>
-        <nav className="flex gap-3">
+        <nav className="flex flex-wrap gap-x-3">
           <span className="text-blue-200">판매관리</span>
           {me.menu.map((id) => (
             <button key={id} type="button" className="cursor-pointer hover:underline" onClick={() => open(id)}>
