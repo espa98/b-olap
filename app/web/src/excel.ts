@@ -10,7 +10,7 @@ function addData(sheet: ExcelJS.Worksheet, columns: Column[], row: Row, no: numb
     const cell = line.getCell(offset + i + 1);
     const value = col.type === 'rowno' ? no : row[col.field];
     cell.value = value ?? null;
-    const format = numFmt[col.type];
+    const format = row.pct && col.type !== 'code' ? numFmt.percent : numFmt[col.type];
     if (format && typeof value === 'number') cell.numFmt = format;
   });
   return line;

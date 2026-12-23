@@ -345,6 +345,136 @@ export const returnColumns: Column[] = [
   c('price', '정가', 'money', 90), c('dc_price', '판매가', 'money', 90), qty('ea', '수량'), money('amount', '반품금액', undefined, 110),
 ];
 
+// ── 기간 비교·추이 (1단계 5번 묶음) ──
+export const publisherColumns: Column[] = [rowno, c('pubname', '출판사명', 'text', 170), c('pubcode', '출판사코드', 'code', 100), ...tradeColumns];
+export const dailyTradeColumns: Column[] = [rowno, c('sale_date', '매출일자', 'text', 100), ...tradeColumns];
+
+/** uBM591, 592, 563: 과세/면세 */
+const taxAmounts: Column[] = [
+  money('price', '매출합계(정가)', undefined, 120), money('discount', '할인금액'), money('sale_money', '매출금액', undefined, 120),
+  money('free', '면세금액', undefined, 110), money('taxed', '과세금액', '과세현황', 110), money('supply', '공급가액', '과세현황', 110),
+  money('vat', '부가세액', '과세현황'),
+];
+export const taxDateColumns: Column[] = [rowno, c('sale_date', '매출일자', 'text', 100), ...taxAmounts];
+export const taxSupplierColumns: Column[] = [rowno, c('bizname', '매입처명', 'text', 170), c('bizcode', '매입처코드', 'code', 100), ...taxAmounts];
+
+/** uBM587: 시간대별. 할인금액의 (%)는 정가에 대한 할인율 */
+export const hourSalesColumns: Column[] = [
+  c('hour', '시간대', 'text', 110),
+  qty('cnt', '고객수'), c('cnt_p', '(%)', 'percent', 70, { total: () => 100 }),
+  qty('ea', '판매수량', 90), c('ea_p', '(%)', 'percent', 70, { total: () => 100 }),
+  money('list', '매출금액(정가)', undefined, 120), c('list_p', '(%)', 'percent', 70, { total: () => 100 }),
+  money('discount', '할인금액'), c('discount_p', '(%)', 'percent', 70, { total: (t) => ratio(Number(t.discount), Number(t.list)) }),
+  money('paid', '매출금액', undefined, 120), c('paid_p', '(%)', 'percent', 70, { total: () => 100 }),
+  c('per', '객단가', 'money', 90, { total: (t) => (Number(t.cnt) ? Math.round(Number(t.paid) / Number(t.cnt)) : 0) }),
+];
+
+/** uBM586, 588: 행이 구간×항목, 열이 요일. `pct` 행은 비율이다 */
+export const WEEKDAY_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+export const weekdayColumns = (bandHeader: string): Column[] => [
+  c('band', bandHeader, 'text', 130), c('item', '항목', 'code', 90),
+  ...WEEKDAY_NAMES.map((name, i) => c(`d${i}`, name, 'money', 100)),
+  c('avg', '일평균', 'money', 100), c('total', '합  계', 'money', 120),
+];
+
+// 추이·실적: 서버는 (지점, 구분)별 금액만 주고, 비율·소계·요약은 여기서 만든다
+export const KIND_NAMES: Record<string, string> = { '1': '도서', '2': '음반', '3': '문구', '4': '잡화' };
+export type Derive = (r: Row) => Row;
+const num = (v: unknown) => Number(v ?? 0);
+/** 두 값이 모두 있을 때만 비율. 원본은 하나라도 0이면 빈칸 */
+const pctOf = (a: unknown, b: unknown) => (num(a) && num(b) ? (num(a) / num(b)) * 100 : null);
+const growth = (now: unknown, before: unknown) => (num(now) && num(before) ? (num(now) / num(before)) * 100 - 100 : null);
+const diff = (now: unknown, before: unknown) => (num(now) && num(before) ? num(now) - num(before) : null);
+
+function addUp(rows: Row[], head: Row, derive: Derive): Row {
+  const out: Row = {};
+  for (const r of rows) for (const [k, v] of Object.entries(r)) if (typeof v === 'number') out[k] = num(out[k]) + v;
+  return derive({ ...out, ...head });
+}
+/** 지점마다 구분 행 뒤에 소계, 아래 표는 구분별 합계와 전체 */
+export function trendTables(data: Row[], derive: Derive): { rows: Row[]; summary: Row[] } {
+  const codes = [...new Set(data.map((r) => String(r.branchcode)))];
+  const rows = codes.flatMap((code) => {
+    const list = data.filter((r) => String(r.branchcode) === code);
+    return [
+      ...list.map((r, i) => derive({ ...r, branchname: i ? '' : r.branchname })),
+      addUp(list, { branchname: '', kindname: '소계', nosum: 1, tone: 'sub' }, derive),
+    ];
+  });
+  const kinds = [...new Set(data.map((r) => String(r.kind)))].sort();
+  const summary = kinds.map((kind) => addUp(data.filter((r) => String(r.kind) === kind), { branchname: '구분별', kindname: KIND_NAMES[kind] }, derive));
+  if (data.length) summary.push(addUp(data, { branchname: '', kindname: '계', nosum: 1, tone: 'sub' }, derive));
+  return { rows, summary };
+}
+
+const trendHead: Column[] = [c('branchname', '지점명', 'text', 100), c('kindname', '구분', 'code', 70)];
+const amount = (field: string, header: string, group?: string, width = 110) => c(field, header, 'money', width, { group });
+const rate = (field: string, header: string, group?: string) => c(field, header, 'percent', 80, { group });
+
+/** uBM998: 고른 해부터 거꾸로 6년. m0이 고른 해 */
+export const YEARS = 6;
+export const yearColumns = (year: number): Column[] => [
+  ...trendHead,
+  ...Array.from({ length: YEARS }, (_, i) => [
+    amount(`m${i}`, '매출금액', `${year - i}년`), amount(`b${i}`, '매출원가', `${year - i}년`), rate(`r${i}`, '(%)', `${year - i}년`),
+  ]).flat(),
+];
+export const yearDerive: Derive = (r) => ({ ...r, ...Object.fromEntries(Array.from({ length: YEARS }, (_, i) => [`r${i}`, pctOf(r[`b${i}`], r[`m${i}`])])) });
+
+/** uBM996(월), 997(일): 합계 열과 자료가 있는 마지막 달(일)까지의 열 */
+export const spanColumns = (count: number, unit: '월' | '일'): Column[] => [
+  ...trendHead, amount('total', '합  계', undefined, 120),
+  ...Array.from({ length: count }, (_, i) => amount(`p${i + 1}`, `${i + 1}${unit}`, undefined, unit === '월' ? 110 : 90)),
+];
+export const spanCount = (data: Row[]) => Math.max(0, ...data.map((r) => Number(r.last ?? 0)));
+export const spanDerive: Derive = (r) => {
+  const out = { ...r };
+  delete out.last; // 행마다의 마지막 달(일)은 더하는 값이 아니다
+  return out;
+};
+
+/** uBM994: 당일·당월 누계·월 목표 */
+export function dailyReportColumns(labels: { day: string; lastDay: string; mtd: string; lastMtd: string; month: string; lastMonth: string }): Column[] {
+  return [
+    ...trendHead,
+    amount('day', labels.day, '당일'), amount('last_day', labels.lastDay, '당일'), rate('day_growth', '(%)', '당일'),
+    amount('mtd', labels.mtd, '누계'), amount('last_mtd', labels.lastMtd, '누계'), amount('mtd_diff', '증감액', '누계'), rate('mtd_growth', '(%)', '누계'),
+    amount('plan', '목표금액', '진도'), rate('achieve', '달성율', '진도'), amount('month', labels.month, '진도'),
+    amount('last_month', labels.lastMonth, '진도'), rate('progress', '진도율', '진도'),
+  ];
+}
+export const dailyDerive: Derive = (r) => ({
+  ...r, day_growth: growth(r.day, r.last_day), mtd_diff: diff(r.mtd, r.last_mtd), mtd_growth: growth(r.mtd, r.last_mtd),
+  achieve: pctOf(r.month, r.plan), progress: pctOf(r.month, r.last_month),
+});
+
+/** uBM995: 조회기간과 대비기간, 연간 목표 */
+export function monthlyReportColumns(labels: { now: string; before: string; year: string; lastYear: string }): Column[] {
+  return [
+    ...trendHead,
+    amount('now', '매출금액', labels.now), amount('now_buy', '매입원가', labels.now), rate('now_rate', '(%)', labels.now),
+    amount('before', '매출금액', labels.before), amount('before_buy', '매입원가', labels.before), rate('before_rate', '(%)', labels.before),
+    amount('diff', '증감액'), rate('growth', '(%)'),
+    amount('plan', '목표금액', '진도'), rate('achieve', '달성율', '진도'), amount('year', labels.year, '진도'),
+    amount('last_year', labels.lastYear, '진도'), rate('progress', '진도율', '진도'),
+  ];
+}
+export const monthlyDerive: Derive = (r) => ({
+  ...r, now_rate: pctOf(r.now_buy, r.now), before_rate: pctOf(r.before_buy, r.before), diff: diff(r.now, r.before),
+  growth: growth(r.now, r.before), achieve: pctOf(r.year, r.plan), progress: pctOf(r.year, r.last_year),
+});
+
+/** uBM992: 월별 목표 대비 실적. 네 묶음은 일반, 특판, 지점간, 온라인 */
+export const PLAN_GROUPS = ['일반매출', '특판매출', '지점간이동', '온라인매출'];
+export const planColumns: Column[] = [
+  c('month', '월', 'text', 60),
+  ...[...PLAN_GROUPS, '합  계'].flatMap((group, i) => [
+    money(`plan${i}`, '목표금액', group), money(`sale${i}`, '매출금액', group),
+    c(`rate${i}`, '달성율', 'percent', 70, { group, total: (t) => (pctOf(t[`sale${i}`], t[`plan${i}`]) ?? null) as number }),
+    money(`net${i}`, '순매출액', group),
+  ]),
+];
+
 /** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
 export const isAllKind = (k: { kind: string; name: string }) => k.kind === '0' || k.name.trim() === '전체';
 /** 서버로 보내는 구분 값. 서버는 '0'이면 구분 조건을 붙이지 않는다 */
@@ -432,9 +562,23 @@ export const SCREENS = {
   bm595: { progId: '4515', title: '베스트거래현황-매입처별' },
   bm596: { progId: '4516', title: '베스트거래현황-출판사별' },
   bm597: { progId: '4517', title: '베스트거래현황-반품현황' },
+  bm582: { progId: '4502', title: '출판사별 매출분석현황' },
+  bm583: { progId: '4503', title: '기간별 매출분석현황' },
+  bm592: { progId: '4512', title: '과세/면세 일자별 현황' },
+  bm563: { progId: '4536', title: '과세/면세 월별 현황' },
+  bm591: { progId: '4511', title: '과세/면세 매입처별 현황' },
+  bm586: { progId: '4506', title: '요일별 매출분석현황' },
+  bm587: { progId: '4507', title: '시간대별 매출분석현황' },
+  bm588: { progId: '4508', title: '금액별 매출분석현황' },
+  bm998: { progId: '9908', title: '년별 매출추이현황' },
+  bm996: { progId: '9906', title: '월별 매출추이현황' },
+  bm997: { progId: '9907', title: '일별 매출추이현황' },
+  bm992: { progId: '9902', title: '매출실적현황' },
+  bm994: { progId: '9904', title: '매출실적 일보' },
+  bm995: { progId: '9905', title: '매출실적 월보' },
 } as const;
 /** 메뉴 묶음: 프로그램 번호 앞 두 자리 */
-export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : /^(45|66)/.test(progId) ? '분석관리' : '판매관리');
+export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : /^(45|66|99)/.test(progId) ? '분석관리' : '판매관리');
 export type ScreenId = keyof typeof SCREENS;
 export const ALL_BRANCHES = '200';
 

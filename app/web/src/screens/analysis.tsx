@@ -13,7 +13,8 @@ type Props = { me: Me; active: boolean };
 type Search = { params: Record<string, string>; label: string; run: number };
 
 const KINDS = ['전체', '일반', '특판'];
-const CHECKS = [['all', '전체사업부'], ['pos', '일반 매출'], ['dv1', '특판 매출'], ['dv2', '지점간이동'], ['dv3', '온라인매출']];
+
+export const CHECKS = [['all', '전체사업부'], ['pos', '일반 매출'], ['dv1', '특판 매출'], ['dv2', '지점간이동'], ['dv3', '온라인매출']];
 
 function AnalysisScreen({ me, active, screen, columns, mode, monthly }: Props & {
   screen: 'bm1011' | 'bm1012' | 'bm1013' | 'bm1014' | 'bm1015' | 'bm1016' | 'bm1023';
@@ -93,7 +94,7 @@ function AnalysisScreen({ me, active, screen, columns, mode, monthly }: Props & 
 }
 
 /** 매출 구분 체크: "전체"를 고르면 나머지를 풀고, 다른 것을 고르면 "전체"를 푼다 */
-function SalesChecks({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+export function SalesChecks({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const toggle = (key: string) =>
     onChange(value.includes(key) ? value.filter((k) => k !== key) : key === 'all' ? ['all'] : [...value.filter((k) => k !== 'all'), key]);
   return (

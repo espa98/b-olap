@@ -12,7 +12,7 @@ function toColDef(c: Column): ColDef<Row> {
     return { ...base, sortable: false, cellClass: 'mid', valueGetter: (p) => (p.node?.rowPinned ? '' : (p.node?.rowIndex ?? 0) + 1) };
   }
   if (c.type === 'qty' || c.type === 'money') {
-    return { ...base, cellClass: 'num', valueFormatter: (p) => (p.value == null ? '' : number.format(p.value)) };
+    return { ...base, cellClass: 'num', valueFormatter: (p) => (p.value == null ? '' : p.data?.pct ? formatPercent(p.value) : number.format(p.value)) };
   }
   if (c.type === 'percent') return { ...base, cellClass: 'mid', valueFormatter: (p) => (p.value == null ? '' : formatPercent(p.value)) };
   return c.type === 'code' ? { ...base, cellClass: 'mid' } : base;

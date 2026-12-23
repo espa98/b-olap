@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   ALL_BRANCHES, bestColumns, customerColumns, kindParam, returnColumns, SCREENS, styleBranchColumns, styleSummary,
-  withBranchSubtotals, type Column, type Me, type Row,
+  withBranchSubtotals, type Column, type Me, type Row, type ScreenId,
 } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
@@ -11,10 +11,10 @@ import { BranchSelect, ConditionBar, defaultBranch, Field, GridBox, Period, Stat
 
 type Props = { me: Me; active: boolean };
 type Search = { params: Record<string, string>; label: string; run: number };
-type Id = 'bm593' | 'bm594' | 'bm595' | 'bm596' | 'bm597';
+type Id = ScreenId;
 
 /** 조건 막대 + 표 + 상태줄. `below`는 아래에 붙는 요약 표, `extra`는 엑셀에만 덧붙이는 행 */
-function Layout(props: {
+export function Layout(props: {
   screen: Id;
   active: boolean;
   search: Search | null;
@@ -44,14 +44,14 @@ function Layout(props: {
   );
 }
 
-function useSearch(screen: Id) {
+export function useSearch(screen: Id) {
   const [search, setSearch] = useState<Search | null>(null);
   const report = useReport(screen, search?.params ?? null, search?.run);
   const start = (params: Record<string, string>, label: string) => setSearch((s) => ({ params, label, run: (s?.run ?? 0) + 1 }));
   return { search, report, start };
 }
 
-function useGroups(screen: 'bm593' | 'bm594') {
+export function useGroups(screen: ScreenId) {
   const [group, setGroup] = useState('0');
   const rows: Row[] = useReport(`${screen}/groups`, {}).data?.rows ?? [];
   const field = rows.length > 0 && (

@@ -11,10 +11,10 @@ const SALEDE = '(select * from salede union all select * from tsalede)';
 const n = (v: unknown) => Number(v ?? 0);
 
 /** 과세(vat_flag 'D') 줄은 1.1로 나눠 버린다. `* 10 / 11`은 나누어 떨어지는 값에서 오차가 없다 */
-const netOf = (money: string, round = 'trunc') => `case when vat_flag = 'D' then ${round}((${money}) * 10 / 11) else ${money} end`;
+export const netOf = (money: string, round = 'trunc') => `case when vat_flag = 'D' then ${round}((${money}) * 10 / 11) else ${money} end`;
 
 /** 조회 조건: POS는 지점 구분(biz_kind), 특판은 매출처 유형(biz_style)으로 거른다. null이면 거르지 않고, 빈 목록이면 조회하지 않는다 */
-interface Scope {
+export interface Scope {
   posKinds: string[] | null;
   styles: string[] | null;
 }
@@ -32,7 +32,7 @@ export function scopeOfChecks(sales: string): Scope {
 /** 구분 목록 "전체/일반/특판" (uBM1011, 1012). 특판은 유형 0만 */
 export const scopeOfKind = (kind: '0' | '1' | '2'): Scope => ({ posKinds: kind === '2' ? [] : null, styles: kind === '1' ? [] : ['0'] });
 
-interface Where {
+export interface Where {
   from: string;
   to: string;
   branch: string;
@@ -41,29 +41,29 @@ interface Where {
 const inList = (column: string, values: string[]) => `${column} in (${values.map((v) => `'${v}'`).join(', ')})`; // 값은 위에서 고정한 것만
 
 /** 지점 조건. "전 지점"이면 지점 분류(지점코드 앞자리)로만 거른다 */
-function where(w: Where, column: string): { cond: string; params: Params } {
+export function where(w: Where, column: string): { cond: string; params: Params } {
   if (w.branch !== ALL_BRANCHES) return { cond: `${column} = :branchCode and `, params: { ...base(w), branchCode: w.branch } };
   if (!w.group || w.group === '0') return { cond: '', params: base(w) };
   return { cond: `${column} like :prefix and `, params: { ...base(w), prefix: `${Number(w.group) + 1}%` } };
 }
 
 /** 집계 단위: 일자 또는 월 */
-const bucket = (column: string, monthly: boolean) => (monthly ? `substr(${column}, 1, 6)` : column);
-const dashedKey = (key: string) => [key.slice(0, 4), key.slice(4, 6), key.slice(6, 8)].filter(Boolean).join('-');
+export const bucket = (column: string, monthly: boolean) => (monthly ? `substr(${column}, 1, 6)` : column);
+export const dashedKey = (key: string) => [key.slice(0, 4), key.slice(4, 6), key.slice(6, 8)].filter(Boolean).join('-');
 
 const posKindJoin = (scope: Scope, column: string) => ({
   join: scope.posKinds ? ` join branch bh on bh.branchcode = ${column} and ${inList('bh.biz_kind', scope.posKinds)}` : '',
   skip: scope.posKinds?.length === 0,
 });
 
-async function posQuery(source: DataSource, scope: Scope, w: Where, column: string, sql: (join: string, cond: string) => string) {
+export async function posQuery(source: DataSource, scope: Scope, w: Where, column: string, sql: (join: string, cond: string) => string) {
   const { join, skip } = posKindJoin(scope, column);
   if (skip) return [];
   const { cond, params } = where(w, column);
   return source.query(sql(join, cond), params);
 }
 
-async function deliveryQuery(source: DataSource, scope: Scope, w: Where, sql: (cond: string) => string) {
+export async function deliveryQuery(source: DataSource, scope: Scope, w: Where, sql: (cond: string) => string) {
   if (scope.styles?.length === 0) return [];
   const { cond, params } = where(w, 'd.branchcode');
   const style = scope.styles ? `${inList('b.biz_style', scope.styles)} and ` : '';
@@ -71,7 +71,7 @@ async function deliveryQuery(source: DataSource, scope: Scope, w: Where, sql: (c
 }
 
 /** 여러 결과를 같은 키끼리 더한다 */
-function merge(keyOf: (r: Row) => string, ...sources: Row[][]): [string, Row][] {
+export function merge(keyOf: (r: Row) => string, ...sources: Row[][]): [string, Row][] {
   const out = new Map<string, Row>();
   for (const rows of sources) {
     for (const r of rows) {
@@ -216,7 +216,7 @@ async function goodsByCategory(source: DataSource, scope: Scope, w: Where): Prom
 }
 
 /** 매출 구분 체크 값: 'all' 또는 'pos,dv1' */
-const sales = z.string().refine((s) => s.split(',').every((v) => v === 'all' || (SALES_KINDS as readonly string[]).includes(v)), '매출 구분을 확인하세요');
+export const sales = z.string().refine((s) => s.split(',').every((v) => v === 'all' || (SALES_KINDS as readonly string[]).includes(v)), '매출 구분을 확인하세요');
 
 // ── 지점별/매입처별 (uBM581, 589, 598) ──
 /** 상품 명세 한 줄의 값. `p`는 테이블 별칭, rate는 매입률 컬럼, paid는 할인 후 단가 */
@@ -243,6 +243,8 @@ const TRADE_KEYS = {
   branch: { field: 'branchcode', pos: 's.branchcode', delivery: 'd.branchcode' },
   customer: { field: 'customercode', pos: '', delivery: 'd.bizcode' },
   style: { field: 'style', pos: '', delivery: 'b.biz_style' },
+  pub: { field: 'pubcode', pos: 'g.pubcode', delivery: 'g.pubcode' },
+  date: { field: 'ymd', pos: 's.sale_date', delivery: 'd.complete_date' },
 } as const;
 
 interface TradeOptions {
@@ -254,17 +256,22 @@ interface TradeOptions {
   bizName?: string;
   /** 매출처명(특판 전표의 거래처) */
   customerName?: string;
+  /** 출판사명(상품 기준정보의 출판사) */
+  pubName?: string;
 }
 
-async function tradeRows(source: DataSource, scope: Scope, w: Where, opt: TradeOptions): Promise<Row[]> {
+export async function tradeRows(source: DataSource, scope: Scope, w: Where, opt: TradeOptions): Promise<Row[]> {
   const kindCond = opt.kind === '0' ? '' : 'and g.book_or_not = :kind ';
   const nameCond = (p: string) => (opt.bizName ? `and coalesce(b2.name, ${p}.bizcode) like '%' || :bizName || '%' ` : '');
   const customerCond = opt.customerName ? "and coalesce(b.name, d.bizcode) like '%' || :customerName || '%' " : '';
-  const nameJoin = (p: string) => (opt.bizName ? ` left join biz b2 on b2.bizcode = ${p}.bizcode` : '');
+  const nameJoin = (p: string) => (opt.bizName ? ` left join biz b2 on b2.bizcode = ${p}.bizcode` : '')
+    + (opt.pubName ? ' left join pub p2 on p2.pubcode = g.pubcode' : '');
+  const pubCond = opt.pubName ? "and coalesce(p2.name, g.pubcode) like '%' || :pubName || '%' " : '';
   const extra: Params = {
     ...(opt.kind === '0' ? {} : { kind: opt.kind }),
     ...(opt.bizName ? { bizName: opt.bizName } : {}),
     ...(opt.customerName ? { customerName: opt.customerName } : {}),
+    ...(opt.pubName ? { pubName: opt.pubName } : {}),
   };
   const query = (from: string, side: 'pos' | 'delivery', sums: string, cond: string) => `
     select ${opt.by.map((k) => `${TRADE_KEYS[k][side]} as ${TRADE_KEYS[k].field}`).join(', ')}, ${sums}
@@ -276,19 +283,22 @@ async function tradeRows(source: DataSource, scope: Scope, w: Where, opt: TradeO
   const pos = await posQuery(bound, scope, w, 's.branchcode', (join, cond) => query(
     `${SALEDE} s left join goods g on g.goodscode = s.goodscode${join}${nameJoin('s')}`, 'pos',
     tradeSums('s', 'ea', 'buy_rate', 'dc_price', 's.sale_money', '1'),
-    `${cond}s.salediv_flag in ('1', '2') and s.sale_date between :fromDate and :toDate ${kindCond}${nameCond('s')}`));
+    `${cond}s.salediv_flag in ('1', '2') and s.sale_date between :fromDate and :toDate ${kindCond}${nameCond('s')}${pubCond}`));
   const delivery = await deliveryQuery(bound, scope, w, (cond) => query(
     `delivery d join biz b on b.bizcode = d.bizcode
      join deliveryde de on de.branchcode = d.branchcode and de.deli_no = d.deli_no
      left join goods g on g.goodscode = de.goodscode${nameJoin('de')}`, 'delivery',
     tradeSums('de', 'deli_ea', 'buyrate', 'offercost', 'de.offercost * de.deli_ea', "(case when d.state_flag = '2' then 1 else -1 end)"),
-    `${cond} ${kindCond}${nameCond('de')}${customerCond}`));
+    `${cond} ${kindCond}${nameCond('de')}${pubCond}${customerCond}`));
 
   const fields = opt.by.map((k) => TRADE_KEYS[k].field);
   const keyed = [...pos, ...delivery].map((r) => ({ ...r, ...Object.fromEntries(fields.map((f) => [f, String(r[f] ?? '').trimEnd()])) }));
   const rows = merge((r) => fields.map((f) => r[f]).join('|'), keyed);
 
   const has = (k: keyof typeof TRADE_KEYS) => opt.by.includes(k);
+  const pubNames = has('pub')
+    ? new Map((await source.query('select pubcode, name from pub')).map((r) => [String(r.pubcode).trimEnd(), String(r.name ?? '')]))
+    : null;
   const bizNames = has('biz') || has('customer')
     ? new Map((await source.query('select bizcode, name from biz')).map((r) => [String(r.bizcode).trimEnd(), String(r.name ?? '')]))
     : null;
@@ -308,6 +318,8 @@ async function tradeRows(source: DataSource, scope: Scope, w: Where, opt: TradeO
       ...(bizNames ? { bizcode, bizname: bizNames.get(bizcode) || bizcode } : {}),
       ...(branchNames ? { branchcode: id.branchcode, branchname: branchNames.get(id.branchcode) || id.branchcode } : {}),
       ...(has('style') ? { style: id.style, stext: styleName(id.style) } : {}),
+      ...(pubNames ? { pubcode: id.pubcode, pubname: pubNames.get(id.pubcode) || id.pubcode || '(미등록)' } : {}),
+      ...(has('date') ? { sale_date: dashedKey(id.ymd) } : {}),
       ...Object.fromEntries(['commit_ea', 'commit_money', 'sellout_ea', 'sellout_money', 'discount_money', 'sale_money', 'vat', 'net',
         'buy_money', 'buy_net'].map((f) => [f, n(v[f])])),
       total_ea: n(v.commit_ea) + n(v.sellout_ea),
