@@ -40,7 +40,7 @@ function inBranches(codes: string[], column = 'branchcode') {
 const branchList = (screen: ScreenId): Report =>
   define(screen, span, async (source, user, p) => (await soldBranches(source, user, p)) as unknown as Row[]);
 
-const groupList = (screen: ScreenId): Report =>
+export const groupList = (screen: ScreenId): Report =>
   define(screen, z.object({}), async (source, user) =>
     user.branches.some((b) => b.code === ALL_BRANCHES) ? source.query('select kind, kindname from branch_branch order by kind') : []);
 

@@ -30,19 +30,19 @@ export function sampleSetup(today = new Date()) {
       }
     };
 
-    await run(`create table branch (branchcode varchar, name varchar, nickname varchar, display_flag varchar)`);
-    await insert('branch', BRANCHES.map(([code, name]) => [code, name, name, '0']));
+    await run(`create table branch (branchcode varchar, name varchar, nickname varchar, display_flag varchar, biz_kind varchar)`);
+    await insert('branch', BRANCHES.map(([code, name]) => [code, name, name, '0', code === '405' ? '1' : '0']) /* 405는 온라인 지점 */);
 
     await run(`create table branch_kind (kind integer, kindname varchar)`);
     await insert('branch_kind', KINDS.map((n, i) => [i, n]));
 
-    await run(`create table biz (bizcode varchar, name varchar, biz_div varchar, biz_kind varchar, tel1_no varchar, tel2_no varchar, fax_no varchar)`);
+    await run(`create table biz (bizcode varchar, name varchar, biz_div varchar, biz_kind varchar, tel1_no varchar, tel2_no varchar, fax_no varchar, biz_style varchar)`);
     const tel = (i: number, last: number) => `02-${String(1000 + i).slice(-4)}-${String(last + i).padStart(4, '0')}`;
     const bizzes = Array.from({ length: 12 }, (_, i) => [`1${String(i + 1).padStart(4, '0')}`, `샘플매입처${i + 1}`]);
     const customers = Array.from({ length: 5 }, (_, i) => [`2${String(i + 1).padStart(4, '0')}`, `샘플매출처${i + 1}`]);
     await insert('biz', [
-      ...bizzes.map(([code, name], i) => [code, name, i === 11 ? '3' : '1', i % 4 === 0 ? '1' : '2', tel(i, 1000), '', tel(i, 2000)]),
-      ...customers.map(([code, name], i) => [code, name, '2', '2', tel(i, 3000), '', tel(i, 4000)]),
+      ...bizzes.map(([code, name], i) => [code, name, i === 11 ? '3' : '1', i % 4 === 0 ? '1' : '2', tel(i, 1000), '', tel(i, 2000), '0']),
+      ...customers.map(([code, name], i) => [code, name, '2', '2', tel(i, 3000), '', tel(i, 4000), String(i % 3)]),
     ]);
 
     await run(`create table bizde (bizcode varchar, branchcode varchar, manager varchar, tel1 varchar, tel2 varchar, fax varchar)`);
@@ -72,7 +72,7 @@ export function sampleSetup(today = new Date()) {
       Array.from({ length: 30 }, (_, i) => [`M${String(i + 1).padStart(5, '0')}`, `가상회원${i + 1}`, tel(i, 9000), `010-0000-${String(i + 1).padStart(4, '0')}`, `19${String(60 + i)}0101`]),
     );
 
-    await run(`create table goods (goodscode varchar, barcode varchar, name varchar, pubcode varchar, writer varchar, price integer, book_or_not varchar, oncate1_code varchar)`);
+    await run(`create table goods (goodscode varchar, barcode varchar, name varchar, pubcode varchar, writer varchar, price integer, book_or_not varchar, oncate1_code varchar, oncate2_code varchar)`);
     const goods = Array.from({ length: 160 }, (_, i) => {
       const kind = i % 4 === 0 ? 1 + rand(4) : 1;
       return {
@@ -88,7 +88,7 @@ export function sampleSetup(today = new Date()) {
         ] as (string | number)[],
       };
     });
-    await insert('goods', goods.map((g, i) => [...g.row, i % 5 === 0 ? '' : i % 2 ? '01' : '02']));
+    await insert('goods', goods.map((g, i) => [...g.row, i % 5 === 0 ? '' : i % 2 ? '01' : '02', '']));
 
     const saleColumns = `branchcode varchar, sale_date varchar, goodscode varchar, bizcode varchar, ea integer,
       price integer, dc_price integer, buy_rate integer, sale_money integer, salediv_flag varchar, buydiv_flag varchar,
@@ -138,6 +138,35 @@ export function sampleSetup(today = new Date()) {
     await insert('sale', sales);
     await insert('tsale', oldSales);
 
+    // 특판: 매출처별 납품(state 2)과 반품(state 4). 난수를 쓰지 않아 다른 샘플 값은 그대로다
+    await run(`create table delivery (branchcode varchar, deli_no varchar, bizcode varchar, state_flag varchar, complete_date varchar)`);
+    await run(`create table deliveryde (branchcode varchar, deli_no varchar, deli_index integer, goodscode varchar, price integer,
+      offercost integer, deli_ea integer, bizcode varchar, buyrate integer, buydiv_flag varchar, vat_flag varchar, offerrate integer, pubcode varchar)`);
+    const deliveries: (string | number)[][] = [];
+    const deliveryLines: (string | number)[][] = [];
+    for (let back = 0; back < 120; back += 3) {
+      const day = new Date(today);
+      day.setDate(day.getDate() - back);
+      for (const [b, branch] of ['201', '202', '405'].entries()) {
+        const no = `${ymd(day)}${b}`;
+        const n = back + b;
+        deliveries.push([branch, no, customers[n % customers.length][0], n % 7 === 0 ? '4' : n % 11 === 0 ? '1' : '2', ymd(day)]);
+        for (let line = 0; line < 2; line++) {
+          const g = (n * 2 + line) % goods.length;
+          const price = goods[g].row[5] as number;
+          deliveryLines.push([branch, no, line + 1, goods[g].code, price, Math.round(price * 0.8), 1 + (g % 4), bizzes[g % bizzes.length][0], 60, '1', g % 4 === 0 ? 'D' : 'N', 80, goods[g].row[3]]);
+        }
+      }
+    }
+    await insert('delivery', deliveries);
+    await insert('deliveryde', deliveryLines);
+
+    // 매입률별 일자 집계(베스트 거래): 상품 명세의 판매·반품 줄에서 만든다
+    for (const [table, from] of [['salebuyrate', 'salede'], ['tsalebuyrate', 'tsalede']]) {
+      await run(`create table ${table} as select branchcode, sale_date, goodscode, bizcode, ea, price, dc_price as sale_cost,
+                 buy_rate as salebuy_rate, buydiv_flag from ${from} where salediv_flag in ('1', '2')`);
+    }
+
     await run(`create table branch_branch (kind integer, kindname varchar)`);
     await insert('branch_branch', [[0, '전체'], [1, '샘플직영']]);
     await run(`create table posip (pos_no varchar, name varchar, uni_no varchar)`);
@@ -162,7 +191,7 @@ export function sampleSetup(today = new Date()) {
     ]);
 
     await run(`create table programlist (prog_id varchar, name varchar)`);
-    await insert('programlist', [['4101', 'BM151'], ['4102', 'BM152'], ['4112', 'BM654'], ['4117', 'BM661'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191'], ['4116', 'BM660'], ['4201', 'BM551'], ['4401', 'BM571'], ['4403', 'BM573'], ['4520', 'BM560'], ['4521', 'BM561'], ['4202', 'BM552'], ['4203', 'BM553'], ['4204', 'BM554'], ['4205', 'BM555'], ['4206', 'BM556'], ['4207', 'BM557'], ['4208', 'BM558'], ['4209', 'BM559'], ['4402', 'BM572'], ['4404', 'BM574'], ['4405', 'BM575']]);
+    await insert('programlist', [['4101', 'BM151'], ['4102', 'BM152'], ['4112', 'BM654'], ['4117', 'BM661'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191'], ['4116', 'BM660'], ['4201', 'BM551'], ['4401', 'BM571'], ['4403', 'BM573'], ['4520', 'BM560'], ['4521', 'BM561'], ['4202', 'BM552'], ['4203', 'BM553'], ['4204', 'BM554'], ['4205', 'BM555'], ['4206', 'BM556'], ['4207', 'BM557'], ['4208', 'BM558'], ['4209', 'BM559'], ['4402', 'BM572'], ['4404', 'BM574'], ['4405', 'BM575'], ['6601', 'BM1011'], ['6602', 'BM1012'], ['6603', 'BM1013'], ['6604', 'BM1014'], ['6605', 'BM1015'], ['6606', 'BM1016'], ['6613', 'BM1023'], ['4501', 'BM581'], ['4518', 'BM598'], ['4509', 'BM589'], ['4513', 'BM593'], ['4514', 'BM594'], ['4515', 'BM595'], ['4516', 'BM596'], ['4517', 'BM597']]);
 
     // staff는 4111(매입처별 판매현황 II) 차단
     await run(`create table "right" (emp_no varchar, prog_id varchar, access_flag varchar)`);
@@ -172,7 +201,7 @@ export function sampleSetup(today = new Date()) {
     }
     rights.push(['S0001', '1091', '0']); // 회원 조회 권한은 본사 계정에만
     // 전표·정산 화면은 본사 계정에만
-    for (const prog of ['4116', '4201', '4401', '4403', '4520', '4521', '4202', '4203', '4204', '4205', '4206', '4207', '4208', '4209', '4402', '4404', '4405']) rights.push(['S0001', prog, '0']);
+    for (const prog of ['4116', '4201', '4401', '4403', '4520', '4521', '4202', '4203', '4204', '4205', '4206', '4207', '4208', '4209', '4402', '4404', '4405', '6601', '6602', '6603', '6604', '6605', '6606', '6613', '4501', '4518', '4509', '4513', '4514', '4515', '4516', '4517']) rights.push(['S0001', prog, '0']);
     await insert('"right"', rights);
   };
 }

@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
 import { menuGroup, SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
 import { api, ApiError } from './api.ts';
+import { Bm1011, Bm1012, Bm1013, Bm1014, Bm1015, Bm1016, Bm1023, Bm581, Bm589, Bm598 } from './screens/analysis.tsx';
+import { Bm593, Bm594, Bm595, Bm596, Bm597 } from './screens/trade.tsx';
 import { Bm151 } from './screens/Bm151.tsx';
 import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
@@ -14,7 +16,10 @@ import { Bm659 } from './screens/Bm659.tsx';
 const PAGES = { bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661,
   bm552: Bm552, bm553: Bm553, bm554: Bm554, bm555: Bm555, bm556: Bm556, bm557: Bm557, bm558: Bm558, bm559: Bm559,
   bm572: Bm572, bm574: Bm574, bm575: Bm575,
-  bm551: Bm551, bm560: Bm560, bm561: Bm561, bm571: Bm571, bm573: Bm573, bm660: Bm660 };
+  bm551: Bm551, bm560: Bm560, bm561: Bm561, bm571: Bm571, bm573: Bm573, bm660: Bm660,
+  bm1011: Bm1011, bm1012: Bm1012, bm1013: Bm1013, bm1014: Bm1014, bm1015: Bm1015, bm1016: Bm1016, bm1023: Bm1023,
+  bm581: Bm581, bm589: Bm589, bm598: Bm598,
+  bm593: Bm593, bm594: Bm594, bm595: Bm595, bm596: Bm596, bm597: Bm597 };
 
 export function App() {
   const client = useQueryClient();

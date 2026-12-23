@@ -10,6 +10,7 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 
 .ag-row.row-selected { background-color: #dbeafe; }
 .ag-row.row-red { color: #b91c1c; }
+.ag-row.row-sub { font-weight: 700; background-color: #f9fafb; }
 .ag-row-pinned { font-weight: 700; background-color: #f3f4f6; }
 .ag-cell.num { text-align: right; font-variant-numeric: tabular-nums; }
 .ag-cell.mid { text-align: center; }

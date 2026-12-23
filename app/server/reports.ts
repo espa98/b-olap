@@ -2,6 +2,7 @@
 import { ALL_BRANCHES, ratio, type Row, type ScreenId } from '../shared/screens.ts';
 import { HttpError, requireBranch, type User } from './auth.ts';
 import { base, branchCond, code, define, period, pubCode, text, type Report } from './report-kit.ts';
+import { ANALYSIS_REPORTS } from './reports-analysis.ts';
 import { BRANCH_REPORTS } from './reports-branch.ts';
 import { POS_REPORTS } from './reports-pos.ts';
 
@@ -63,7 +64,7 @@ const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), $
 
 export const REPORTS: Record<string, Report> = {
   ...POS_REPORTS,
-  ...BRANCH_REPORTS,
+  ...BRANCH_REPORTS, ...ANALYSIS_REPORTS,
   // ── uBM659 상품별 판매현황 ──
   'bm659': define('bm659', period({ branch: code, bizName: text, bizCode: code.optional(), kind: code }), async (source, user, p) => {
     requireBranch(user, p.branch, { allowAll: true });

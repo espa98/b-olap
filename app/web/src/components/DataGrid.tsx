@@ -38,6 +38,8 @@ export function DataGrid(props: {
   onSelect?: (row: Row) => void;
   onOpen?: (row: Row) => void;
   noTotals?: boolean;
+  /** 소계 행이 섞인 표는 정렬하지 않는다 */
+  noSort?: boolean;
   /** 결과가 오면 첫 행에 포커스(키보드로 고르기) */
   focusFirst?: boolean;
 }) {
@@ -53,6 +55,7 @@ export function DataGrid(props: {
     () => ({
       'row-selected': (p: { data?: Row }) => !!p.data && p.data === selected.current,
       'row-red': (p: { data?: Row }) => p.data?.tone === 'red',
+      'row-sub': (p: { data?: Row }) => p.data?.tone === 'sub',
     }),
     [],
   );
@@ -66,7 +69,7 @@ export function DataGrid(props: {
       rowData={props.rows}
       pinnedBottomRowData={footer}
       loading={props.loading}
-      defaultColDef={{ sortable: true, resizable: true, suppressMovable: true }}
+      defaultColDef={{ sortable: !props.noSort, resizable: true, suppressMovable: true }}
       rowClassRules={rowClassRules}
       overlayNoRowsTemplate="조회 결과가 없습니다"
       onRowDataUpdated={(e) => {

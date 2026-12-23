@@ -223,6 +223,128 @@ export const dayColumns = (lastDay: number): Column[] => [
   ...Array.from({ length: lastDay }, (_, i) => c(`d${String(i + 1).padStart(2, '0')}`, `${i + 1}일`, 'qty', 55, sum)),
 ];
 
+// ── 영업분석 (1단계 4번 묶음): uBM1011~1016, 1023 ──
+// 원본의 매입원가 열들은 숨겨져 있어 만들지 않는다
+const analysisHead = (header: string): Column[] => [c('sale_date', header, 'text', 100), qty('sale_count', '매출건수', 80), qty('sale_ea', '매출수량')];
+const analysisTail: Column[] = [money('vat', '부가세액'), money('net', '순매출액', undefined, 110)];
+export const paymentColumns = (header: string): Column[] => [
+  ...analysisHead(header),
+  money('sale_money', '매출금액', undefined, 110),
+  ...[['cash_money', '현 금'], ['card_money', '카 드'], ['coupon_money', '상품권'], ['exchange_money', '교환증'],
+    ['mileage_money', '적립금'], ['coupon1_money', '교환권'], ['coupon2_money', '모바일'], ['bill_money', '특 판']]
+    .map(([field, name]) => money(field, name, '결제내역')),
+  ...analysisTail,
+];
+const GOODS_GROUPS = [['book', '도  서'], ['study', '학  습'], ['child', '어린이/유아'], ['music', '음  반'], ['stationery', '문  구'],
+  ['misc', '잡  화'], ['food', 'F / B'], ['signing', '사인회']];
+const goodsAmounts: Column[] = [
+  ...GOODS_GROUPS.map(([field, name]) => money(field, name, '상품분류')),
+  money('summary', '일반매출', undefined, 110), money('special', '특판매출'), money('total', '매출금액', undefined, 110),
+  ...analysisTail,
+];
+export const goodsSalesColumns = (header: string): Column[] => [...analysisHead(header), ...goodsAmounts];
+export const majorCategoryColumns: Column[] = [
+  c('kindtext', '구분', 'code', 70), c('catename', '분류명', 'text', 160), qty('sale_ea', '매출수량'), ...goodsAmounts,
+];
+
+// ── 지점별/매입처별 매출분석 (uBM581, 589, 598) ──
+const percentOf = (field: string, num: string, den: string, group?: string): Column =>
+  c(field, '(%)', 'percent', 70, { group, total: (t) => ratio(Number(t[num]), Number(t[den])) });
+const tradeColumns: Column[] = [
+  qty('commit_ea', '수량'), money('commit_money', '금액', '위탁판매'), qty('sellout_ea', '수량'), money('sellout_money', '금액', '현매/매절판매'),
+  qty('total_ea', '수량'), money('total_money', '금액', '합계(정가)'), money('discount_money', '할인금액'), money('sale_money', '매출금액', undefined, 110),
+  money('vat', '부가세액'), money('net', '순매출액', undefined, 110), money('buy_money', '매입원가'),
+  percentOf('buy_rate', 'buy_money', 'sale_money'), money('buy_vat', '매입부가액'), money('buy_net', '순매입원가'), percentOf('buy_net_rate', 'buy_net', 'net'),
+].map((col) => {
+  // 수량·금액 머리글의 윗단
+  const group = { commit_ea: '위탁판매', sellout_ea: '현매/매절판매', total_ea: '합계(정가)' }[col.field];
+  return group ? { ...col, group } : col;
+});
+export const supplierColumns: Column[] = [rowno, c('bizname', '매입처명', 'text', 160), c('bizcode', '매입처코드', 'code', 100), ...tradeColumns];
+export const supplierBranchColumns: Column[] = [
+  c('no', 'No', 'code', 56), c('bizname', '매입처명', 'text', 160), c('branchname', '지점명', 'text', 100), ...tradeColumns,
+];
+/** 원본은 매입원가가 0이면 이익률도 0으로 보인다 */
+const marginRate = (field: string, margin: string, sales: string, cost: string, group: string): Column =>
+  c(field, '(%)', 'percent', 70, { group, total: (t) => (Number(t[cost]) ? ratio(Number(t[margin]), Number(t[sales])) : 0) });
+export const branchSalesColumns: Column[] = [
+  rowno, c('branchname', '지점명', 'text', 100), ...tradeColumns,
+  money('margin', '금액', '매출이익'), marginRate('margin_rate', 'margin', 'sale_money', 'buy_money', '매출이익'),
+  money('net_margin', '금액', '순매출이익'), marginRate('net_margin_rate', 'net_margin', 'net', 'buy_net', '순매출이익'),
+];
+
+const TRADE_SUMS = ['commit_ea', 'commit_money', 'sellout_ea', 'sellout_money', 'total_ea', 'total_money', 'discount_money', 'sale_money',
+  'vat', 'net', 'buy_money', 'buy_vat', 'buy_net'];
+/** 합계 값에서 비율 열을 다시 계산해 한 행을 만든다(소계·지점별 요약) */
+function tradeTotal(rows: Row[], head: Row): Row {
+  const out: Row = { ...head };
+  for (const f of TRADE_SUMS) out[f] = rows.reduce((a, r) => a + Number(r[f] ?? 0), 0);
+  for (const col of supplierColumns) if (typeof col.total === 'function') out[col.field] = col.total(out);
+  return out;
+}
+/** uBM598: 매입처마다 지점 행 뒤에 소계. 번호와 매입처명은 첫 행에만. 입력은 매입처 순으로 정렬돼 있어야 한다 */
+export function withSupplierSubtotals(rows: Row[]): Row[] {
+  const groups = new Map<string, Row[]>();
+  for (const r of rows) {
+    const key = String(r.bizcode);
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  return [...groups.values()].flatMap((list, i) => [
+    ...list.map((r, j) => (j ? { ...r, no: null, bizname: '' } : { ...r, no: i + 1 })),
+    tradeTotal(list, { no: null, bizname: '', branchname: '소계', nosum: 1, tone: 'sub' }),
+  ]);
+}
+/** uBM598 아래 표: 지점별 합계 */
+export function branchSummary(rows: Row[]): Row[] {
+  const codes = [...new Set(rows.map((r) => String(r.branchcode)))].sort();
+  return codes.map((code) => {
+    const list = rows.filter((r) => String(r.branchcode) === code);
+    return tradeTotal(list, { bizname: '', branchname: list[0].branchname });
+  });
+}
+
+// ── 특판·베스트 (uBM593~597) ──
+export const BIZ_STYLES: Record<string, string> = { '0': '특판매출', '1': '내부거래', '2': '인 터 넷', '3': '영 업 외' };
+export const styleName = (style: unknown) => BIZ_STYLES[String(style ?? '').trim()] ?? '일반매출';
+export const styleBranchColumns: Column[] = [c('branchname', '지점명', 'text', 110), c('stext', '구분', 'code', 90), ...tradeColumns];
+export const customerColumns: Column[] = [rowno, c('bizname', '매출처명', 'text', 180), c('stext', '매출구분', 'code', 90), ...tradeColumns];
+/** uBM593: 지점마다 구분 행 뒤에 소계. 지점명은 첫 행에만. 입력은 지점 순으로 정렬돼 있어야 한다 */
+export function withBranchSubtotals(rows: Row[]): Row[] {
+  const codes = [...new Set(rows.map((r) => String(r.branchcode)))];
+  return codes.flatMap((code) => {
+    const list = rows.filter((r) => String(r.branchcode) === code);
+    return [
+      ...list.map((r, i) => (i ? { ...r, branchname: '' } : r)),
+      tradeTotal(list, { branchname: '', stext: '소계', nosum: 1, tone: 'sub' }),
+    ];
+  });
+}
+/** uBM593 아래 표: 매출 구분별 합계 */
+export function styleSummary(rows: Row[]): Row[] {
+  const styles = [...new Set(rows.map((r) => String(r.style)))].sort();
+  return styles.map((style) => tradeTotal(rows.filter((r) => String(r.style) === style), { branchname: '', stext: styleName(style) }));
+}
+
+/** uBM595, 596: 조회기간과 대비기간. (%)는 그 열 합계에 대한 비중 */
+export function bestColumns(nameHeader: string): Column[] {
+  const share = (field: string, of: string, group: string) => c(field, '(%)', 'percent', 70, { group, total: (t) => (Number(t[of]) ? 100 : 0) });
+  return [
+    rowno, c('name', nameHeader, 'text', 180),
+    c('sale_ea', '수 량', 'qty', 80, { group: '조 회 기 간', ...sum }), money('price1', '매출금액', '조 회 기 간', 120), share('price1_share', 'price1', '조 회 기 간'),
+    money('paid1', '실매출액', '조 회 기 간', 120), share('paid1_share', 'paid1', '조 회 기 간'),
+    money('price2', '매출금액', '대 비 기 간', 120), share('price2_share', 'price2', '대 비 기 간'),
+    money('paid2', '실매출액', '대 비 기 간', 120), share('paid2_share', 'paid2', '대 비 기 간'),
+    c('price_change', '매출', 'code', 60, { group: '증감', total: (t) => decreased(t.price1, t.price2) as unknown as number }),
+    c('paid_change', '실매출', 'code', 60, { group: '증감', total: (t) => decreased(t.paid1, t.paid2) as unknown as number }),
+  ];
+}
+export const decreased = (now: unknown, before: unknown) => (Number(now) < Number(before) ? '감소' : '');
+
+export const returnColumns: Column[] = [
+  rowno, c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 150), c('writer', '저자명', 'text', 120),
+  c('price', '정가', 'money', 90), c('dc_price', '판매가', 'money', 90), qty('ea', '수량'), money('amount', '반품금액', undefined, 110),
+];
+
 /** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
 export const isAllKind = (k: { kind: string; name: string }) => k.kind === '0' || k.name.trim() === '전체';
 /** 서버로 보내는 구분 값. 서버는 '0'이면 구분 조건을 붙이지 않는다 */
@@ -295,9 +417,24 @@ export const SCREENS = {
   bm575: { progId: '4405', title: '포스별 신용거래현황' },
   bm560: { progId: '4520', title: '지점별/시간대별 매출분석' },
   bm561: { progId: '4521', title: '분류별/지점별 매출분석' },
+  bm1011: { progId: '6601', title: '기간별 결재방법별 현황' },
+  bm1012: { progId: '6602', title: '기간별 상품분류별 현황' },
+  bm1013: { progId: '6603', title: '결재방법/영업분석 - 일자별' },
+  bm1015: { progId: '6605', title: '결재방법/영업분석 - 월별' },
+  bm1014: { progId: '6604', title: '상품분류/영업분석 - 일자별' },
+  bm1016: { progId: '6606', title: '상품분류/영업분석 - 월별' },
+  bm1023: { progId: '6613', title: '대분류/영업분석 - 기간별' },
+  bm581: { progId: '4501', title: '지점별/매입처별 매출분석' },
+  bm598: { progId: '4518', title: '매입처별/지점별 매출분석' },
+  bm589: { progId: '4509', title: '지점별 매출분석현황' },
+  bm593: { progId: '4513', title: '특판매출 분석현황' },
+  bm594: { progId: '4514', title: '매출처별 분석현황' },
+  bm595: { progId: '4515', title: '베스트거래현황-매입처별' },
+  bm596: { progId: '4516', title: '베스트거래현황-출판사별' },
+  bm597: { progId: '4517', title: '베스트거래현황-반품현황' },
 } as const;
 /** 메뉴 묶음: 프로그램 번호 앞 두 자리 */
-export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : progId.startsWith('45') ? '분석관리' : '판매관리');
+export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : /^(45|66)/.test(progId) ? '분석관리' : '판매관리');
 export type ScreenId = keyof typeof SCREENS;
 export const ALL_BRANCHES = '200';
 
