@@ -1,0 +1,29 @@
+# 기본: 텍스트는 저장소에 LF로 보관
+* text=auto
+
+# 웹앱, 문서, 도구는 작업 폴더에서도 LF
+*.ts   text eol=lf
+*.tsx  text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+.gitignore     text eol=lf
+.gitattributes text eol=lf
+
+# Delphi 소스는 작업 폴더에서 CRLF (인코딩은 건드리지 않음)
+*.pas   text eol=crlf
+*.dfm   text eol=crlf
+*.dpr   text eol=crlf
+*.dproj text eol=crlf
+*.rc    text eol=crlf
+*.fr3   text eol=crlf
+
+# 바이너리
+*.png   binary
+*.ico   binary
+*.bmp   binary
+*.res   binary
+*.dres  binary
+*.skincfg binary
