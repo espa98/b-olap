@@ -101,6 +101,7 @@ export async function buildApp(
       name: user.name,
       branchCode: user.branchCode,
       branches: user.branches,
+      operatingBranches: user.operating,
       menu: user.menu,
       kinds: kinds.map((k) => ({ kind: String(k.kind), name: String(k.kindname) })),
       source: source.kind,

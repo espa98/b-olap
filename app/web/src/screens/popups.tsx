@@ -1,6 +1,6 @@
 // uBM652(전표상세현황), uBM653(도서상세현황)
 import { useMemo } from 'react';
-import { BM653_BRANCHES, bm653Columns, COLUMNS, type Me, type Row } from '../../../shared/screens.ts';
+import { ALL_BRANCHES, bm653Columns, COLUMNS, type Me, type Row } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { dashed, GridBox, Modal, StatusLine } from '../components/ui.tsx';
@@ -38,15 +38,8 @@ export function PubDetail({ target, onClose }: { target: PopupTarget; onClose: (
 export function BranchDetail({ me, target, onClose }: { me: Me; target: PopupTarget; onClose: () => void }) {
   const report = useReport('bm651/by-branch', { bizCode: String(target.row.bizcode), from: target.from, to: target.to });
   const rows = report.data?.rows ?? [];
-  const columns = useMemo(() => {
-    const first = report.data?.rows[0];
-    return bm653Columns(
-      BM653_BRANCHES.filter((code) => (first ? `b${code}` in first : me.branches.some((b) => b.code === code))).map((code) => ({
-        code,
-        name: me.branches.find((b) => b.code === code)?.name ?? code,
-      })),
-    );
-  }, [report.data, me]);
+  // 열은 운영 중인 지점 전체. 권한 없는 지점의 값은 서버가 비워서 보낸다
+  const columns = useMemo(() => bm653Columns(me.operatingBranches.filter((b) => b.code !== ALL_BRANCHES)), [me]);
   const label = `매입처: ${target.row.bizname} / ${period(target)}`;
   return (
     <Modal title={`매입처별 도서현황 — ${label}`} onClose={onClose}>

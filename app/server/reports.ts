@@ -1,6 +1,6 @@
 // 시범 화면 3개의 조회. SQL은 Specs의 추출 결과를 바탕으로 표준 SQL로 다듬은 것.
 import { z } from 'zod';
-import { ALL_BRANCHES, BM653_BRANCHES, ratio, type Row, type ScreenId } from '../shared/screens.ts';
+import { ALL_BRANCHES, ratio, type Row, type ScreenId } from '../shared/screens.ts';
 import { HttpError, requireBranch, type User } from './auth.ts';
 import type { DataSource, Params } from './db/source.ts';
 
@@ -190,7 +190,8 @@ export const REPORTS: Record<string, Report> = {
   // uBM653 상세 팝업: 지점이 열. 세로 결과를 조회해 여기서 펼친다(FR-GRD-13).
   // 원본은 지점 권한을 보지 않지만, 웹은 허용 지점만 포함한다(PRD FR-BR-03).
   'bm651/by-branch': define('bm651', period({ bizCode: code }), async (source, user, p) => {
-    const allowed = bm653Branches(user);
+    const allowed = user.branches.map((b) => b.code).filter((c) => c !== ALL_BRANCHES);
+    const columns = user.operating.map((b) => b.code).filter((c) => c !== ALL_BRANCHES);
     if (!allowed.length) throw new HttpError(403, '조회할 수 있는 지점이 없습니다');
     const long = await source.query(
       `select g.barcode, ${GOODSNAME} as goodsname, ${PUBNAME} as pubname, g.writer, g.price, s.goodscode, s.buydiv_flag,
@@ -204,22 +205,24 @@ export const REPORTS: Record<string, Report> = {
        order by goodsname, pubname, g.writer, g.price, s.buydiv_flag, s.buy_rate, s.goodscode, s.dc_price`,
       { ...base(p), bizCode: p.bizCode },
     );
-    return pivotByBranch(long, allowed, ['goodscode', 'buydiv_flag', 'buy_rate', 'dc_price']);
+    return pivotByBranch(long, columns, allowed, ['goodscode', 'buydiv_flag', 'buy_rate', 'dc_price']);
   }),
 };
 
-export const bm653Branches = (user: User) =>
-  BM653_BRANCHES.filter((c) => user.level === 'N' || user.branches.some((b) => b.code === c));
-
-/** 지점 피벗: 행 키가 같은 세로 행을 모아 `b<지점코드>` 열로 펼친다. 허용 지점 자료가 없는 행은 뺀다 */
-export function pivotByBranch(long: Row[], branches: string[], keys: string[]): Row[] {
+/**
+ * 지점 피벗: 행 키가 같은 세로 행을 모아 `b<지점코드>` 열로 펼친다.
+ * 열은 `columns`(운영 중인 지점 전체)이고, 허용되지 않은 지점의 값은 null로 가린다(담당자 확인).
+ * 허용 지점의 자료가 하나도 없는 행은 뺀다(다른 지점에만 팔린 상품이 있다는 사실도 숨김).
+ */
+export function pivotByBranch(long: Row[], columns: string[], allowed: string[], keys: string[]): Row[] {
   const out = new Map<string, Row>();
+  const branches = allowed;
   for (const { branchcode, ea, ...rest } of long) {
     if (!branches.includes(String(branchcode))) continue;
     const key = JSON.stringify(keys.map((k) => rest[k]));
     let row = out.get(key);
     if (!row) {
-      row = { ...rest, ...Object.fromEntries(branches.map((b) => [`b${b}`, 0])) };
+      row = { ...rest, ...Object.fromEntries(columns.map((b) => [`b${b}`, allowed.includes(b) ? 0 : null])) };
       out.set(key, row);
     }
     row[`b${branchcode}`] = Number(row[`b${branchcode}`]) + Number(ea);

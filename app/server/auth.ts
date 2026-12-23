@@ -10,6 +10,8 @@ export interface User {
   branchCode: string;
   level: string; // right_ck3
   branches: { code: string; name: string }[];
+  /** 운영 중인 지점 전체(display_flag 0). 지점이 열이 되는 화면의 열 */
+  operating: { code: string; name: string }[];
   menu: ScreenId[];
 }
 
@@ -57,7 +59,8 @@ export async function loadUser(source: DataSource, webdb: WebDb, empNo: string):
   const menu = (Object.keys(SCREENS) as ScreenId[]).filter((id) =>
     rights.some((r) => String(r.prog_id) === SCREENS[id].progId && !['1', '2'].includes(String(r.access_flag))),
   );
-  return { empNo, name: String(e.name), branchCode, level, branches, menu };
+  const operating = all.filter((r) => String(r.display_flag) === '0').map(option);
+  return { empNo, name: String(e.name), branchCode, level, branches, operating, menu };
 }
 
 export function requireScreen(user: User, screen: ScreenId) {

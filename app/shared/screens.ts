@@ -75,8 +75,7 @@ export const COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
-/** uBM653: 지점이 열이 되는 화면. 지점 목록은 원본 SQL에 고정된 12곳 */
-export const BM653_BRANCHES = ['201', '202', '203', '204', '206', '207', '208', '209', '210', '211', '404', '405'];
+/** uBM653: 지점이 열이 되는 화면. 열은 운영 중인 지점 전체이고(담당자 확인), 권한 없는 지점의 값은 가린다 */
 
 export function bm653Columns(branches: { code: string; name: string }[]): Column[] {
   return [
@@ -95,7 +94,8 @@ export function bm653Columns(branches: { code: string; name: string }[]): Column
 export function totals(columns: Column[], rows: Row[]): Row {
   const out: Row = {};
   for (const col of columns) {
-    if (col.total === 'sum') out[col.field] = rows.reduce((a, r) => a + Number(r[col.field] ?? 0), 0);
+    // 값이 모두 비어 있으면(가려진 열) 합계도 비운다
+    if (col.total === 'sum') out[col.field] = rows.every((r) => r[col.field] == null) ? null : rows.reduce((a, r) => a + Number(r[col.field] ?? 0), 0);
   }
   for (const col of columns) if (typeof col.total === 'function') out[col.field] = col.total(out);
   const label = columns.find((x) => x.type === 'text');
@@ -115,6 +115,7 @@ export interface Me {
   name: string;
   branchCode: string;
   branches: { code: string; name: string }[];
+  operatingBranches: { code: string; name: string }[];
   menu: ScreenId[];
   kinds: { kind: string; name: string }[];
   source: 'sample' | 'oracle';

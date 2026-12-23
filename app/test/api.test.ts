@@ -132,17 +132,22 @@ test('uBM651: 전 지점 합계, 원가(%) 합계는 합계 값에서 다시 계
   }
 });
 
-test('uBM653: 지점 피벗은 권한 지점만 열로 만든다', async () => {
+test('uBM653: 열은 운영 중인 지점 전체이고, 권한 없는 지점의 값은 가린다 (담당자 확인)', async () => {
   const q = { ...PERIOD, bizCode: '10001' };
   const hq = (await get((await login('hq')).cookie, 'reports/bm651/by-branch', q)).body.rows;
   const columns = Object.keys(hq[0]).filter((k) => /^b\d{3}$/.test(k));
-  assert.equal(columns.length, 12);
+  assert.ok(columns.length >= 12);
   assert.equal(
     columns.reduce((a, k) => a + sum(hq, k), 0),
     await scalar(bothTables('sum(ea)', `bizcode='10001' and ${inPeriod}`)),
   );
   const branch = (await get((await login('branch')).cookie, 'reports/bm651/by-branch', q)).body.rows;
-  assert.deepEqual(Object.keys(branch[0]).filter((k) => /^b\d{3}$/.test(k)), ['b202']);
+  assert.deepEqual(Object.keys(branch[0]).filter((k) => /^b\d{3}$/.test(k)), columns, '열은 같다');
+  for (const r of branch) {
+    assert.equal(typeof r.b202, 'number', '허용 지점은 값이 있다');
+    for (const k of columns.filter((c) => c !== 'b202')) assert.equal(r[k], null, `${k}는 가려진다`);
+  }
+  assert.ok(branch.length <= hq.length, '허용 지점에 판매가 없는 행은 나오지 않는다');
 });
 
 test('uBM659: 도서(구분 1)는 나오지 않고 합계가 원자료와 같다', async () => {
