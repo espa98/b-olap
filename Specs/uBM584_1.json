@@ -1,0 +1,1007 @@
+{
+  "unit": "uBM584_1",
+  "title": "분류별 매출분석현황 - 중분류현황 (BM584_1)",
+  "size": {
+    "width": 1219,
+    "height": 793
+  },
+  "conditions": [
+    {
+      "control": "chkbxAllSelect",
+      "type": "check",
+      "label": "",
+      "default": "Checked=PublicAllFlag"
+    },
+    {
+      "control": "chkbxPOSSelect",
+      "type": "check",
+      "label": ""
+    },
+    {
+      "control": "chkbxDv1Select",
+      "type": "check",
+      "label": "",
+      "default": "Checked=PublicDv1Flag"
+    },
+    {
+      "control": "chkbxDv2Select",
+      "type": "check",
+      "label": "",
+      "default": "Checked=PublicDv2Flag"
+    },
+    {
+      "control": "chkbxDv3Select",
+      "type": "check",
+      "label": "",
+      "default": "Checked=PublicDv3Flag"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=PublicBranchIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind1",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=PublicKind1Index",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "cmbbxKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=PublicKind3Index",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회기간",
+      "default": "Date=PublicFromDate"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회기간",
+      "default": "Date=PublicToDate"
+    },
+    {
+      "control": "edtOnCate1Name",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicOncate1Name"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "구분",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "trim(fieldbyname('book_kind_text').asstring)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "중분류명",
+          "width": 264,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "trim(fieldbyname('oncate2_name').asstring)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매출금액(정가)",
+          "width": 155,
+          "align": "right",
+          "field": "price_money"
+        },
+        {
+          "index": 3,
+          "title": "할인금액",
+          "width": 131,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "Floats[2, i] - Floats[4, i]"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "매출금액",
+          "width": 136,
+          "align": "right",
+          "field": "dc_money"
+        },
+        {
+          "index": 5,
+          "title": "구성비(%)",
+          "width": 72,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "'0'",
+              "when": "Floats[4, i] = 0"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[4, i] / Floats[4, RowCount-1]) * 100))",
+              "when": "not (Floats[4, i] = 0)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "판매원가",
+          "width": 143,
+          "align": "right",
+          "field": "buy_money"
+        },
+        {
+          "index": 7,
+          "title": "판매이익",
+          "width": 144,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "Floats[4, i] - Floats[6, i]"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "이익율",
+          "width": 71,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "'0'",
+              "when": "(Floats[4, i] = 0) or (Floats[6, i] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',100 - ((Floats[6, i] / Floats[4, i]) * 100))",
+              "when": "not ((Floats[4, i] = 0) or (Floats[6, i] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "book_or_not"
+        },
+        {
+          "index": 18,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "oncate1_code"
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 19,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "oncate2_code"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name,   nvl(sum(price_money),0) as price_money,   nvl(sum(dc_money),0) as dc_money,   nvl(sum(buy_money),0) as buy_money from  ( ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "sql": "select g.book_or_not,   decode(g.book_or_not,'1','도서','2','음반','3','문구','4','잡화','기타') as book_kind_text,   o.oncate1_code, o.oncate2_code, nvl(o.oncate2_name,'분류미지정') as oncate2_name,   nvl(sum(sd.price * sd.ea),0) as price_money,   nvl(sum(sd.sale_money),0) as dc_money,   nvl(sum(trunc(sd.price * sd.ea * sd.buy_rate * 0.01)),0) as buy_money from (select * from salede union all select * from tsalede) sd, onlinecategory2 o, goods g, branch bh where sd.branchcode = bh.branchcode   and sd.sale_date between :fromDate1 and :toDate1   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and sd.salediv_flag in ('1','2')   and sd.goodscode = g.goodscode(+)   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and KindSelect = 'all'",
+          "sql": "     and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "     and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "     and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and sd.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and sd.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and sd.branchcode = :branchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "sql": " union All ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "sql": "select g.book_or_not,   decode(g.book_or_not,'1','도서','2','음반','3','문구','4','잡화','기타') as book_kind_text,   o.oncate1_code, o.oncate2_code, nvl(o.oncate2_name,'분류미지정') as oncate2_name,   nvl(sum(decode(d.state_flag,'2',de.price*de.deli_ea,(-1)*de.price*de.deli_ea)),0) as price_money,   nvl(sum(decode(d.state_flag,'2',de.offercost*de.deli_ea,(-1)*de.offercost*de.deli_ea)),0) as dc_money,   nvl(sum(decode(d.state_flag,'2',trunc(de.price*de.deli_ea*de.buyrate*0.01),(-1)*trunc(de.price*de.deli_ea*de.buyrate*0.01))),0) as buy_money from   (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind    from delivery d, biz b    where d.bizcode = b.bizcode) d, deliveryde de, onlinecategory2 o, goods g where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and d.complete_date between :fromDate1 and :toDate1   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "  and de.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (chkbxAllSelect.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "  and d.style_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind = '2' "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "sql": " ) group by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "select g.book_or_not,   decode(g.book_or_not,'1','도서','2','음반','3','문구','4','잡화','기타') as book_kind_text,   o.oncate1_code, o.oncate2_code, nvl(o.oncate2_name,'분류미지정') as oncate2_name,   nvl(sum(sd.price * sd.ea),0) as price_money,   nvl(sum(sd.sale_money),0) as dc_money,   nvl(sum(trunc(sd.price * sd.ea * sd.buy_rate * 0.01)),0) as buy_money from (select * from salede union all select * from tsalede) sd, onlinecategory2 o, goods g, branch bh where sd.branchcode = bh.branchcode   and sd.sale_date between :fromDate1 and :toDate1   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and sd.salediv_flag in ('1','2')   and sd.goodscode = g.goodscode(+)   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and KindSelect = 'all'",
+          "sql": "     and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "     and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "     and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and sd.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and sd.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and sd.branchcode = :branchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "select g.book_or_not,   decode(g.book_or_not,'1','도서','2','음반','3','문구','4','잡화','기타') as book_kind_text,   o.oncate1_code, o.oncate2_code, nvl(o.oncate2_name,'분류미지정') as oncate2_name,   nvl(sum(decode(d.state_flag,'2',de.price*de.deli_ea,(-1)*de.price*de.deli_ea)),0) as price_money,   nvl(sum(decode(d.state_flag,'2',de.offercost*de.deli_ea,(-1)*de.offercost*de.deli_ea)),0) as dc_money,   nvl(sum(decode(d.state_flag,'2',trunc(de.price*de.deli_ea*de.buyrate*0.01),(-1)*trunc(de.price*de.deli_ea*de.buyrate*0.01))),0) as buy_money from   (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind    from delivery d, biz b    where d.bizcode = b.bizcode) d, deliveryde de, onlinecategory2 o, goods g where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and d.complete_date between :fromDate1 and :toDate1   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "  and de.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (chkbxAllSelect.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "  and d.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name,   nvl(sum(price_money),0) as price_money,   nvl(sum(dc_money),0) as dc_money,   nvl(sum(buy_money),0) as buy_money from  ( "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select g.book_or_not,   decode(g.book_or_not,'1','도서','2','음반','3','문구','4','잡화','기타') as book_kind_text,   o.oncate1_code, o.oncate2_code, nvl(o.oncate2_name,'분류미지정') as oncate2_name,   nvl(sum(sd.price * sd.ea),0) as price_money,   nvl(sum(sd.sale_money),0) as dc_money,   nvl(sum(trunc(sd.price * sd.ea * sd.buy_rate * 0.01)),0) as buy_money from (select * from salede union all select * from tsalede) sd, onlinecategory2 o, goods g, branch bh where sd.branchcode = bh.branchcode   and sd.sale_date between :fromDate1 and :toDate1   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and sd.salediv_flag in ('1','2')   and sd.goodscode = g.goodscode(+)   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and KindSelect = 'all'",
+          "sql": "     and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "     and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "     and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and sd.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and sd.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and sd.branchcode = :branchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " union All "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select g.book_or_not,   decode(g.book_or_not,'1','도서','2','음반','3','문구','4','잡화','기타') as book_kind_text,   o.oncate1_code, o.oncate2_code, nvl(o.oncate2_name,'분류미지정') as oncate2_name,   nvl(sum(decode(d.state_flag,'2',de.price*de.deli_ea,(-1)*de.price*de.deli_ea)),0) as price_money,   nvl(sum(decode(d.state_flag,'2',de.offercost*de.deli_ea,(-1)*de.offercost*de.deli_ea)),0) as dc_money,   nvl(sum(decode(d.state_flag,'2',trunc(de.price*de.deli_ea*de.buyrate*0.01),(-1)*trunc(de.price*de.deli_ea*de.buyrate*0.01))),0) as buy_money from   (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind    from delivery d, biz b    where d.bizcode = b.bizcode) d, deliveryde de, onlinecategory2 o, goods g where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and d.complete_date between :fromDate1 and :toDate1   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "  and de.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (chkbxAllSelect.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "  and d.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " ) group by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate1",
+          "source": "xFromDate1"
+        },
+        {
+          "name": "toDate1",
+          "source": "xToDate1"
+        },
+        {
+          "name": "publicOnKind",
+          "source": "PublicOnKind"
+        },
+        {
+          "name": "onCate1Code",
+          "source": "edtOnCate1Code.Text"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind1",
+          "source": "IntToStr(Integer(cmbbxKind1.Items.Objects[cmbbxKind1.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "select book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name,   coalesce(sum(price_money),0) as price_money,   coalesce(sum(dc_money),0) as dc_money,   coalesce(sum(buy_money),0) as buy_money from  ( "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "select g.book_or_not,   case when g.book_or_not = '1' then '도서' when g.book_or_not = '2' then '음반' when g.book_or_not = '3' then '문구' when g.book_or_not = '4' then '잡화' else '기타' end as book_kind_text,   o.oncate1_code, o.oncate2_code, coalesce(o.oncate2_name,'분류미지정') as oncate2_name,   coalesce(sum(sd.price * sd.ea),0) as price_money,   coalesce(sum(sd.sale_money),0) as dc_money,   coalesce(sum(trunc(sd.price * sd.ea * sd.buy_rate * 0.01)),0) as buy_money from (select * from salede union all select * from tsalede) sd, onlinecategory2 o, goods g, branch bh where sd.branchcode = bh.branchcode   and sd.sale_date between :fromDate1 and :toDate1   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and sd.salediv_flag in ('1','2')   and sd.goodscode = g.goodscode(+)   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and KindSelect = 'all'",
+          "sql": "     and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "     and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "     and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and sd.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and sd.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and sd.branchcode = :branchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": " union All "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "select g.book_or_not,   case when g.book_or_not = '1' then '도서' when g.book_or_not = '2' then '음반' when g.book_or_not = '3' then '문구' when g.book_or_not = '4' then '잡화' else '기타' end as book_kind_text,   o.oncate1_code, o.oncate2_code, coalesce(o.oncate2_name,'분류미지정') as oncate2_name,   coalesce(sum(case when d.state_flag = '2' then de.price*de.deli_ea else (-1)*de.price*de.deli_ea end),0) as price_money,   coalesce(sum(case when d.state_flag = '2' then de.offercost*de.deli_ea else (-1)*de.offercost*de.deli_ea end),0) as dc_money,   coalesce(sum(case when d.state_flag = '2' then trunc(de.price*de.deli_ea*de.buyrate*0.01) else (-1)*trunc(de.price*de.deli_ea*de.buyrate*0.01) end),0) as buy_money from   (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind    from delivery d, biz b    where d.bizcode = b.bizcode) d, deliveryde de, onlinecategory2 o, goods g where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and d.complete_date between :fromDate1 and :toDate1   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "  and de.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (chkbxAllSelect.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "  and d.style_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind = '2' "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": " ) group by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "select g.book_or_not,   case when g.book_or_not = '1' then '도서' when g.book_or_not = '2' then '음반' when g.book_or_not = '3' then '문구' when g.book_or_not = '4' then '잡화' else '기타' end as book_kind_text,   o.oncate1_code, o.oncate2_code, coalesce(o.oncate2_name,'분류미지정') as oncate2_name,   coalesce(sum(sd.price * sd.ea),0) as price_money,   coalesce(sum(sd.sale_money),0) as dc_money,   coalesce(sum(trunc(sd.price * sd.ea * sd.buy_rate * 0.01)),0) as buy_money from (select * from salede union all select * from tsalede) sd, onlinecategory2 o, goods g, branch bh where sd.branchcode = bh.branchcode   and sd.sale_date between :fromDate1 and :toDate1   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and sd.salediv_flag in ('1','2')   and sd.goodscode = g.goodscode(+)   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and KindSelect = 'all'",
+          "sql": "     and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "     and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "     and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and sd.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and sd.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and sd.branchcode = :branchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "select g.book_or_not,   case when g.book_or_not = '1' then '도서' when g.book_or_not = '2' then '음반' when g.book_or_not = '3' then '문구' when g.book_or_not = '4' then '잡화' else '기타' end as book_kind_text,   o.oncate1_code, o.oncate2_code, coalesce(o.oncate2_name,'분류미지정') as oncate2_name,   coalesce(sum(case when d.state_flag = '2' then de.price*de.deli_ea else (-1)*de.price*de.deli_ea end),0) as price_money,   coalesce(sum(case when d.state_flag = '2' then de.offercost*de.deli_ea else (-1)*de.offercost*de.deli_ea end),0) as dc_money,   coalesce(sum(case when d.state_flag = '2' then trunc(de.price*de.deli_ea*de.buyrate*0.01) else (-1)*trunc(de.price*de.deli_ea*de.buyrate*0.01) end),0) as buy_money from   (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind    from delivery d, biz b    where d.bizcode = b.bizcode) d, deliveryde de, onlinecategory2 o, goods g where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and d.complete_date between :fromDate1 and :toDate1   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "  and de.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (chkbxAllSelect.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "  and d.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name,   coalesce(sum(price_money),0) as price_money,   coalesce(sum(dc_money),0) as dc_money,   coalesce(sum(buy_money),0) as buy_money from  ( "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select g.book_or_not,   case when g.book_or_not = '1' then '도서' when g.book_or_not = '2' then '음반' when g.book_or_not = '3' then '문구' when g.book_or_not = '4' then '잡화' else '기타' end as book_kind_text,   o.oncate1_code, o.oncate2_code, coalesce(o.oncate2_name,'분류미지정') as oncate2_name,   coalesce(sum(sd.price * sd.ea),0) as price_money,   coalesce(sum(sd.sale_money),0) as dc_money,   coalesce(sum(trunc(sd.price * sd.ea * sd.buy_rate * 0.01)),0) as buy_money from (select * from salede union all select * from tsalede) sd, onlinecategory2 o, goods g, branch bh where sd.branchcode = bh.branchcode   and sd.sale_date between :fromDate1 and :toDate1   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and sd.salediv_flag in ('1','2')   and sd.goodscode = g.goodscode(+)   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and KindSelect = 'all'",
+          "sql": "     and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "     and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "     and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and sd.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and sd.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and sd.branchcode = :branchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " union All "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select g.book_or_not,   case when g.book_or_not = '1' then '도서' when g.book_or_not = '2' then '음반' when g.book_or_not = '3' then '문구' when g.book_or_not = '4' then '잡화' else '기타' end as book_kind_text,   o.oncate1_code, o.oncate2_code, coalesce(o.oncate2_name,'분류미지정') as oncate2_name,   coalesce(sum(case when d.state_flag = '2' then de.price*de.deli_ea else (-1)*de.price*de.deli_ea end),0) as price_money,   coalesce(sum(case when d.state_flag = '2' then de.offercost*de.deli_ea else (-1)*de.offercost*de.deli_ea end),0) as dc_money,   coalesce(sum(case when d.state_flag = '2' then trunc(de.price*de.deli_ea*de.buyrate*0.01) else (-1)*trunc(de.price*de.deli_ea*de.buyrate*0.01) end),0) as buy_money from   (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind    from delivery d, biz b    where d.bizcode = b.bizcode) d, deliveryde de, onlinecategory2 o, goods g where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and g.book_or_not = :publicOnKind   and g.oncate1_code = :onCate1Code   and d.complete_date between :fromDate1 and :toDate1   and g.book_or_not = o.oncate_kind(+)   and g.oncate1_code = o.oncate1_code(+)   and g.oncate2_code = o.oncate2_code(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "  and de.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (chkbxAllSelect.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "  and d.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "  and d.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "  and d.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by g.book_or_not, o.oncate1_code, o.oncate2_code, o.oncate2_name "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " ) group by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name order by book_or_not, book_kind_text, oncate1_code, oncate2_code, oncate2_name "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "biz",
+        "branch",
+        "delivery",
+        "deliveryde",
+        "goods",
+        "onlinecategory2",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind1"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_branch"
+      ],
+      "lookupFor": "cmbbxKind3"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "btnDetail.OnClick \"상세현황\"",
+      "action": "popup",
+      "target": "uBM584_2",
+      "args": {
+        "PublicBranchIndex": "cmbbxBranch.ItemIndex",
+        "PublicOnKind": "grdMain.Cells[17, grdMain.Row]",
+        "PublicOncate1Code": "grdMain.Cells[18, grdMain.Row]",
+        "PublicOncate2Code": "grdMain.Cells[19, grdMain.Row]",
+        "PublicFromDate": "dtpFromDate.Date",
+        "PublicToDate": "dtpToDate.Date"
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "상세현황",
+      "handler": "btnDetailClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

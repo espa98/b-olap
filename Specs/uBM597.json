@@ -1,0 +1,192 @@
+{
+  "unit": "uBM597",
+  "title": "베스트거래현황-반품현황",
+  "progId": "4517",
+  "size": {
+    "width": 1035,
+    "height": 583
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매기간",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 33,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 327,
+          "align": "center",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 169,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 116,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 99,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "판매가",
+          "width": 91,
+          "align": "right",
+          "field": "dc_price"
+        },
+        {
+          "index": 6,
+          "title": "수량",
+          "width": 67,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "(-1) * FieldByName('sale_ea').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(6,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "반품금액",
+          "width": 125,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "(-1) * FieldByName('sale_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(7,1,RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, s.price, s.dc_price,   sum(s.ea) as sale_ea, sum(s.sale_money) as sale_money from (select * from salede union all select * from tsalede) s, goods g, pub p where s.sale_date between :fromDate and :toDate   and branchcode = :branchCode   and s.salediv_flag = '2'   and s.goodscode = g.goodscode   and g.pubcode = p.pubcode group by g.name, p.name, g.writer, s.price, s.dc_price order by goodsname, pubname, g.writer, s.price, s.dc_price "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, s.price, s.dc_price,   sum(s.ea) as sale_ea, sum(s.sale_money) as sale_money from (select * from salede union all select * from tsalede) s, goods g, pub p where s.sale_date between :fromDate and :toDate   and branchcode = :branchCode   and s.salediv_flag = '2'   and s.goodscode = g.goodscode   and g.pubcode = p.pubcode group by g.name, p.name, g.writer, s.price, s.dc_price order by goodsname, pubname, g.writer, s.price, s.dc_price "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "goods",
+        "pub",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report597"
+    ],
+    "reportFile": "Report/bm597.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

@@ -1,0 +1,421 @@
+{
+  "unit": "uBM197",
+  "title": "요일별 회원현황",
+  "progId": "1097",
+  "size": {
+    "width": 1428,
+    "height": 465
+  },
+  "conditions": [
+    {
+      "control": "cmbbxSelectBranch",
+      "type": "select",
+      "label": "지점구분",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail1",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "요일",
+          "width": 75,
+          "align": "center",
+          "footer": [
+            {
+              "expr": "'합계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "고객현황 / 명>전체",
+          "width": 60,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[1, j] + FieldByName('sale_count').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "고객현황 / 명>플래티넘",
+          "width": 60,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, j] + FieldByName('vvip_count').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "고객현황 / 명>(%)",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[1, j] = 0) or (Floats[2, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[2, j] / Floats[1, j]) * 100))",
+              "when": "not ((Floats[1, j] = 0) or (Floats[2, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "고객현황 / 명>프라임",
+          "width": 60,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, j] + FieldByName('vip_count').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "고객현황 / 명>(%)",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[1, j] = 0) or (Floats[4, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[4, j] / Floats[1, j]) * 100))",
+              "when": "not ((Floats[1, j] = 0) or (Floats[4, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "고객현황 / 명>일반",
+          "width": 60,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[6, j] + FieldByName('com_count').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "고객현황 / 명>(%)",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[1, j] = 0) or (Floats[6, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[6, j] / Floats[1, j]) * 100))",
+              "when": "not ((Floats[1, j] = 0) or (Floats[6, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "고객현황 / 명>회원계",
+          "width": 65,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, j] + Floats[4, j] + Floats[6, j]"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "고객현황 / 명>(%)",
+          "width": 49,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[1, j] = 0) or (Floats[8, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[8, j] / Floats[1, j]) * 100))",
+              "when": "not ((Floats[1, j] = 0) or (Floats[8, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "판매현황 / 금액>전체",
+          "width": 113,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[10,j] + FieldByName('dc_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "판매현황 / 금액>플래티넘",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[11,j] + FieldByName('vvip_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "판매현황 / 금액>(%)",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[10, j] = 0) or (Floats[11, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[11, j] / Floats[10, j]) * 100))",
+              "when": "not ((Floats[10, j] = 0) or (Floats[11, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "판매현황 / 금액>프라임",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[13,j] + FieldByName('vip_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "판매현황 / 금액>(%)",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[10, j] = 0) or (Floats[13, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[13, j] / Floats[10, j]) * 100))",
+              "when": "not ((Floats[10, j] = 0) or (Floats[13, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "판매현황 / 금액>일반",
+          "width": 89,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[15,j] + FieldByName('com_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "판매현황 / 금액>(%)",
+          "width": 53,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[10, j] = 0) or (Floats[15, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[15, j] / Floats[10, j]) * 100))",
+              "when": "not ((Floats[10, j] = 0) or (Floats[15, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "판매현황 / 금액>회원계",
+          "width": 107,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[11,j] + Floats[13, j] + Floats[15, j]"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "title": "판매현황 / 금액>(%)",
+          "width": 52,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[10, j] = 0) or (Floats[17, j] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[17, j] / Floats[10, j]) * 100))",
+              "when": "not ((Floats[10, j] = 0) or (Floats[17, j] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "title": "적립금현황>적립금액",
+          "width": 104,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[19,j] + FieldByName('point_money0').AsCurrency + FieldByName('point_money2').AsCurrency + FieldByName('point_money4').AsCurrency + FieldByName('point_money9').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "title": "적립금현황>사용적립금",
+          "width": 93,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[20,j] + FieldByName('point_money1').AsCurrency"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select sale_date, sale_day,   sum(sale_count) as sale_count, sum(dc_money) as dc_money,   sum(com_count) as com_count, sum(vip_count) as vip_count, sum(vvip_count) as vvip_count,   sum(com_money) as com_money, sum(vip_money) as vip_money, sum(vvip_money) as vvip_money,   sum(point_money0) as point_money0, sum(point_money1) as point_money1, sum(point_money2) as point_money2,   sum(point_money4) as point_money4, sum(point_money9) as point_money9 from  (select sale_date,     to_char(to_date(sale_date,'yyyy-mm-dd'),'D') as sale_day,     count(salecode) as sale_count, sum(dc_money) as dc_money,     0 as com_count, 0 as vip_count, 0 as vvip_count,     0 as com_money, 0 as vip_money, 0 as vvip_money,     0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9   from (select * from sale union all select * from tsale)   where sale_date between :fromDate and :toDate     and cancel_flag = '0' "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and branchcode = :selectBranch "
+        },
+        {
+          "sql": "  group by sale_date  union all   select s.sale_date,     to_char(to_date(sale_date,'yyyy-mm-dd'),'D') as sale_day,     0 as sale_count, 0 as dc_money,     nvl(count(decode(m.div,'0',s.salecode)),0) as com_count,     nvl(count(decode(m.div,'1',s.salecode)),0) as vip_count,     nvl(count(decode(m.div,'2',s.salecode)),0) as vvip_count,     nvl(sum(decode(m.div,'0',s.dc_money)),0) as com_money,     nvl(sum(decode(m.div,'1',s.dc_money)),0) as vip_money,     nvl(sum(decode(m.div,'2',s.dc_money)),0) as vvip_money,     0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9   from (select * from sale union all select * from tsale) s, membermanage m   where s.mem_no = m.mem_no     and s.sale_date between :fromDate and :toDate     and s.cancel_flag = '0' "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and s.branchcode = :selectBranch "
+        },
+        {
+          "sql": "  group by sale_date  union all   select write_date as sale_date,     to_char(to_date(write_date,'yyyy-mm-dd'),'D') as sale_day,     0 as sale_count, 0 as dc_money,     0 as com_count, 0 as vip_count, 0 as vvip_count,     0 as com_money, 0 as vip_money, 0 as vvip_money,     nvl(sum(decode(a.save_or_use,'0',lay)),0) as point_money0,     nvl(sum(decode(a.save_or_use,'1',lay)),0) as point_money1,     nvl(sum(decode(a.save_or_use,'2',lay)),0) as point_money2,     nvl(sum(decode(a.save_or_use,'4',lay)),0) as point_money4,     nvl(sum(decode(a.save_or_use,'9',lay)),0) as point_money9   from (select * from accumulation union all select * from taccumulation) a, membermanage m   where a.mem_no = m.mem_no     and a.write_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and a.branchcode = :selectBranch "
+        },
+        {
+          "sql": "  group by write_date  ) group by sale_date, sale_day "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "selectBranch",
+          "source": "IntToStr(Integer(cmbbxSelectBranch.Items.Objects[cmbbxSelectBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select sale_date, sale_day,   sum(sale_count) as sale_count, sum(dc_money) as dc_money,   sum(com_count) as com_count, sum(vip_count) as vip_count, sum(vvip_count) as vvip_count,   sum(com_money) as com_money, sum(vip_money) as vip_money, sum(vvip_money) as vvip_money,   sum(point_money0) as point_money0, sum(point_money1) as point_money1, sum(point_money2) as point_money2,   sum(point_money4) as point_money4, sum(point_money9) as point_money9 from  (select sale_date,     to_char(to_date(sale_date,'yyyy-mm-dd'),'D') as sale_day,     count(salecode) as sale_count, sum(dc_money) as dc_money,     0 as com_count, 0 as vip_count, 0 as vvip_count,     0 as com_money, 0 as vip_money, 0 as vvip_money,     0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9   from (select * from sale union all select * from tsale)   where sale_date between :fromDate and :toDate     and cancel_flag = '0' "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and branchcode = :selectBranch "
+        },
+        {
+          "sql": "  group by sale_date  union all   select s.sale_date,     to_char(to_date(sale_date,'yyyy-mm-dd'),'D') as sale_day,     0 as sale_count, 0 as dc_money,     coalesce(count(case when m.div = '0' then s.salecode end),0) as com_count,     coalesce(count(case when m.div = '1' then s.salecode end),0) as vip_count,     coalesce(count(case when m.div = '2' then s.salecode end),0) as vvip_count,     coalesce(sum(case when m.div = '0' then s.dc_money end),0) as com_money,     coalesce(sum(case when m.div = '1' then s.dc_money end),0) as vip_money,     coalesce(sum(case when m.div = '2' then s.dc_money end),0) as vvip_money,     0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9   from (select * from sale union all select * from tsale) s, membermanage m   where s.mem_no = m.mem_no     and s.sale_date between :fromDate and :toDate     and s.cancel_flag = '0' "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and s.branchcode = :selectBranch "
+        },
+        {
+          "sql": "  group by sale_date  union all   select write_date as sale_date,     to_char(to_date(write_date,'yyyy-mm-dd'),'D') as sale_day,     0 as sale_count, 0 as dc_money,     0 as com_count, 0 as vip_count, 0 as vvip_count,     0 as com_money, 0 as vip_money, 0 as vvip_money,     coalesce(sum(case when a.save_or_use = '0' then lay end),0) as point_money0,     coalesce(sum(case when a.save_or_use = '1' then lay end),0) as point_money1,     coalesce(sum(case when a.save_or_use = '2' then lay end),0) as point_money2,     coalesce(sum(case when a.save_or_use = '4' then lay end),0) as point_money4,     coalesce(sum(case when a.save_or_use = '9' then lay end),0) as point_money9   from (select * from accumulation union all select * from taccumulation) a, membermanage m   where a.mem_no = m.mem_no     and a.write_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and a.branchcode = :selectBranch "
+        },
+        {
+          "sql": "  group by write_date  ) group by sale_date, sale_day "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요",
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "accumulation",
+        "membermanage",
+        "sale",
+        "taccumulation",
+        "tsale"
+      ],
+      "grid": "grdDetail1"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail1"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report196"
+    ]
+  },
+  "warnings": []
+}

@@ -1,0 +1,544 @@
+{
+  "unit": "uBM1011",
+  "title": "기간별 결재조건별 매출분석현황",
+  "progId": "6601",
+  "size": {
+    "width": 1230,
+    "height": 684
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "지점명",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind2",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "매출일자",
+          "width": 101,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('sale_date').AsString,1,4) + '-' + Copy(FieldByName('sale_date').AsString,5,2) + '-' + Copy(FieldByName('sale_date').AsString,7,2)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매출건수",
+          "width": 84,
+          "align": "right",
+          "field": "sale_cnt",
+          "footer": [
+            {
+              "expr": "ColumnSum(1 ,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매출수량",
+          "width": 63,
+          "align": "right",
+          "field": "sale_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "매출금액",
+          "width": 127,
+          "align": "right",
+          "field": "sale_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "결제내역>현 금",
+          "width": 86,
+          "align": "right",
+          "field": "cash_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "결제내역>카 드",
+          "width": 84,
+          "align": "right",
+          "field": "card_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "결제내역>상품권",
+          "width": 97,
+          "align": "right",
+          "field": "coupon_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "결제내역>교환증",
+          "width": 86,
+          "align": "right",
+          "field": "exchange_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "결제내역>적립금",
+          "width": 80,
+          "align": "right",
+          "field": "mileage_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "결제내역>교환권",
+          "width": 73,
+          "align": "right",
+          "field": "coupon1_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "결제내역>모바일",
+          "width": 73,
+          "align": "right",
+          "field": "coupon2_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "결제내역>특 판",
+          "width": 69,
+          "align": "right",
+          "field": "bill_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(11,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "부가세액",
+          "width": 93,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('sale_money').AsCurrency - FieldByName('vat_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(12,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "순매출액",
+          "width": 64,
+          "align": "right",
+          "field": "vat_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(13,2, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 14,
+          "title": "매입원가",
+          "width": 87,
+          "align": "right",
+          "field": "buy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(14,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "(%)",
+          "width": 48,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[3,i+1] = 0) or (Floats[14,i+1] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[14,i+1] / Floats[3,i+1]) * 100))",
+              "when": "not ((Floats[3,i+1] = 0) or (Floats[14,i+1] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[3, RowCount-1] = 0) or (Floats[14, RowCount-1] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[14, RowCount-1] / Floats[3, RowCount-1]) * 100))",
+              "when": "not ((Floats[3, RowCount-1] = 0) or (Floats[14, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "매입부가액",
+          "width": 88,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('buy_money').AsCurrency - FieldByName('buy_vat_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(16,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "순매입원가",
+          "width": 85,
+          "align": "right",
+          "field": "buy_vat_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(17,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "title": "(%)",
+          "width": 45,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[13,i+1] = 0) or (Floats[17,i+1] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[17,i+1] / Floats[13,i+1]) * 100))",
+              "when": "not ((Floats[13,i+1] = 0) or (Floats[17,i+1] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[13, RowCount-1] = 0) or (Floats[17, RowCount-1] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[17, RowCount-1] / Floats[13, RowCount-1]) * 100))",
+              "when": "not ((Floats[13, RowCount-1] = 0) or (Floats[17, RowCount-1] = 0))"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select sale_date,   sum(sale_cnt) as sale_cnt, sum(sale_ea) as sale_ea,   sum(sale_money) as sale_money, sum(cash_money) as cash_money,   sum(card_money) as card_money, sum(coupon_money) as coupon_money,   sum(exchange_money) as exchange_money, sum(mileage_money) as mileage_money,   sum(coupon1_money) as coupon1_money, sum(coupon2_money) as coupon2_money,   sum(bill_money) as bill_money, sum(vat_money) as vat_money,   sum(buy_money) as buy_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from  ( ",
+          "when": "cmbbxKind2.ItemIndex = 0"
+        },
+        {
+          "sql": "select sale_date,   nvl(sum(sale_cnt),0) as sale_cnt, nvl(sum(sale_ea),0) as sale_ea,   nvl(sum(sale_money),0) as sale_money,   nvl(sum(cash_money),0) as cash_money,   nvl(sum(card_money),0) as card_money,   nvl(sum(coupon_money),0) as coupon_money,   nvl(sum(exchange_money),0) as exchange_money,   nvl(sum(mileage_money),0) as mileage_money,   nvl(sum(coupon1_money),0) as coupon1_money,   nvl(sum(coupon2_money),0) as coupon2_money,   nvl(sum(bill_money),0) as bill_money,   nvl(sum(vat_money),0) as vat_money,   nvl(sum(buy_money),0) as buy_money,   nvl(sum(vat_vat_money),0) as vat_vat_money,   nvl(sum(buy_vat_money),0) as buy_vat_money from (   select sale_date,     nvl(count(salecode),0) as sale_cnt,     0 as sale_ea,     nvl(sum(dc_money),0) as sale_money,     nvl(sum(cash_money - cash_repay - return_money),0) as cash_money,     nvl(sum(card_money - card_repay + easypay_money - easypay_repay),0) as card_money,     nvl(sum(coupon_money - coupon_repay),0) as coupon_money,     nvl(sum(exchange_money - exchange_repay),0) as exchange_money,     nvl(sum(mileage_money - mileage_repay),0) as mileage_money,     nvl(sum(coupon1_money - coupon1_repay),0) as coupon1_money,     nvl(sum(coupon2_money - coupon2_repay),0) as coupon2_money,     0 as bill_money, 0 as vat_money,     0 as buy_money, 0 as vat_vat_money, 0 as buy_vat_money   from (select * from sale union all select * from tsale)   where cancel_flag = '0'     and sale_date between :fromDate and :toDate ",
+          "when": "cmbbxKind2.ItemIndex = 0"
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "  group by sale_date  union all   select sale_date, 0 as sale_cnt,     nvl(sum(ea),0) as sale_ea,     0 as sale_money, 0 as cash_money,     0 as card_money, 0 as coupon_money,     0 as exchange_money, 0 as mileage_money,     0 as coupon1_money, 0 as coupon2_money,     0 as bill_money,     nvl(sum(vat_money),0) as vat_money,     nvl(sum(buy_money),0) as buy_money,     nvl(sum(vat_vat_money),0) as vat_vat_money,     nvl(sum(buy_vat_money),0) as buy_vat_money   from (select sale_date, ea,           decode(vat_flag, 'D', trunc(sale_money / 1.1), sale_money) as vat_money,           trunc(price * ea * buy_rate * 0.01) as buy_money,           decode(vat_flag, 'D', sale_money - trunc(sale_money / 1.1), 0) as vat_vat_money,           decode(vat_flag, 'D', trunc((price * buy_rate * ea * 0.01) / 1.1), trunc(price * buy_rate * ea * 0.01)) as buy_vat_money         from (select * from salede union all select * from tsalede)         where salediv_flag in ('1','2')           and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "          and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "       )   group by sale_date   ) group by sale_date "
+        },
+        {
+          "sql": " union all ",
+          "when": "cmbbxKind2.ItemIndex = 0"
+        },
+        {
+          "sql": "select sale_date,   nvl(sum(sale_cnt),0) as sale_cnt, nvl(sum(sale_ea),0) as sale_ea,   nvl(sum(sale_money),0) as sale_money,   nvl(sum(cash_money),0) as cash_money,   nvl(sum(card_money),0) as card_money,   nvl(sum(coupon_money),0) as coupon_money,   nvl(sum(exchange_money),0) as exchange_money,   nvl(sum(mileage_money),0) as mileage_money,   nvl(sum(coupon1_money),0) as coupon1_money,   nvl(sum(coupon2_money),0) as coupon2_money,   nvl(sum(bill_money),0) as bill_money,   nvl(sum(vat_money),0) as vat_money,   nvl(sum(buy_money),0) as buy_money,   nvl(sum(vat_vat_money),0) as vat_vat_money,   nvl(sum(buy_vat_money),0) as buy_vat_money from (   select d.complete_date as sale_date,     count(distinct d.deli_no) as sale_cnt,     nvl(sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)),0) as sale_ea,     nvl(sum(decode(d.state_flag,'2',de.sale_cost,(-1)*sale_cost)),0) as sale_money,     0 as cash_money, 0 as card_money,     0 as coupon_money, 0 as exchange_money,     0 as mileage_money, 0 as coupon1_money, 0 as coupon2_money,     nvl(sum(decode(d.state_flag,'2',de.sale_cost,(-1)*sale_cost)),0) as bill_money,     nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as vat_money,     nvl(sum(decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money)),0) as buy_money,     nvl(sum(decode(d.state_flag,'2',de.vat_vat_money,(-1)*de.vat_vat_money)),0) as vat_vat_money,     nvl(sum(decode(d.state_flag,'2',de.buy_vat_money,(-1)*de.buy_vat_money)),0) as buy_vat_money   from     (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind      from delivery d, biz b      where d.bizcode = b.bizcode) d,     (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,        (price * deli_ea) as sale_money, (offercost * deli_ea) as sale_cost,        decode(vat_flag, 'D', round((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money,        trunc(price * deli_ea * buyrate * 0.01) as buy_money,        decode(vat_flag, 'D', (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1), 0) as vat_vat_money,        decode(vat_flag, 'D', trunc((price * buyrate * deli_ea * 0.01) / 1.1), trunc(price * buyrate * deli_ea * 0.01)) as buy_vat_money      from deliveryde) de   where d.branchcode = de.branchcode     and d.deli_no = de.deli_no     and d.state_flag in ('2','4')     and d.style_kind = '0'     and d.complete_date between :fromDate and :toDate ",
+          "when": "cmbbxKind2.ItemIndex = 0"
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and d.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "  group by d.complete_date   ) group by sale_date "
+        },
+        {
+          "sql": " ) group by sale_date order by sale_date ",
+          "when": "cmbbxKind2.ItemIndex = 0"
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "select sale_date,   nvl(sum(sale_cnt),0) as sale_cnt, nvl(sum(sale_ea),0) as sale_ea,   nvl(sum(sale_money),0) as sale_money,   nvl(sum(cash_money),0) as cash_money,   nvl(sum(card_money),0) as card_money,   nvl(sum(coupon_money),0) as coupon_money,   nvl(sum(exchange_money),0) as exchange_money,   nvl(sum(mileage_money),0) as mileage_money,   nvl(sum(coupon1_money),0) as coupon1_money,   nvl(sum(coupon2_money),0) as coupon2_money,   nvl(sum(bill_money),0) as bill_money,   nvl(sum(vat_money),0) as vat_money,   nvl(sum(buy_money),0) as buy_money,   nvl(sum(vat_vat_money),0) as vat_vat_money,   nvl(sum(buy_vat_money),0) as buy_vat_money from (   select sale_date,     nvl(count(salecode),0) as sale_cnt,     0 as sale_ea,     nvl(sum(dc_money),0) as sale_money,     nvl(sum(cash_money - cash_repay - return_money),0) as cash_money,     nvl(sum(card_money - card_repay + easypay_money - easypay_repay),0) as card_money,     nvl(sum(coupon_money - coupon_repay),0) as coupon_money,     nvl(sum(exchange_money - exchange_repay),0) as exchange_money,     nvl(sum(mileage_money - mileage_repay),0) as mileage_money,     nvl(sum(coupon1_money - coupon1_repay),0) as coupon1_money,     nvl(sum(coupon2_money - coupon2_repay),0) as coupon2_money,     0 as bill_money, 0 as vat_money,     0 as buy_money, 0 as vat_vat_money, 0 as buy_vat_money   from (select * from sale union all select * from tsale)   where cancel_flag = '0'     and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "  group by sale_date  union all   select sale_date, 0 as sale_cnt,     nvl(sum(ea),0) as sale_ea,     0 as sale_money, 0 as cash_money,     0 as card_money, 0 as coupon_money,     0 as exchange_money, 0 as mileage_money,     0 as coupon1_money, 0 as coupon2_money,     0 as bill_money,     nvl(sum(vat_money),0) as vat_money,     nvl(sum(buy_money),0) as buy_money,     nvl(sum(vat_vat_money),0) as vat_vat_money,     nvl(sum(buy_vat_money),0) as buy_vat_money   from (select sale_date, ea,           decode(vat_flag, 'D', trunc(sale_money / 1.1), sale_money) as vat_money,           trunc(price * ea * buy_rate * 0.01) as buy_money,           decode(vat_flag, 'D', sale_money - trunc(sale_money / 1.1), 0) as vat_vat_money,           decode(vat_flag, 'D', trunc((price * buy_rate * ea * 0.01) / 1.1), trunc(price * buy_rate * ea * 0.01)) as buy_vat_money         from (select * from salede union all select * from tsalede)         where salediv_flag in ('1','2')           and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "          and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "       )   group by sale_date   ) group by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "order by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2",
+          "sql": "select sale_date,   nvl(sum(sale_cnt),0) as sale_cnt, nvl(sum(sale_ea),0) as sale_ea,   nvl(sum(sale_money),0) as sale_money,   nvl(sum(cash_money),0) as cash_money,   nvl(sum(card_money),0) as card_money,   nvl(sum(coupon_money),0) as coupon_money,   nvl(sum(exchange_money),0) as exchange_money,   nvl(sum(mileage_money),0) as mileage_money,   nvl(sum(coupon1_money),0) as coupon1_money,   nvl(sum(coupon2_money),0) as coupon2_money,   nvl(sum(bill_money),0) as bill_money,   nvl(sum(vat_money),0) as vat_money,   nvl(sum(buy_money),0) as buy_money,   nvl(sum(vat_vat_money),0) as vat_vat_money,   nvl(sum(buy_vat_money),0) as buy_vat_money from (   select d.complete_date as sale_date,     count(distinct d.deli_no) as sale_cnt,     nvl(sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)),0) as sale_ea,     nvl(sum(decode(d.state_flag,'2',de.sale_cost,(-1)*sale_cost)),0) as sale_money,     0 as cash_money, 0 as card_money,     0 as coupon_money, 0 as exchange_money,     0 as mileage_money, 0 as coupon1_money, 0 as coupon2_money,     nvl(sum(decode(d.state_flag,'2',de.sale_cost,(-1)*sale_cost)),0) as bill_money,     nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as vat_money,     nvl(sum(decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money)),0) as buy_money,     nvl(sum(decode(d.state_flag,'2',de.vat_vat_money,(-1)*de.vat_vat_money)),0) as vat_vat_money,     nvl(sum(decode(d.state_flag,'2',de.buy_vat_money,(-1)*de.buy_vat_money)),0) as buy_vat_money   from     (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind      from delivery d, biz b      where d.bizcode = b.bizcode) d,     (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,        (price * deli_ea) as sale_money, (offercost * deli_ea) as sale_cost,        decode(vat_flag, 'D', round((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money,        trunc(price * deli_ea * buyrate * 0.01) as buy_money,        decode(vat_flag, 'D', (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1), 0) as vat_vat_money,        decode(vat_flag, 'D', trunc((price * buyrate * deli_ea * 0.01) / 1.1), trunc(price * buyrate * deli_ea * 0.01)) as buy_vat_money      from deliveryde) de   where d.branchcode = de.branchcode     and d.deli_no = de.deli_no     and d.state_flag in ('2','4')     and d.style_kind = '0'     and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and d.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2",
+          "sql": "  group by d.complete_date   ) group by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2",
+          "sql": "order by sale_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "select sale_date,   sum(sale_cnt) as sale_cnt, sum(sale_ea) as sale_ea,   sum(sale_money) as sale_money, sum(cash_money) as cash_money,   sum(card_money) as card_money, sum(coupon_money) as coupon_money,   sum(exchange_money) as exchange_money, sum(mileage_money) as mileage_money,   sum(coupon1_money) as coupon1_money, sum(coupon2_money) as coupon2_money,   sum(bill_money) as bill_money, sum(vat_money) as vat_money,   sum(buy_money) as buy_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from  ( "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "select sale_date,   coalesce(sum(sale_cnt),0) as sale_cnt, coalesce(sum(sale_ea),0) as sale_ea,   coalesce(sum(sale_money),0) as sale_money,   coalesce(sum(cash_money),0) as cash_money,   coalesce(sum(card_money),0) as card_money,   coalesce(sum(coupon_money),0) as coupon_money,   coalesce(sum(exchange_money),0) as exchange_money,   coalesce(sum(mileage_money),0) as mileage_money,   coalesce(sum(coupon1_money),0) as coupon1_money,   coalesce(sum(coupon2_money),0) as coupon2_money,   coalesce(sum(bill_money),0) as bill_money,   coalesce(sum(vat_money),0) as vat_money,   coalesce(sum(buy_money),0) as buy_money,   coalesce(sum(vat_vat_money),0) as vat_vat_money,   coalesce(sum(buy_vat_money),0) as buy_vat_money from (   select sale_date,     coalesce(count(salecode),0) as sale_cnt,     0 as sale_ea,     coalesce(sum(dc_money),0) as sale_money,     coalesce(sum(cash_money - cash_repay - return_money),0) as cash_money,     coalesce(sum(card_money - card_repay + easypay_money - easypay_repay),0) as card_money,     coalesce(sum(coupon_money - coupon_repay),0) as coupon_money,     coalesce(sum(exchange_money - exchange_repay),0) as exchange_money,     coalesce(sum(mileage_money - mileage_repay),0) as mileage_money,     coalesce(sum(coupon1_money - coupon1_repay),0) as coupon1_money,     coalesce(sum(coupon2_money - coupon2_repay),0) as coupon2_money,     0 as bill_money, 0 as vat_money,     0 as buy_money, 0 as vat_vat_money, 0 as buy_vat_money   from (select * from sale union all select * from tsale)   where cancel_flag = '0'     and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "  group by sale_date  union all   select sale_date, 0 as sale_cnt,     coalesce(sum(ea),0) as sale_ea,     0 as sale_money, 0 as cash_money,     0 as card_money, 0 as coupon_money,     0 as exchange_money, 0 as mileage_money,     0 as coupon1_money, 0 as coupon2_money,     0 as bill_money,     coalesce(sum(vat_money),0) as vat_money,     coalesce(sum(buy_money),0) as buy_money,     coalesce(sum(vat_vat_money),0) as vat_vat_money,     coalesce(sum(buy_vat_money),0) as buy_vat_money   from (select sale_date, ea,           case when vat_flag = 'D' then trunc(sale_money / 1.1) else sale_money end as vat_money,           trunc(price * ea * buy_rate * 0.01) as buy_money,           case when vat_flag = 'D' then sale_money - trunc(sale_money / 1.1) else 0 end as vat_vat_money,           case when vat_flag = 'D' then trunc((price * buy_rate * ea * 0.01) / 1.1) else trunc(price * buy_rate * ea * 0.01) end as buy_vat_money         from (select * from salede union all select * from tsalede)         where salediv_flag in ('1','2')           and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "          and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "       )   group by sale_date   ) group by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": " union all "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "select sale_date,   coalesce(sum(sale_cnt),0) as sale_cnt, coalesce(sum(sale_ea),0) as sale_ea,   coalesce(sum(sale_money),0) as sale_money,   coalesce(sum(cash_money),0) as cash_money,   coalesce(sum(card_money),0) as card_money,   coalesce(sum(coupon_money),0) as coupon_money,   coalesce(sum(exchange_money),0) as exchange_money,   coalesce(sum(mileage_money),0) as mileage_money,   coalesce(sum(coupon1_money),0) as coupon1_money,   coalesce(sum(coupon2_money),0) as coupon2_money,   coalesce(sum(bill_money),0) as bill_money,   coalesce(sum(vat_money),0) as vat_money,   coalesce(sum(buy_money),0) as buy_money,   coalesce(sum(vat_vat_money),0) as vat_vat_money,   coalesce(sum(buy_vat_money),0) as buy_vat_money from (   select d.complete_date as sale_date,     count(distinct d.deli_no) as sale_cnt,     coalesce(sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end),0) as sale_ea,     coalesce(sum(case when d.state_flag = '2' then de.sale_cost else (-1)*sale_cost end),0) as sale_money,     0 as cash_money, 0 as card_money,     0 as coupon_money, 0 as exchange_money,     0 as mileage_money, 0 as coupon1_money, 0 as coupon2_money,     coalesce(sum(case when d.state_flag = '2' then de.sale_cost else (-1)*sale_cost end),0) as bill_money,     coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as vat_money,     coalesce(sum(case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end),0) as buy_money,     coalesce(sum(case when d.state_flag = '2' then de.vat_vat_money else (-1)*de.vat_vat_money end),0) as vat_vat_money,     coalesce(sum(case when d.state_flag = '2' then de.buy_vat_money else (-1)*de.buy_vat_money end),0) as buy_vat_money   from     (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind      from delivery d, biz b      where d.bizcode = b.bizcode) d,     (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,        (price * deli_ea) as sale_money, (offercost * deli_ea) as sale_cost,        case when vat_flag = 'D' then round((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money,        trunc(price * deli_ea * buyrate * 0.01) as buy_money,        case when vat_flag = 'D' then (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1) else 0 end as vat_vat_money,        case when vat_flag = 'D' then trunc((price * buyrate * deli_ea * 0.01) / 1.1) else trunc(price * buyrate * deli_ea * 0.01) end as buy_vat_money      from deliveryde) de   where d.branchcode = de.branchcode     and d.deli_no = de.deli_no     and d.state_flag in ('2','4')     and d.style_kind = '0'     and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and d.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": "  group by d.complete_date   ) group by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 0",
+          "sql": " ) group by sale_date order by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "select sale_date,   coalesce(sum(sale_cnt),0) as sale_cnt, coalesce(sum(sale_ea),0) as sale_ea,   coalesce(sum(sale_money),0) as sale_money,   coalesce(sum(cash_money),0) as cash_money,   coalesce(sum(card_money),0) as card_money,   coalesce(sum(coupon_money),0) as coupon_money,   coalesce(sum(exchange_money),0) as exchange_money,   coalesce(sum(mileage_money),0) as mileage_money,   coalesce(sum(coupon1_money),0) as coupon1_money,   coalesce(sum(coupon2_money),0) as coupon2_money,   coalesce(sum(bill_money),0) as bill_money,   coalesce(sum(vat_money),0) as vat_money,   coalesce(sum(buy_money),0) as buy_money,   coalesce(sum(vat_vat_money),0) as vat_vat_money,   coalesce(sum(buy_vat_money),0) as buy_vat_money from (   select sale_date,     coalesce(count(salecode),0) as sale_cnt,     0 as sale_ea,     coalesce(sum(dc_money),0) as sale_money,     coalesce(sum(cash_money - cash_repay - return_money),0) as cash_money,     coalesce(sum(card_money - card_repay + easypay_money - easypay_repay),0) as card_money,     coalesce(sum(coupon_money - coupon_repay),0) as coupon_money,     coalesce(sum(exchange_money - exchange_repay),0) as exchange_money,     coalesce(sum(mileage_money - mileage_repay),0) as mileage_money,     coalesce(sum(coupon1_money - coupon1_repay),0) as coupon1_money,     coalesce(sum(coupon2_money - coupon2_repay),0) as coupon2_money,     0 as bill_money, 0 as vat_money,     0 as buy_money, 0 as vat_vat_money, 0 as buy_vat_money   from (select * from sale union all select * from tsale)   where cancel_flag = '0'     and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "  group by sale_date  union all   select sale_date, 0 as sale_cnt,     coalesce(sum(ea),0) as sale_ea,     0 as sale_money, 0 as cash_money,     0 as card_money, 0 as coupon_money,     0 as exchange_money, 0 as mileage_money,     0 as coupon1_money, 0 as coupon2_money,     0 as bill_money,     coalesce(sum(vat_money),0) as vat_money,     coalesce(sum(buy_money),0) as buy_money,     coalesce(sum(vat_vat_money),0) as vat_vat_money,     coalesce(sum(buy_vat_money),0) as buy_vat_money   from (select sale_date, ea,           case when vat_flag = 'D' then trunc(sale_money / 1.1) else sale_money end as vat_money,           trunc(price * ea * buy_rate * 0.01) as buy_money,           case when vat_flag = 'D' then sale_money - trunc(sale_money / 1.1) else 0 end as vat_vat_money,           case when vat_flag = 'D' then trunc((price * buy_rate * ea * 0.01) / 1.1) else trunc(price * buy_rate * ea * 0.01) end as buy_vat_money         from (select * from salede union all select * from tsalede)         where salediv_flag in ('1','2')           and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "          and branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "       )   group by sale_date   ) group by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 1",
+          "sql": "order by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2",
+          "sql": "select sale_date,   coalesce(sum(sale_cnt),0) as sale_cnt, coalesce(sum(sale_ea),0) as sale_ea,   coalesce(sum(sale_money),0) as sale_money,   coalesce(sum(cash_money),0) as cash_money,   coalesce(sum(card_money),0) as card_money,   coalesce(sum(coupon_money),0) as coupon_money,   coalesce(sum(exchange_money),0) as exchange_money,   coalesce(sum(mileage_money),0) as mileage_money,   coalesce(sum(coupon1_money),0) as coupon1_money,   coalesce(sum(coupon2_money),0) as coupon2_money,   coalesce(sum(bill_money),0) as bill_money,   coalesce(sum(vat_money),0) as vat_money,   coalesce(sum(buy_money),0) as buy_money,   coalesce(sum(vat_vat_money),0) as vat_vat_money,   coalesce(sum(buy_vat_money),0) as buy_vat_money from (   select d.complete_date as sale_date,     count(distinct d.deli_no) as sale_cnt,     coalesce(sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end),0) as sale_ea,     coalesce(sum(case when d.state_flag = '2' then de.sale_cost else (-1)*sale_cost end),0) as sale_money,     0 as cash_money, 0 as card_money,     0 as coupon_money, 0 as exchange_money,     0 as mileage_money, 0 as coupon1_money, 0 as coupon2_money,     coalesce(sum(case when d.state_flag = '2' then de.sale_cost else (-1)*sale_cost end),0) as bill_money,     coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as vat_money,     coalesce(sum(case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end),0) as buy_money,     coalesce(sum(case when d.state_flag = '2' then de.vat_vat_money else (-1)*de.vat_vat_money end),0) as vat_vat_money,     coalesce(sum(case when d.state_flag = '2' then de.buy_vat_money else (-1)*de.buy_vat_money end),0) as buy_vat_money   from     (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind      from delivery d, biz b      where d.bizcode = b.bizcode) d,     (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,        (price * deli_ea) as sale_money, (offercost * deli_ea) as sale_cost,        case when vat_flag = 'D' then round((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money,        trunc(price * deli_ea * buyrate * 0.01) as buy_money,        case when vat_flag = 'D' then (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1) else 0 end as vat_vat_money,        case when vat_flag = 'D' then trunc((price * buyrate * deli_ea * 0.01) / 1.1) else trunc(price * buyrate * deli_ea * 0.01) end as buy_vat_money      from deliveryde) de   where d.branchcode = de.branchcode     and d.deli_no = de.deli_no     and d.state_flag in ('2','4')     and d.style_kind = '0'     and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2 and not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "    and d.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2",
+          "sql": "  group by d.complete_date   ) group by sale_date "
+        },
+        {
+          "when": "cmbbxKind2.ItemIndex = 2",
+          "sql": "order by sale_date "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "biz",
+        "delivery",
+        "deliveryde",
+        "sale",
+        "salede",
+        "tsale",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

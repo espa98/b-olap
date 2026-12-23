@@ -1,0 +1,190 @@
+{
+  "unit": "uBM551",
+  "title": "매장별 정산현황",
+  "progId": "4201",
+  "size": {
+    "width": 1106,
+    "height": 643
+  },
+  "conditions": [
+    {
+      "control": "dtpRegDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 1,
+          "title": "종로점>건수",
+          "width": 47,
+          "align": "left"
+        },
+        {
+          "index": 2,
+          "title": "종로점>금액",
+          "width": 84,
+          "align": "left"
+        },
+        {
+          "index": 3,
+          "title": "합계>건수",
+          "width": 41,
+          "align": "left"
+        },
+        {
+          "index": 4,
+          "title": "합계>금액",
+          "width": 78,
+          "align": "left"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select br.branchcode, br.name, br.NickName from (select distinct branchcode       from (select * from sale union all select * from tsale)       where cancel_flag = '0'         and sale_date = :regDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     ) s, branch br where s.branchcode = br.branchcode order by br.branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "regDate",
+          "source": "xRegDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select br.branchcode, br.name, br.NickName from (select distinct branchcode       from (select * from sale union all select * from tsale)       where cancel_flag = '0'         and sale_date = :regDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     ) s, branch br where s.branchcode = br.branchcode order by br.branchcode "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "branch",
+        "sale",
+        "tsale"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select branchcode, sum(sale_count) as sale_count,   sum(sale_money) as sale_money, sum(dc_money) as dc_money,   sum(cash_count) as cash_count, sum(cash_money) as cash_money,   sum(card_count) as card_count, sum(card_money) as card_money,   sum(coupon_count) as coupon_count, sum(coupon_money) as coupon_money,   sum(exchange_count) as exchange_count, sum(exchangerepay_count) as exchangerepay_count,   sum(exchange_money) As exchange_money, sum(exchange_repay) As exchange_repay,   sum(mileage_count) as mileage_count, sum(mileagerepay_count) as mileagerepay_count,   sum(mileage_money) As mileage_money, sum(mileage_repay) As mileage_repay,   sum(coupon1_count) as coupon1_count, sum(coupon1_money) as coupon1_money,   sum(coupon2_count) as coupon2_count, sum(coupon2_money) as coupon2_money,   sum(credit_count) as credit_count, sum(credit_money) As credit_money,   sum(dc_count) As dc_count, sum(discount_money) As discount_money from (select branchcode, count(salecode) as sale_count,          sum(sale_money) As sale_money, sum(dc_money) as dc_money,          count(decode(cash_money,0,null,cash_money)) as cash_count,          sum(cash_money - cash_repay - return_money) as cash_money,          count(decode(card_money,0,null,card_money)) as card_count,          sum(card_money - card_repay) As card_money,          count(decode(coupon_money,0,null,coupon_money)) as coupon_count,          sum(coupon_money - coupon_repay) As coupon_money,          count(decode(exchange_money,0,null,exchange_money)) as exchange_count,          count(decode(exchange_repay,0,null,exchange_repay)) as exchangerepay_count,          sum(exchange_money) As exchange_money, sum(exchange_repay) as exchange_repay,          count(decode(mileage_money,0,null,mileage_money)) as mileage_count,          count(decode(mileage_repay,0,null,mileage_repay)) as mileagerepay_count,          sum(mileage_money) As mileage_money, sum(mileage_repay) as mileage_repay,          count(decode(coupon1_money,0,null,coupon1_money)) as coupon1_count,          sum(coupon1_money - coupon1_repay) As coupon1_money,          count(decode(coupon2_money,0,null,coupon2_money)) as coupon2_count,          sum(coupon2_money - coupon2_repay) As coupon2_money,          count(decode(credit_money,0,null,credit_money)) as credit_count,          sum(credit_money) As credit_money,          count(decode(sale_money-dc_money,0,null,sale_money-dc_money)) As dc_count,          sum(sale_money - dc_money) As discount_money       from (select * from sale union all select * from tsale)       where cancel_flag = '0'         and sale_date = :regDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by branchcode) group by branchcode order by branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "regDate",
+          "source": "xRegDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select branchcode, sum(sale_count) as sale_count,   sum(sale_money) as sale_money, sum(dc_money) as dc_money,   sum(cash_count) as cash_count, sum(cash_money) as cash_money,   sum(card_count) as card_count, sum(card_money) as card_money,   sum(coupon_count) as coupon_count, sum(coupon_money) as coupon_money,   sum(exchange_count) as exchange_count, sum(exchangerepay_count) as exchangerepay_count,   sum(exchange_money) As exchange_money, sum(exchange_repay) As exchange_repay,   sum(mileage_count) as mileage_count, sum(mileagerepay_count) as mileagerepay_count,   sum(mileage_money) As mileage_money, sum(mileage_repay) As mileage_repay,   sum(coupon1_count) as coupon1_count, sum(coupon1_money) as coupon1_money,   sum(coupon2_count) as coupon2_count, sum(coupon2_money) as coupon2_money,   sum(credit_count) as credit_count, sum(credit_money) As credit_money,   sum(dc_count) As dc_count, sum(discount_money) As discount_money from (select branchcode, count(salecode) as sale_count,          sum(sale_money) As sale_money, sum(dc_money) as dc_money,          count(case when cash_money = 0 then null else cash_money end) as cash_count,          sum(cash_money - cash_repay - return_money) as cash_money,          count(case when card_money = 0 then null else card_money end) as card_count,          sum(card_money - card_repay) As card_money,          count(case when coupon_money = 0 then null else coupon_money end) as coupon_count,          sum(coupon_money - coupon_repay) As coupon_money,          count(case when exchange_money = 0 then null else exchange_money end) as exchange_count,          count(case when exchange_repay = 0 then null else exchange_repay end) as exchangerepay_count,          sum(exchange_money) As exchange_money, sum(exchange_repay) as exchange_repay,          count(case when mileage_money = 0 then null else mileage_money end) as mileage_count,          count(case when mileage_repay = 0 then null else mileage_repay end) as mileagerepay_count,          sum(mileage_money) As mileage_money, sum(mileage_repay) as mileage_repay,          count(case when coupon1_money = 0 then null else coupon1_money end) as coupon1_count,          sum(coupon1_money - coupon1_repay) As coupon1_money,          count(case when coupon2_money = 0 then null else coupon2_money end) as coupon2_count,          sum(coupon2_money - coupon2_repay) As coupon2_money,          count(case when credit_money = 0 then null else credit_money end) as credit_count,          sum(credit_money) As credit_money,          count(case when sale_money-dc_money = 0 then null else sale_money-dc_money end) As dc_count,          sum(sale_money - dc_money) As discount_money       from (select * from sale union all select * from tsale)       where cancel_flag = '0'         and sale_date = :regDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by branchcode) group by branchcode order by branchcode "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "sale",
+        "tsale"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode = :mainForm_UserBranchCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "mainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode = :mainForm_UserBranchCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ]
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "grdMain: 값을 찾지 못한 열 1(종로점>건수), 2(종로점>금액), 3(합계>건수), 4(합계>금액)"
+  ]
+}

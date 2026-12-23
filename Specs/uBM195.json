@@ -1,0 +1,361 @@
+{
+  "unit": "uBM195",
+  "title": "회원 적립현황",
+  "progId": "1095",
+  "size": {
+    "width": 1112,
+    "height": 716
+  },
+  "conditions": [
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "회원구분",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "cmbbxMoney",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "edtFindPrice",
+      "type": "text",
+      "label": ""
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail1",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 50,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "회원명",
+          "width": 107,
+          "align": "center",
+          "field": "name",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "회원번호",
+          "width": 90,
+          "align": "center",
+          "field": "mem_no"
+        },
+        {
+          "index": 3,
+          "title": "구분",
+          "width": 72,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'플래티넘'",
+              "when": "fieldbyname('div').asstring = '2'"
+            },
+            {
+              "expr": "'프라임'",
+              "when": "not (fieldbyname('div').asstring = '2') and fieldbyname('div').asstring = '1'"
+            },
+            {
+              "expr": "'패밀리'",
+              "when": "not (fieldbyname('div').asstring = '2') and not (fieldbyname('div').asstring = '1')"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "현재적립금",
+          "width": 101,
+          "align": "right",
+          "field": "point",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "기간판매금액",
+          "width": 104,
+          "align": "right",
+          "field": "dc_money2",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "누적판매금액",
+          "width": 108,
+          "align": "right",
+          "field": "dc_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "누적적립금액",
+          "width": 108,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "fieldbyname('point_money0').AsCurrency + fieldbyname('point_money2').AsCurrency + fieldbyname('point_money4').AsCurrency + fieldbyname('point_money9').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "누적사용적립금",
+          "width": 111,
+          "align": "right",
+          "field": "point_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "전화번호",
+          "width": 106,
+          "align": "center",
+          "field": "tel"
+        },
+        {
+          "index": 10,
+          "title": "모바일",
+          "width": 147,
+          "align": "center",
+          "field": "hp"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select name, mem_no, div, tel, hp, point,   dc_money1, dc_money2, point_money0, point_money1, point_money2,   point_money4, point_money9 from ( select m.name, m.mem_no, m.div, m.tel, m.hp, m.point,   sum(s.dc_money1) as dc_money1, sum(s.dc_money2) as dc_money2,   sum(s.point_money0) as point_money0, sum(s.point_money1) as point_money1,   sum(s.point_money2) as point_money2, sum(s.point_money4) as point_money4,   sum(s.point_money9) as point_money9 from membermanage m,  (select mem_no, 0 as dc_money1, 0 as dc_money2,     nvl(decode(save_or_use,'0',lay),0) as point_money0, nvl(decode(save_or_use,'1',lay),0) as point_money1,     nvl(decode(save_or_use,'2',lay),0) as point_money2, nvl(decode(save_or_use,'4',lay),0) as point_money4,     nvl(decode(save_or_use,'9',lay),0) as point_money9   from (select * from accumulation union all select * from taccumulation)  union all    select mem_no, dc_money as dc_money1, 0 as dc_money2,      0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9    from (select * from sale union all select * from tsale)    where cancel_flag = '0'      and mem_no is not null   union all    select mem_no, 0 as dc_money1, dc_money as dc_money2,      0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9    from (select * from sale union all select * from tsale)    where sale_date between :fromDate and :toDate      and cancel_flag = '0'      and mem_no is not null  ) s where m.mem_no = s.mem_no group by m.name, m.mem_no, m.div, m.tel, m.hp, m.point ) "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 0",
+          "sql": "where point >= :price "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 1",
+          "sql": "where point_money1 >= :price "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 2",
+          "sql": "where dc_money1 >= :price "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 3",
+          "sql": "where cdc_money2 >= :price "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "  and div = '2' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2",
+          "sql": "  and div = '1' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 3",
+          "sql": "  and div = '0' "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 0",
+          "sql": "order by point desc, name, mem_no "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 1",
+          "sql": "order by point_money desc, name, mem_no "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 2",
+          "sql": "order by dc_money desc, name, mem_no "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 3",
+          "sql": "order by cdc_money desc, name, mem_no "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "price",
+          "source": "Remove_Comma(edtFindPrice.Text)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select name, mem_no, div, tel, hp, point,   dc_money1, dc_money2, point_money0, point_money1, point_money2,   point_money4, point_money9 from ( select m.name, m.mem_no, m.div, m.tel, m.hp, m.point,   sum(s.dc_money1) as dc_money1, sum(s.dc_money2) as dc_money2,   sum(s.point_money0) as point_money0, sum(s.point_money1) as point_money1,   sum(s.point_money2) as point_money2, sum(s.point_money4) as point_money4,   sum(s.point_money9) as point_money9 from membermanage m,  (select mem_no, 0 as dc_money1, 0 as dc_money2,     coalesce(case when save_or_use = '0' then lay end,0) as point_money0, coalesce(case when save_or_use = '1' then lay end,0) as point_money1,     coalesce(case when save_or_use = '2' then lay end,0) as point_money2, coalesce(case when save_or_use = '4' then lay end,0) as point_money4,     coalesce(case when save_or_use = '9' then lay end,0) as point_money9   from (select * from accumulation union all select * from taccumulation)  union all    select mem_no, dc_money as dc_money1, 0 as dc_money2,      0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9    from (select * from sale union all select * from tsale)    where cancel_flag = '0'      and mem_no is not null   union all    select mem_no, 0 as dc_money1, dc_money as dc_money2,      0 as point_money0, 0 as point_money1, 0 as point_money2, 0 as point_money4, 0 as point_money9    from (select * from sale union all select * from tsale)    where sale_date between :fromDate and :toDate      and cancel_flag = '0'      and mem_no is not null  ) s where m.mem_no = s.mem_no group by m.name, m.mem_no, m.div, m.tel, m.hp, m.point ) "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 0",
+          "sql": "where point >= :price "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 1",
+          "sql": "where point_money1 >= :price "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 2",
+          "sql": "where dc_money1 >= :price "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 3",
+          "sql": "where cdc_money2 >= :price "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "  and div = '2' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2",
+          "sql": "  and div = '1' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 3",
+          "sql": "  and div = '0' "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 0",
+          "sql": "order by point desc, name, mem_no "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 1",
+          "sql": "order by point_money desc, name, mem_no "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 2",
+          "sql": "order by dc_money desc, name, mem_no "
+        },
+        {
+          "when": "cmbbxMoney.ItemIndex = 3",
+          "sql": "order by cdc_money desc, name, mem_no "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "accumulation",
+        "membermanage",
+        "sale",
+        "taccumulation",
+        "tsale"
+      ],
+      "grid": "grdDetail1"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdDetail1.OnDblClickCell",
+      "action": "popup",
+      "target": "uBM191",
+      "args": {
+        "PublicMemberName": "grdDetail1.Cells[1, ARow]",
+        "PublicMemberCode": "grdDetail1.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    },
+    {
+      "trigger": "btnDetail.OnClick \"상세현황\"",
+      "action": "popup",
+      "target": "uBM191",
+      "args": {
+        "PublicMemberName": "grdDetail1.Cells[1, ARow]",
+        "PublicMemberCode": "grdDetail1.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "상세현황",
+      "handler": "btnDetailClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail1"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report195"
+    ],
+    "reportFile": "Report/bm195.fr3"
+  },
+  "warnings": []
+}

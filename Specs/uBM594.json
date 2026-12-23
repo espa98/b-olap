@@ -1,0 +1,488 @@
+{
+  "unit": "uBM594",
+  "title": "매출처별 매출분석현황",
+  "progId": "4514",
+  "size": {
+    "width": 1522,
+    "height": 725
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind1",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "cmbbxKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "매출일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "매출일자",
+      "default": "today"
+    },
+    {
+      "control": "edtFindText",
+      "type": "text",
+      "label": "매출처명"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 38,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i-1)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매출처명",
+          "width": 184,
+          "align": "center",
+          "field": "name",
+          "footer": [
+            {
+              "expr": "'총 ' + CurrToStr(RowCount-3) +' 건'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매출구분",
+          "width": 73,
+          "align": "center",
+          "field": "biz_stext"
+        },
+        {
+          "index": 3,
+          "title": "위탁판매",
+          "width": 55,
+          "align": "right",
+          "field": "commit_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "위탁판매",
+          "width": 90,
+          "align": "right",
+          "field": "commit_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "현매/매절판매",
+          "width": 48,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('sellout_ea').AsCurrency + FieldByName('cashbuy_ea').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "현매/매절판매",
+          "width": 82,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('sellout_money').AsCurrency + FieldByName('cashbuy_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "합계(정가)",
+          "width": 60,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[3, i] + Floats[5, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "합계(정가)",
+          "width": 103,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, i] + Floats[6, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "할인금액",
+          "width": 80,
+          "align": "right",
+          "field": "discount_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "매출금액",
+          "width": 96,
+          "align": "right",
+          "field": "sale_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "부가세액",
+          "width": 78,
+          "align": "right",
+          "field": "vat_vat_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(11,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "순매출액",
+          "width": 106,
+          "align": "right",
+          "field": "vat_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(12,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "매입원가",
+          "width": 98,
+          "align": "right",
+          "field": "buy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(13,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "(%)",
+          "width": 60,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[10, i] = 0) or (Floats[13, i] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[13, i] / Floats[10, i]) * 100))",
+              "when": "not ((Floats[10, i] = 0) or (Floats[13, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[10, RowCount-1] = 0) or (Floats[13, RowCount-1] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[13, RowCount-1] / Floats[10, RowCount-1]) * 100))",
+              "when": "not ((Floats[10, RowCount-1] = 0) or (Floats[13, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "매입부가액",
+          "width": 86,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('buy_money').AsCurrency - FieldByName('buy_vat_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(15,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "순매입원가",
+          "width": 94,
+          "align": "right",
+          "field": "buy_vat_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(16,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "(%)",
+          "width": 57,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[12, i] = 0) or (Floats[16, i] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[16, i] / Floats[12, i]) * 100))",
+              "when": "not ((Floats[12, i] = 0) or (Floats[16, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[12, RowCount-1] = 0) or (Floats[16, RowCount-1] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[16, RowCount-1] / Floats[12, RowCount-1]) * 100))",
+              "when": "not ((Floats[12, RowCount-1] = 0) or (Floats[16, RowCount-1] = 0))"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select bizcode, name,   decode(biz_style,'0','특판매출','1','내부거래','2','인 터 넷','3','영 업 외', '일반매출') as biz_stext,   sum(commit_ea) as commit_ea, sum(commit_money) as commit_money,   sum(sellout_ea) as sellout_ea, sum(sellout_money) as sellout_money,   sum(cashbuy_ea) as cashbuy_ea, sum(cashbuy_money) as cashbuy_money,   sum(discount_money) as discount_money, sum(sale_money) as sale_money,   sum(buy_money) as buy_money, sum(vat_money) as vat_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from ( select d.bizcode, b.name, b.biz_style,   nvl(sum(decode(d.state_flag,'2',de.commit_ea,(-1)*de.commit_ea)),0) as commit_ea,   nvl(sum(decode(d.state_flag,'2',de.commit_money,(-1)*de.commit_money)),0) as commit_money,   nvl(sum(decode(d.state_flag,'2',de.sellout_ea,(-1)*de.sellout_ea)),0) as sellout_ea,   nvl(sum(decode(d.state_flag,'2',de.sellout_money,(-1)*de.sellout_money)),0) as sellout_money,   nvl(sum(decode(d.state_flag,'2',de.cashbuy_ea,(-1)*de.cashbuy_ea)),0) as cashbuy_ea,   nvl(sum(decode(d.state_flag,'2',de.cashbuy_money,(-1)*de.cashbuy_money)),0) as cashbuy_money,   nvl(sum(decode(d.state_flag,'2',de.dc_money,(-1)*de.dc_money)),0) as discount_money,   nvl(sum(decode(d.state_flag,'2',de.sale_cost,(-1)*de.sale_cost)),0) as sale_money,   nvl(sum(decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money)),0) as buy_money,   nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as vat_money,   nvl(sum(decode(d.state_flag,'2',de.vat_vat_money,(-1)*de.vat_vat_money)),0) as vat_vat_money,   nvl(sum(decode(d.state_flag,'2',de.buy_vat_money,(-1)*de.buy_vat_money)),0) as buy_vat_money from biz b, delivery d, goods g,   (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,      (price * deli_ea) as sale_money,      (price * deli_ea) - (offercost * deli_ea) as dc_money,      (offercost * deli_ea) as sale_cost,      trunc(price * deli_ea * buyrate * 0.01) as buy_money,      decode(vat_flag, 'D', trunc((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money,      decode(vat_flag, 'D', (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1), 0)as vat_vat_money,      decode(vat_flag, 'D', trunc((price * buyrate * deli_ea * 0.01) / 1.1), trunc(price * buyrate * deli_ea * 0.01)) as buy_vat_money,      nvl(decode(buydiv_flag, '1', deli_ea), 0) as commit_ea, nvl(decode(buydiv_flag, '1', deli_ea * price), 0) as commit_money,      nvl(decode(buydiv_flag, '2', deli_ea), 0) as sellout_ea, nvl(decode(buydiv_flag, '2', deli_ea * price), 0) as sellout_money,      nvl(decode(buydiv_flag, '3', deli_ea), 0) as cashbuy_ea, nvl(decode(buydiv_flag, '3', deli_ea * price), 0) as cashbuy_money    from deliveryde) de where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.bizcode = b.bizcode   and de.goodscode = g.goodscode   and d.state_flag in ('2','4')   and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0",
+          "sql": "  and b.name like '%' || :text || '%' "
+        },
+        {
+          "sql": "group by d.bizcode, b.name, b.biz_style ) group by bizcode, name, biz_style order by name, bizcode, biz_style "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind1",
+          "source": "IntToStr(Integer(cmbbxKind1.Items.Objects[cmbbxKind1.ItemIndex]))"
+        },
+        {
+          "name": "text",
+          "source": "edtFindText.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bizcode, name,   case when biz_style = '0' then '특판매출' when biz_style = '1' then '내부거래' when biz_style = '2' then '인 터 넷' when biz_style = '3' then '영 업 외' else '일반매출' end as biz_stext,   sum(commit_ea) as commit_ea, sum(commit_money) as commit_money,   sum(sellout_ea) as sellout_ea, sum(sellout_money) as sellout_money,   sum(cashbuy_ea) as cashbuy_ea, sum(cashbuy_money) as cashbuy_money,   sum(discount_money) as discount_money, sum(sale_money) as sale_money,   sum(buy_money) as buy_money, sum(vat_money) as vat_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from ( select d.bizcode, b.name, b.biz_style,   coalesce(sum(case when d.state_flag = '2' then de.commit_ea else (-1)*de.commit_ea end),0) as commit_ea,   coalesce(sum(case when d.state_flag = '2' then de.commit_money else (-1)*de.commit_money end),0) as commit_money,   coalesce(sum(case when d.state_flag = '2' then de.sellout_ea else (-1)*de.sellout_ea end),0) as sellout_ea,   coalesce(sum(case when d.state_flag = '2' then de.sellout_money else (-1)*de.sellout_money end),0) as sellout_money,   coalesce(sum(case when d.state_flag = '2' then de.cashbuy_ea else (-1)*de.cashbuy_ea end),0) as cashbuy_ea,   coalesce(sum(case when d.state_flag = '2' then de.cashbuy_money else (-1)*de.cashbuy_money end),0) as cashbuy_money,   coalesce(sum(case when d.state_flag = '2' then de.dc_money else (-1)*de.dc_money end),0) as discount_money,   coalesce(sum(case when d.state_flag = '2' then de.sale_cost else (-1)*de.sale_cost end),0) as sale_money,   coalesce(sum(case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end),0) as buy_money,   coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as vat_money,   coalesce(sum(case when d.state_flag = '2' then de.vat_vat_money else (-1)*de.vat_vat_money end),0) as vat_vat_money,   coalesce(sum(case when d.state_flag = '2' then de.buy_vat_money else (-1)*de.buy_vat_money end),0) as buy_vat_money from biz b, delivery d, goods g,   (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,      (price * deli_ea) as sale_money,      (price * deli_ea) - (offercost * deli_ea) as dc_money,      (offercost * deli_ea) as sale_cost,      trunc(price * deli_ea * buyrate * 0.01) as buy_money,      case when vat_flag = 'D' then trunc((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money,      case when vat_flag = 'D' then (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1) else 0 endas vat_vat_money,      case when vat_flag = 'D' then trunc((price * buyrate * deli_ea * 0.01) / 1.1) else trunc(price * buyrate * deli_ea * 0.01) end as buy_vat_money,      coalesce(case when buydiv_flag = '1' then deli_ea end, 0) as commit_ea, coalesce(case when buydiv_flag = '1' then deli_ea * price end, 0) as commit_money,      coalesce(case when buydiv_flag = '2' then deli_ea end, 0) as sellout_ea, coalesce(case when buydiv_flag = '2' then deli_ea * price end, 0) as sellout_money,      coalesce(case when buydiv_flag = '3' then deli_ea end, 0) as cashbuy_ea, coalesce(case when buydiv_flag = '3' then deli_ea * price end, 0) as cashbuy_money    from deliveryde) de where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.bizcode = b.bizcode   and de.goodscode = g.goodscode   and d.state_flag in ('2','4')   and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and d.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind1.ItemIndex <> 0",
+          "sql": "  and g.book_or_not = :kind1 "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0",
+          "sql": "  and b.name like '%' || :text || '%' "
+        },
+        {
+          "sql": "group by d.bizcode, b.name, b.biz_style ) group by bizcode, name, biz_style order by name, bizcode, biz_style "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "delivery",
+        "deliveryde",
+        "goods"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind1"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_branch"
+      ],
+      "lookupFor": "cmbbxKind3"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report581"
+    ]
+  },
+  "warnings": []
+}

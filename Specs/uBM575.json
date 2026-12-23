@@ -1,0 +1,270 @@
+{
+  "unit": "uBM575",
+  "title": "포스별 신용거래 현황",
+  "progId": "4405",
+  "size": {
+    "width": 835,
+    "height": 642
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "카드사명",
+          "width": 179,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Trim(FieldByName('inputname').AsString)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "건수",
+          "width": 71,
+          "align": "right",
+          "field": "inputcnt"
+        },
+        {
+          "index": 2,
+          "title": "공급가액",
+          "width": 125,
+          "align": "right",
+          "field": "salemoney2"
+        },
+        {
+          "index": 3,
+          "title": "부가세액",
+          "width": 128,
+          "align": "right",
+          "field": "salemoney3"
+        },
+        {
+          "index": 4,
+          "title": "면세금액",
+          "width": 142,
+          "align": "right",
+          "field": "salemoney1"
+        },
+        {
+          "index": 5,
+          "title": "매출금액",
+          "width": 150,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2,i] + Floats[3,i] + Floats[4,i]"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMainCash",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "카드사명",
+          "width": 179,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Trim(FieldByName('inputname').AsString)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "건수",
+          "width": 71,
+          "align": "right",
+          "field": "inputcnt"
+        },
+        {
+          "index": 2,
+          "title": "공급가액",
+          "width": 125,
+          "align": "right",
+          "field": "salemoney2",
+          "computed": [
+            {
+              "expr": "Trunc(FieldByName('salemoney2').AsCurrency / 1.1)",
+              "when": "(FieldByName('salemoney2').AsCurrency <> 0) and (FieldByName('salemoney3').AsCurrency = 0)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "부가세액",
+          "width": 128,
+          "align": "right",
+          "field": "salemoney3",
+          "computed": [
+            {
+              "expr": "FieldByName('salemoney2').AsCurrency - Floats[2,i]",
+              "when": "(FieldByName('salemoney2').AsCurrency <> 0) and (FieldByName('salemoney3').AsCurrency = 0)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "면세금액",
+          "width": 142,
+          "align": "right",
+          "field": "salemoney1"
+        },
+        {
+          "index": 5,
+          "title": "매출금액",
+          "width": 150,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2,i] + Floats[3,i] + Floats[4,i]"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select * from   (select inputcode, inputname, count(inputcode) as inputcnt,      sum(decode(workflag,'D1',salemoney1,'D4',(-1)*salemoney1)) as salemoney1,      sum(decode(workflag,'D1',salemoney22,'D4',(-1)*salemoney22)) as salemoney2,      sum(decode(workflag,'D1',salemoney33,'D4',(-1)*salemoney33)) as salemoney3    from      (select inputcode, inputname, workflag, salemoney1, salemoney2, salemoney3,         decode(salemoney3, 0, decode(salemoney2,0,0,trunc(salemoney2 / 1.1)), salemoney2) as salemoney22,         decode(salemoney3, 0, salemoney2 - trunc(salemoney2 / 1.1), salemoney3) as salemoney33       from sale_cards        where branchcode = :branchCode         and acceptdate between :fromDate and :toDate         and workflag in ('D1','D4')      )    group by inputcode, inputname   ) where (salemoney1+salemoney2+salemoney3) <> 0 order by inputcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from   (select inputcode, inputname, count(inputcode) as inputcnt,      sum(case when workflag = 'D1' then salemoney1 when workflag = 'D4' then (-1)*salemoney1 end) as salemoney1,      sum(case when workflag = 'D1' then salemoney22 when workflag = 'D4' then (-1)*salemoney22 end) as salemoney2,      sum(case when workflag = 'D1' then salemoney33 when workflag = 'D4' then (-1)*salemoney33 end) as salemoney3    from      (select inputcode, inputname, workflag, salemoney1, salemoney2, salemoney3,         case when salemoney3 = 0 then case when salemoney2 = 0 then 0 else trunc(salemoney2 / 1.1) end else salemoney2 end as salemoney22,         case when salemoney3 = 0 then salemoney2 - trunc(salemoney2 / 1.1) else salemoney3 end as salemoney33       from sale_cards        where branchcode = :branchCode         and acceptdate between :fromDate and :toDate         and workflag in ('D1','D4')      )    group by inputcode, inputname   ) where (salemoney1+salemoney2+salemoney3) <> 0 order by inputcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "sale_cards"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select * from (   select '01' as inputcode, '현금(소득공제)' as inputname, count(cardname) as inputcnt,     sum(decode(workflag,'B1',salemoney1,'B2',(-1)*salemoney1)) as salemoney1,     sum(decode(workflag,'B1',salemoney2,'B2',(-1)*salemoney2)) as salemoney2,     sum(decode(workflag,'B1',salemoney3,'B2',(-1)*salemoney3)) as salemoney3   from sale_cards   where branchcode = :branchCode     and acceptdate between :fromDate and :toDate     and workflag in ('B1','B2')   group by inputcode, inputname  union all   select '02' as inputcode, '현금(소득공제 제외)' as inputname, count(salecode) as inputcnt,     sum(salemoney1) as salemoney1, sum(salemoney2) as salemoney2, sum(salemoney3) as salemoney3   from (select branchcode, pos_no, salecode,           (cash_money-cash_repay-return_money+coupon_money+coupon2_money-coupon_repay-coupon2_repay) as salemoney1,            0 as salemoney2, 0 as salemoney3         from sale         where branchcode = :branchCode           and sale_date between '20:copy_xFromDate_1_6' and '20:copy_xToDate_1_6') s   where salemoney1 <> 0     and not exists (select * from sale_cards                     where branchcode = :branchCode                       and acceptdate between :fromDate and :toDate                       and workflag in ('B1','B2')                       and branchcode = s.branchcode                       and pos_no = s.pos_no                       and salecode = s.salecode) ) order by inputcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "copy_xFromDate_1_6",
+          "source": "Copy(xFromDate,1,6)"
+        },
+        {
+          "name": "copy_xToDate_1_6",
+          "source": "Copy(xToDate,1,6)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from (   select '01' as inputcode, '현금(소득공제)' as inputname, count(cardname) as inputcnt,     sum(case when workflag = 'B1' then salemoney1 when workflag = 'B2' then (-1)*salemoney1 end) as salemoney1,     sum(case when workflag = 'B1' then salemoney2 when workflag = 'B2' then (-1)*salemoney2 end) as salemoney2,     sum(case when workflag = 'B1' then salemoney3 when workflag = 'B2' then (-1)*salemoney3 end) as salemoney3   from sale_cards   where branchcode = :branchCode     and acceptdate between :fromDate and :toDate     and workflag in ('B1','B2')   group by inputcode, inputname  union all   select '02' as inputcode, '현금(소득공제 제외)' as inputname, count(salecode) as inputcnt,     sum(salemoney1) as salemoney1, sum(salemoney2) as salemoney2, sum(salemoney3) as salemoney3   from (select branchcode, pos_no, salecode,           (cash_money-cash_repay-return_money+coupon_money+coupon2_money-coupon_repay-coupon2_repay) as salemoney1,            0 as salemoney2, 0 as salemoney3         from sale         where branchcode = :branchCode           and sale_date between '20:copy_xFromDate_1_6' and '20:copy_xToDate_1_6') s   where salemoney1 <> 0     and not exists (select * from sale_cards                     where branchcode = :branchCode                       and acceptdate between :fromDate and :toDate                       and workflag in ('B1','B2')                       and branchcode = s.branchcode                       and pos_no = s.pos_no                       and salecode = s.salecode) ) order by inputcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "sale",
+        "sale_cards"
+      ],
+      "grid": "grdMainCash"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

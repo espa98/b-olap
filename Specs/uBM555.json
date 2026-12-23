@@ -1,0 +1,197 @@
+{
+  "unit": "uBM555",
+  "title": "일자별 집계현황",
+  "progId": "4205",
+  "size": {
+    "width": 991,
+    "height": 583
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "판매일자",
+          "width": 81,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(fieldbyname('sale_date').asstring,1,4) + '-' + Copy(fieldbyname('sale_date').asstring,5,2) + '-' + Copy(fieldbyname('sale_date').asstring,7,2)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "판매금액",
+          "width": 102,
+          "align": "right",
+          "field": "sale_money"
+        },
+        {
+          "index": 2,
+          "title": "할인금액",
+          "width": 75,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "fieldbyname('sale_money').AsCurrency - fieldbyname('dc_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "실판매액",
+          "width": 99,
+          "align": "right",
+          "field": "dc_money"
+        },
+        {
+          "index": 4,
+          "title": "받은금액>현금",
+          "width": 80,
+          "align": "right",
+          "field": "cash_money"
+        },
+        {
+          "index": 5,
+          "title": "받은금액>카드",
+          "width": 87,
+          "align": "right",
+          "field": "card_money"
+        },
+        {
+          "index": 6,
+          "title": "받은금액>상품권",
+          "width": 87,
+          "align": "right",
+          "field": "coupon_money"
+        },
+        {
+          "index": 7,
+          "title": "받은금액>교환권",
+          "width": 84,
+          "align": "right",
+          "field": "exchange_money"
+        },
+        {
+          "index": 8,
+          "title": "받은금액>마일리지",
+          "width": 97,
+          "align": "right",
+          "field": "mileage_money"
+        },
+        {
+          "index": 9,
+          "title": "받은금액>기프트사용",
+          "width": 92,
+          "align": "right",
+          "field": "coupon1_money"
+        },
+        {
+          "index": 10,
+          "title": "받은금액>모바일상품권",
+          "width": 99,
+          "align": "right",
+          "field": "coupon2_money"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select sale_date,   sum(sale_money) as sale_money,   sum(dc_money) as dc_money,   sum(receive_money) as receive_money,   sum(cash_money - cash_repay-return_money) as cash_money,   sum(card_money - card_repay + easypay_money - easypay_repay) as card_money,   sum(coupon_money - coupon_repay) as coupon_money,   sum(exchange_money - exchange_repay) as exchange_money,   sum(mileage_money - mileage_repay) as mileage_money,   sum(coupon1_money - coupon1_repay) as coupon1_money,   sum(coupon2_money - coupon2_repay) as coupon2_money from (select * from sale union all select * from tsale) where branchcode = :branchCode   and sale_date between :fromDate and :toDate group by sale_date order by sale_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select sale_date,   sum(sale_money) as sale_money,   sum(dc_money) as dc_money,   sum(receive_money) as receive_money,   sum(cash_money - cash_repay-return_money) as cash_money,   sum(card_money - card_repay + easypay_money - easypay_repay) as card_money,   sum(coupon_money - coupon_repay) as coupon_money,   sum(exchange_money - exchange_repay) as exchange_money,   sum(mileage_money - mileage_repay) as mileage_money,   sum(coupon1_money - coupon1_repay) as coupon1_money,   sum(coupon2_money - coupon2_repay) as coupon2_money from (select * from sale union all select * from tsale) where branchcode = :branchCode   and sale_date between :fromDate and :toDate group by sale_date order by sale_date "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "sale",
+        "tsale"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report555"
+    ],
+    "reportFile": "Report/bm555.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

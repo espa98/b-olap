@@ -1,0 +1,451 @@
+{
+  "unit": "uBM562",
+  "title": "분류별 매출대비분석현황",
+  "progId": "4522",
+  "size": {
+    "width": 1466,
+    "height": 743
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "dtpFromDate1",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate1",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpFromDate2",
+      "type": "date",
+      "label": "대비기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate2",
+      "type": "date",
+      "label": "대비기간",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "코드",
+          "width": 34,
+          "align": "center",
+          "field": "oncate1_code",
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "대분류",
+          "width": 253,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Trim(fieldbyname('oncate1_name').asstring)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "수량>조회",
+          "width": 79,
+          "align": "right",
+          "field": "sale_ea1",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "수량>대비",
+          "width": 70,
+          "align": "right",
+          "field": "sale_ea2",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "수량>증감",
+          "width": 83,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "fieldbyname('sale_ea1').AsCurrency - fieldbyname('sale_ea2').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "판매금액>조회",
+          "width": 117,
+          "align": "right",
+          "field": "sale_price1",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "판매금액>대비",
+          "width": 109,
+          "align": "right",
+          "field": "sale_price2",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "판매금액>증감",
+          "width": 100,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "fieldbyname('sale_price1').AsCurrency - fieldbyname('sale_price2').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "판매금액>증감율",
+          "width": 89,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'0'",
+              "when": "(Floats[6, i] = 0) or (Floats[7, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[7, i] / Floats[6, i]) * 100])",
+              "when": "not ((Floats[6, i] = 0) or (Floats[7, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[6, RowCount-1] = 0) or (Floats[7, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[7, RowCount-1] / Floats[6, RowCount-1]) * 100])",
+              "when": "not ((Floats[6, RowCount-1] = 0) or (Floats[7, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "판매비(%)>수량",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[2, i] / Floats[2, RowCount-1]) * 100])"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "판매비(%)>금액",
+          "width": 67,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[5, i] / Floats[5, RowCount-1]) * 100])"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "판매원가>조회",
+          "width": 105,
+          "align": "right",
+          "field": "buy_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(11,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "판매원가>대비",
+          "width": 99,
+          "align": "right",
+          "field": "buy_money2",
+          "footer": [
+            {
+              "expr": "ColumnSum(12,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "판매원가>증감",
+          "width": 103,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "fieldbyname('buy_money1').AsCurrency - fieldbyname('buy_money2').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(13,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "판매원가>증감율",
+          "width": 86,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'0'",
+              "when": "(Floats[11, i] = 0) or (Floats[12, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[13, i] / Floats[12, i]) * 100])",
+              "when": "not ((Floats[11, i] = 0) or (Floats[12, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[11, RowCount-1] = 0) or (Floats[12, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[13, RowCount-1] / Floats[12, RowCount-1]) * 100])",
+              "when": "not ((Floats[11, RowCount-1] = 0) or (Floats[12, RowCount-1] = 0))"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select s.book_or_not,   decode(s.book_or_not,'1','도서','2','음반','3','문구','4','잡화','5','기타') as goods_kind,   nvl(o1.oncate1_name,'미분류') as oncate1_name, s.oncate1_code,   sum(s.sale_ea1) as sale_ea1, sum(s.sale_price1) as sale_price1, sum(s.buy_money1) as buy_money1,   sum(s.sale_ea2) as sale_ea2, sum(s.sale_price2) as sale_price2, sum(s.buy_money2) as buy_money2 from (select s.goodscode, g.book_or_not, g.oncate1_code,          s.ea as sale_ea1, (s.dc_price * s.ea) as sale_price1, 0 as sale_ea2, 0 as sale_price2,         trunc(s.price * s.ea * s.buy_rate * 0.01) as buy_money1, 0 as buy_money2       from (select * from salede union all select * from tsalede) s, goods g       where s.sale_date between :fromDate1 and :toDate1         and s.salediv_flag in ('1', '2')         and s.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "     union all       select s.goodscode, g.book_or_not, g.oncate1_code,         0 as sale_ea1, 0 as sale_price1, s.ea as sale_ea2, (s.dc_price * s.ea) as sale_price2,         0 as buy_money1, trunc(s.price * s.ea * s.buy_rate * 0.01) as buy_money2       from (select * from salede union all select * from tsalede) s, goods g       where s.sale_date between :fromDate2 and :toDate2         and s.salediv_flag in ('1', '2')         and s.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "     ) s, onlinecategory1 o1 where s.book_or_not = o1.oncate_kind(+)   and s.oncate1_code = o1.oncate1_code(+) group by s.book_or_not, s.oncate1_code, oncate1_name order by s.book_or_not, s.oncate1_code "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate1",
+          "source": "xFromDate1"
+        },
+        {
+          "name": "toDate1",
+          "source": "xToDate1"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        },
+        {
+          "name": "fromDate2",
+          "source": "xFromDate2"
+        },
+        {
+          "name": "toDate2",
+          "source": "xToDate2"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select s.book_or_not,   case when s.book_or_not = '1' then '도서' when s.book_or_not = '2' then '음반' when s.book_or_not = '3' then '문구' when s.book_or_not = '4' then '잡화' when s.book_or_not = '5' then '기타' end as goods_kind,   coalesce(o1.oncate1_name,'미분류') as oncate1_name, s.oncate1_code,   sum(s.sale_ea1) as sale_ea1, sum(s.sale_price1) as sale_price1, sum(s.buy_money1) as buy_money1,   sum(s.sale_ea2) as sale_ea2, sum(s.sale_price2) as sale_price2, sum(s.buy_money2) as buy_money2 from (select s.goodscode, g.book_or_not, g.oncate1_code,          s.ea as sale_ea1, (s.dc_price * s.ea) as sale_price1, 0 as sale_ea2, 0 as sale_price2,         trunc(s.price * s.ea * s.buy_rate * 0.01) as buy_money1, 0 as buy_money2       from (select * from salede union all select * from tsalede) s, goods g       where s.sale_date between :fromDate1 and :toDate1         and s.salediv_flag in ('1', '2')         and s.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "     union all       select s.goodscode, g.book_or_not, g.oncate1_code,         0 as sale_ea1, 0 as sale_price1, s.ea as sale_ea2, (s.dc_price * s.ea) as sale_price2,         0 as buy_money1, trunc(s.price * s.ea * s.buy_rate * 0.01) as buy_money2       from (select * from salede union all select * from tsalede) s, goods g       where s.sale_date between :fromDate2 and :toDate2         and s.salediv_flag in ('1', '2')         and s.goodscode = g.goodscode(+) "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "     ) s, onlinecategory1 o1 where s.book_or_not = o1.oncate_kind(+)   and s.oncate1_code = o1.oncate1_code(+) group by s.book_or_not, s.oncate1_code, oncate1_name order by s.book_or_not, s.oncate1_code "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "goods",
+        "onlinecategory1",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnDblClickCell",
+      "action": "popup",
+      "target": "uBM153_1",
+      "args": {}
+    },
+    {
+      "trigger": "btnDetail.OnClick \"상세보기\"",
+      "action": "popup",
+      "target": "uBM153_1",
+      "args": {}
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report153"
+    ]
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

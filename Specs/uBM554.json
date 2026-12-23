@@ -1,0 +1,765 @@
+{
+  "unit": "uBM554",
+  "title": "시간대별 판매현황",
+  "progId": "4204",
+  "size": {
+    "width": 1303,
+    "height": 694
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxPosNo",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "q7"
+    },
+    {
+      "control": "dtpRegDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "NO",
+          "width": 32,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "판매시간",
+          "width": 60,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "copy(fieldbyname('sale_time').asstring, 1, 2) + ':' + copy(fieldbyname('sale_time').asstring, 3, 2) + ':' + copy(fieldbyname('sale_time').asstring, 5, 2)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "판매금액",
+          "width": 66,
+          "align": "right",
+          "field": "sale_money"
+        },
+        {
+          "index": 3,
+          "title": "할인금액",
+          "width": 70,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "fieldbyname('sale_money').AsCurrency - fieldbyname('dc_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "실판매액",
+          "width": 69,
+          "align": "right",
+          "field": "dc_money"
+        },
+        {
+          "index": 5,
+          "title": "받 은 금 액>현금",
+          "width": 65,
+          "align": "right",
+          "field": "cash_money",
+          "computed": [
+            {
+              "expr": "edtCashMoney.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "받 은 금 액>카드",
+          "width": 65,
+          "align": "right",
+          "field": "card_money",
+          "computed": [
+            {
+              "expr": "edtCardMoney.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "받 은 금 액>상품권",
+          "width": 65,
+          "align": "right",
+          "field": "coupon_money",
+          "computed": [
+            {
+              "expr": "edtCouponMoney.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "받 은 금 액>교환권",
+          "width": 65,
+          "align": "right",
+          "field": "exchange_money",
+          "computed": [
+            {
+              "expr": "edtExchangeMoney.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "받 은 금 액>적립금",
+          "width": 66,
+          "align": "right",
+          "field": "mileage_money",
+          "computed": [
+            {
+              "expr": "edtMileageMoney.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "받 은 금 액>기프트",
+          "width": 65,
+          "align": "right",
+          "field": "coupon1_money",
+          "computed": [
+            {
+              "expr": "edtCoupon1Money.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "받 은 금 액>모바일",
+          "width": 65,
+          "align": "right",
+          "field": "coupon2_money",
+          "computed": [
+            {
+              "expr": "edtCoupon2Money.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "환 불 금 액>현금",
+          "width": 65,
+          "align": "right",
+          "field": "cash_repay",
+          "computed": [
+            {
+              "expr": "edtCashMoney.Value",
+              "when": "not (xSaleKind = '1')"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "환 불 금 액>카드",
+          "width": 64,
+          "align": "right",
+          "field": "card_repay",
+          "computed": [
+            {
+              "expr": "edtCardMoney.Value",
+              "when": "not (xSaleKind = '1')"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "환 불 금 액>상품권",
+          "width": 64,
+          "align": "right",
+          "field": "coupon_repay",
+          "computed": [
+            {
+              "expr": "edtCouponMoney.Value",
+              "when": "not (xSaleKind = '1')"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "환 불 금 액>교환권",
+          "width": 64,
+          "align": "right",
+          "field": "exchange_repay",
+          "computed": [
+            {
+              "expr": "edtExchangeRepay.Value",
+              "when": "xSaleKind = '1'"
+            },
+            {
+              "expr": "edtExchangeMoney.Value",
+              "when": "not (xSaleKind = '1')"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "환 불 금 액>적립금",
+          "width": 64,
+          "align": "right",
+          "field": "mileage_repay",
+          "computed": [
+            {
+              "expr": "edtMileageMoney.Value",
+              "when": "not (xSaleKind = '1')"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "환 불 금 액>기프트",
+          "width": 64,
+          "align": "right",
+          "field": "coupon1_repay",
+          "computed": [
+            {
+              "expr": "edtCoupon1Money.Value",
+              "when": "not (xSaleKind = '1')"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "title": "환 불 금 액>모바일",
+          "width": 64,
+          "align": "right",
+          "field": "coupon2_repay",
+          "computed": [
+            {
+              "expr": "edtCoupon2Money.Value",
+              "when": "not (xSaleKind = '1')"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "title": "거스름돈",
+          "width": 64,
+          "align": "right",
+          "field": "return_money",
+          "computed": [
+            {
+              "expr": "edtReturnMoney.Value",
+              "when": "xSaleKind = '1'"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 20,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "salecode"
+        },
+        {
+          "index": 21,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "emp_name"
+        },
+        {
+          "index": 22,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "cancel_flag"
+        },
+        {
+          "index": 23,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "membername"
+        },
+        {
+          "index": 24,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "mem_no"
+        },
+        {
+          "index": 25,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "'1'"
+            },
+            {
+              "expr": "'2'",
+              "when": "fieldbyname('sale_money').AsCurrency < 0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "grdDetail",
+      "heading": "상세목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "NO",
+          "width": 32,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "출판사명",
+          "width": 209,
+          "align": "left",
+          "field": "pname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "상품명",
+          "width": 386,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 162,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 87,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "판매가",
+          "width": 89,
+          "align": "right",
+          "field": "dc_price"
+        },
+        {
+          "index": 6,
+          "title": "수량",
+          "width": 59,
+          "align": "right",
+          "field": "ea",
+          "footer": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "Floats[6, RowCount-1] + Floats[6, i]",
+              "when": "Cells[10, i] <> '4'"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "판매금액",
+          "width": 98,
+          "align": "right",
+          "field": "sale_money",
+          "footer": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "Floats[7, RowCount-1] + Floats[7, i]",
+              "when": "Cells[10, i] <> '4'"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "할인금액",
+          "width": 91,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "(fieldbyname('price').AsCurrency * fieldbyname('ea').AsCurrency) - (fieldbyname('dc_price').AsCurrency * fieldbyname('ea').AsCurrency)",
+              "when": "(fieldbyname('price').AsCurrency <> 0) and (fieldbyname('dc_price').AsCurrency <> 0)"
+            },
+            {
+              "expr": "0",
+              "when": "not ((fieldbyname('price').AsCurrency <> 0) and (fieldbyname('dc_price').AsCurrency <> 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "Floats[8, RowCount-1] + Floats[8, i]",
+              "when": "Cells[10, i] <> '4'"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "비고",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "''",
+              "when": "fieldbyname('salediv_flag').asinteger = 1"
+            },
+            {
+              "expr": "'반품'",
+              "when": "fieldbyname('salediv_flag').asinteger = 2"
+            },
+            {
+              "expr": "'임시'",
+              "when": "fieldbyname('salediv_flag').asinteger = 3"
+            },
+            {
+              "expr": "'취소'",
+              "when": "fieldbyname('salediv_flag').asinteger = 4"
+            },
+            {
+              "expr": "'묶음'",
+              "when": "(fieldbyname('sale_money').AsCurrency = 0) and (fieldbyname('dc_price').AsCurrency = 0)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 10,
+          "title": "",
+          "width": 65,
+          "align": "left",
+          "field": "salediv_flag"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnDataChangeClick",
+      "fragments": [
+        {
+          "sql": "select * from sale_modify where branchcode = :branchCode   and pos_no = :posNo   and salecode = :salecode "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "posNo",
+          "source": "IntToStr(Integer(cmbbxPosNo.Items.Objects[cmbbxPosNo.ItemIndex]))"
+        },
+        {
+          "name": "salecode",
+          "source": "grdMain.Cells[20, grdMain.Row]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from sale_modify where branchcode = :branchCode   and pos_no = :posNo   and salecode = :salecode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "sale_modify"
+      ]
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select * from posip where pos_no = :posNo "
+        }
+      ],
+      "params": [
+        {
+          "name": "posNo",
+          "source": "IntToStr(Integer(cmbbxPosNo.Items.Objects[cmbbxPosNo.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from posip where pos_no = :posNo "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "posip"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q3",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select s.sale_date, s.sale_time, s.pos_no, s.salecode, s.cancel_flag,   s.sale_money, s.dc_money, s.receive_money, s.cash_money, s.card_money, s.coupon_money,   s.exchange_money, s.mileage_money, s.coupon1_money, s.coupon2_money,   s.cash_repay, s.card_repay, s.coupon_repay, s.exchange_repay, s.mileage_repay,   s.coupon1_repay, s.coupon2_repay, s.credit_money, s.return_money,   s.dc_cash, s.mem_no, em.name as emp_name, m.name as membername from employeemanage em, membermanage m,     (select sale_date, sale_time, pos_no, salecode, sale_money, dc_money,        receive_money, cash_money, coupon_money, cancel_flag, exchange_money,        card_money, mileage_money, cash_repay, coupon1_money, coupon2_money, exchange_repay, card_repay,        coupon_repay, credit_money, return_money, mileage_repay, coupon1_repay, coupon2_repay,        dc_cash, mem_no, emp_no      from (select * from sale union all select * from tsale)      where branchcode = :branchCode        and pos_no = :posNo        and sale_date = :regDate      ) s where s.emp_no = em.emp_no(+)   and s.mem_no = m.mem_no(+) order by s.sale_date, s.salecode"
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "posNo",
+          "source": "IntToStr(Integer(cmbbxPosNo.Items.Objects[cmbbxPosNo.ItemIndex]))"
+        },
+        {
+          "name": "regDate",
+          "source": "xRegDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select s.sale_date, s.sale_time, s.pos_no, s.salecode, s.cancel_flag,   s.sale_money, s.dc_money, s.receive_money, s.cash_money, s.card_money, s.coupon_money,   s.exchange_money, s.mileage_money, s.coupon1_money, s.coupon2_money,   s.cash_repay, s.card_repay, s.coupon_repay, s.exchange_repay, s.mileage_repay,   s.coupon1_repay, s.coupon2_repay, s.credit_money, s.return_money,   s.dc_cash, s.mem_no, em.name as emp_name, m.name as membername from employeemanage em, membermanage m,     (select sale_date, sale_time, pos_no, salecode, sale_money, dc_money,        receive_money, cash_money, coupon_money, cancel_flag, exchange_money,        card_money, mileage_money, cash_repay, coupon1_money, coupon2_money, exchange_repay, card_repay,        coupon_repay, credit_money, return_money, mileage_repay, coupon1_repay, coupon2_repay,        dc_cash, mem_no, emp_no      from (select * from sale union all select * from tsale)      where branchcode = :branchCode        and pos_no = :posNo        and sale_date = :regDate      ) s where s.emp_no = em.emp_no(+)   and s.mem_no = m.mem_no(+) order by s.sale_date, s.salecode"
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "employeemanage",
+        "membermanage",
+        "sale",
+        "tsale"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q4",
+      "procedure": "cmbbxBranchChange",
+      "fragments": [
+        {
+          "sql": "select pos_no, name from posip  where pos_no like :branchCode || '%'  order by pos_no "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select pos_no, name from posip  where pos_no like :branchCode || '%'  order by pos_no "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "posip"
+      ],
+      "lookupFor": "cmbbxPosNo"
+    },
+    {
+      "id": "q5",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select s.salede_index, s.goodscode, s.goodsname, s.ea, s.price, s.dc_price,   s.sale_money, s.goods_price, s.salediv_flag, g.writer, p.name as pname  from goods g, pub p,      (select salede_index, goodscode, goodsname, ea, price, dc_price,         sale_money, goods_price, salediv_flag       from salede       where branchcode = :branchCode         and pos_no = :posNo         and salecode = :salecode      union all       select salede_index, goodscode, goodsname, ea, price, dc_price,         sale_money, goods_price, salediv_flag       from tsalede       where branchcode = :branchCode         and pos_no = :posNo         and salecode = :salecode      ) s  where s.goodscode = g.goodscode(+)    and g.pubcode = p.pubcode(+)  order by s.salede_index "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "posNo",
+          "source": "IntToStr(Integer(cmbbxPosNo.Items.Objects[cmbbxPosNo.ItemIndex]))"
+        },
+        {
+          "name": "salecode",
+          "source": "grdMain.Cells[20, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select s.salede_index, s.goodscode, s.goodsname, s.ea, s.price, s.dc_price,   s.sale_money, s.goods_price, s.salediv_flag, g.writer, p.name as pname  from goods g, pub p,      (select salede_index, goodscode, goodsname, ea, price, dc_price,         sale_money, goods_price, salediv_flag       from salede       where branchcode = :branchCode         and pos_no = :posNo         and salecode = :salecode      union all       select salede_index, goodscode, goodsname, ea, price, dc_price,         sale_money, goods_price, salediv_flag       from tsalede       where branchcode = :branchCode         and pos_no = :posNo         and salecode = :salecode      ) s  where s.goodscode = g.goodscode(+)    and g.pubcode = p.pubcode(+)  order by s.salede_index "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "goods",
+        "pub",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdDetail"
+    },
+    {
+      "id": "q6",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select pos_no, name from posip  where pos_no like :branchCode || '%'  order by pos_no "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select pos_no, name from posip  where pos_no like :branchCode || '%'  order by pos_no "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "posip"
+      ],
+      "lookupFor": "cmbbxPosNo"
+    },
+    {
+      "id": "q7",
+      "procedure": "FormShow",
+      "fragments": [
+        {
+          "sql": "select pos_no, name from posip  where pos_no like :branchCode || '%'  order by pos_no "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select pos_no, name from posip  where pos_no like :branchCode || '%'  order by pos_no "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "posip"
+      ],
+      "lookupFor": "cmbbxPosNo"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q5 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": " ... ",
+      "handler": "btnSaleModifyClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "수정",
+      "handler": "btnDataChangeClick"
+    },
+    {
+      "caption": "취소",
+      "handler": "btnDataChangeCancelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdExcel"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report554"
+    ],
+    "reportFile": "Report/bm554.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q3: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q3: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+    "q5: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q5: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+    "엑셀이 화면의 그리드가 아니라 숨은 그리드(grdExcel)를 내보냄. 시트 배치를 원본 코드대로 따로 만들어야 함"
+  ]
+}

@@ -1,0 +1,666 @@
+{
+  "unit": "uBM992",
+  "title": "매출실적현황",
+  "progId": "9902",
+  "size": {
+    "width": 1790,
+    "height": 601
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "edtSpinYear",
+      "type": "number",
+      "label": "년 도",
+      "default": "Text=FormatDateTime('yyyy', Now())"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "실적목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "월",
+          "width": 41,
+          "align": "center",
+          "field": "m_date",
+          "footer": [
+            {
+              "expr": "'합계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "일     반>계  획",
+          "width": 104,
+          "align": "right",
+          "field": "plan_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(1, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "일     반>매출금액",
+          "width": 108,
+          "align": "right",
+          "field": "sale_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "일     반>(%)",
+          "width": 52,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[1, i] = 0) or (Floats[2, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[2, i] / Floats[1, i]) * 100])",
+              "when": "not ((Floats[1, i] = 0) or (Floats[2, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[1, RowCount-1] = 0) or (Floats[2, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[2, RowCount-1] / Floats[1, RowCount-1]) * 100])",
+              "when": "not ((Floats[1, RowCount-1] = 0) or (Floats[2, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "일     반>순매출액",
+          "width": 102,
+          "align": "right",
+          "field": "sale_money2",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "특     판>계  획",
+          "width": 108,
+          "align": "right",
+          "field": "plan_money2",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "특     판>매출금액",
+          "width": 103,
+          "align": "right",
+          "field": "sale_money3",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "특     판>(%)",
+          "width": 54,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[5, i] = 0) or (Floats[6, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[6, i] / Floats[5, i]) * 100])",
+              "when": "not ((Floats[5, i] = 0) or (Floats[6, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[5, RowCount-1] = 0) or (Floats[6, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[6, RowCount-1] / Floats[5, RowCount-1]) * 100])",
+              "when": "not ((Floats[5, RowCount-1] = 0) or (Floats[6, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "특     판>순매출액",
+          "width": 110,
+          "align": "right",
+          "field": "sale_money4",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "지점간이동>계  획",
+          "width": 103,
+          "align": "right",
+          "field": "plan_money3",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "지점간이동>매출금액",
+          "width": 105,
+          "align": "right",
+          "field": "sale_money5",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "지점간이동>(%)",
+          "width": 52,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[9, i] = 0) or (Floats[10, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[10, i] / Floats[9, i]) * 100])",
+              "when": "not ((Floats[9, i] = 0) or (Floats[10, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[9, RowCount-1] = 0) or (Floats[10, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[10, RowCount-1] / Floats[9, RowCount-1]) * 100])",
+              "when": "not ((Floats[9, RowCount-1] = 0) or (Floats[10, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "지점간이동>순매출액",
+          "width": 112,
+          "align": "right",
+          "field": "sale_money6",
+          "footer": [
+            {
+              "expr": "ColumnSum(12,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "온 라 인>계  획",
+          "width": 112,
+          "align": "right",
+          "field": "plan_money4",
+          "footer": [
+            {
+              "expr": "ColumnSum(13,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "온 라 인>매출금액",
+          "width": 127,
+          "align": "right",
+          "field": "sale_money7",
+          "footer": [
+            {
+              "expr": "ColumnSum(14,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "온 라 인>(%)",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[13, i] = 0) or (Floats[14, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[14, i] / Floats[13, i]) * 100])",
+              "when": "not ((Floats[13, i] = 0) or (Floats[14, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[13, RowCount-1] = 0) or (Floats[14, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[14, RowCount-1] / Floats[13, RowCount-1]) * 100])",
+              "when": "not ((Floats[13, RowCount-1] = 0) or (Floats[14, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "온 라 인>순매출액",
+          "width": 118,
+          "align": "right",
+          "field": "sale_money8",
+          "footer": [
+            {
+              "expr": "ColumnSum(16,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "합     계>계  획",
+          "width": 128,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[1, i] + Floats[5, i] + Floats[9, i] + Floats[13, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(17,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "title": "합     계>매출금액",
+          "width": 145,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, i] + Floats[6, i] + Floats[10, i] + Floats[14, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(18,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "title": "합     계>(%)",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[17, i] = 0) or (Floats[18, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[18, i] / Floats[17, i]) * 100])",
+              "when": "not ((Floats[17, i] = 0) or (Floats[18, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[17, RowCount-1] = 0) or (Floats[18, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[18, RowCount-1] / Floats[17, RowCount-1]) * 100])",
+              "when": "not ((Floats[17, RowCount-1] = 0) or (Floats[18, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "title": "합     계>순매출액",
+          "width": 121,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, i] + Floats[8, i] + Floats[12, i] + Floats[16, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(20,2, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select m_date,   nvl(sum(plan_money1),0) as plan_money1,   nvl(sum(plan_money2),0) as plan_money2,   nvl(sum(plan_money3),0) as plan_money3,   nvl(sum(plan_money4),0) as plan_money4,   nvl(sum(sale_money1),0) as sale_money1,   nvl(sum(sale_money2),0) as sale_money2,   nvl(sum(sale_money3),0) as sale_money3,   nvl(sum(sale_money4),0) as sale_money4,   nvl(sum(sale_money5),0) as sale_money5,   nvl(sum(sale_money6),0) as sale_money6,   nvl(sum(sale_money7),0) as sale_money7,   nvl(sum(sale_money8),0) as sale_money8 from (select month as m_date,         nvl(decode(special_flag,'1',plan_money),0) as plan_money1,         nvl(decode(special_flag,'2',plan_money),0) as plan_money2,         nvl(decode(special_flag,'3',plan_money),0) as plan_money3,         nvl(decode(special_flag,'4',plan_money),0) as plan_money4,         0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4,         0 as sale_money5, 0 as sale_money6, 0 as sale_money7, 0 as sale_money8       from offer_plan       where year = :spinYear "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and kind_flag = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     union all       select substr(s.sale_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         sum(s.sale_money) as sale_money1,         sum(decode(vat_flag, 'D', round(sale_money / 1.1), sale_money)) as sale_money2,         0 as sale_money3, 0 as sale_money4, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7, 0 as sale_money8       from (select * from salede union all select * from tsalede) s, goods g, branch bh       where s.branchcode = bh.branchcode         and s.goodscode = g.goodscode(+)         and s.sale_date like :spinYear || '%'         and s.salediv_flag in ('1','2')         and bh.biz_kind = '0' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "      group by substr(s.sale_date,5,2)      union all       select substr(s.sale_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,          0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4, 0 as sale_money5, 0 as sale_money6,         sum(s.sale_money) as sale_money7,         sum(decode(vat_flag, 'D', round(sale_money / 1.1), sale_money)) as sale_money8       from (select * from salede union all select * from tsalede) s, goods g, branch bh       where s.branchcode = bh.branchcode         and s.goodscode = g.goodscode(+)         and s.sale_date like :spinYear || '%'         and s.salediv_flag in ('1','2')         and bh.biz_kind = '1' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "      group by substr(s.sale_date,5,2)      union all       select substr(d.complete_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         0 as sale_money1, 0 as sale_money2,         nvl(sum(decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money)),0) as sale_money3,         nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as sale_money4,         0 as sale_money5, 0 as sale_money6, 0 as sale_money7, 0 as sale_money8       from goods g,         (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind          from delivery d, biz b          where d.bizcode = b.bizcode) d,        (select branchcode, deli_no, goodscode, (offercost * deli_ea) as sale_money,           decode(vat_flag, 'D', round((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money         from deliveryde) de       where de.goodscode = g.goodscode(+)         and d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.state_flag in ('2','4')         and d.style_kind = '0'         and d.complete_date like :spinYear || '%' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and d.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by substr(d.complete_date,5,2)      union all       select substr(d.complete_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4,         nvl(sum(decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money)),0) as sale_money5,         nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as sale_money6,         0 as sale_money7, 0 as sale_money8       from goods g,         (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind          from delivery d, biz b          where d.bizcode = b.bizcode) d,        (select branchcode, deli_no, goodscode, (offercost * deli_ea) as sale_money,           decode(vat_flag, 'D', round((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money         from deliveryde) de       where de.goodscode = g.goodscode(+)         and d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.state_flag in ('2','4')         and d.style_kind = '1'         and d.complete_date like :spinYear || '%' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and d.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by substr(d.complete_date,5,2)      union all       select substr(d.complete_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4, 0 as sale_money5, 0 as sale_money6,         nvl(sum(decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money)),0) as sale_money7,         nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as sale_money8       from goods g,         (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind          from delivery d, biz b          where d.bizcode = b.bizcode) d,        (select branchcode, deli_no, goodscode, (offercost * deli_ea) as sale_money,           decode(vat_flag, 'D', round((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money         from deliveryde) de       where de.goodscode = g.goodscode(+)         and d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.state_flag in ('2','4')         and d.style_kind = '2'         and d.complete_date like :spinYear || '%' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and d.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by substr(d.complete_date,5,2)      ) group by m_date order by m_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "spinYear",
+          "source": "edtSpinYear.Text"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select m_date,   coalesce(sum(plan_money1),0) as plan_money1,   coalesce(sum(plan_money2),0) as plan_money2,   coalesce(sum(plan_money3),0) as plan_money3,   coalesce(sum(plan_money4),0) as plan_money4,   coalesce(sum(sale_money1),0) as sale_money1,   coalesce(sum(sale_money2),0) as sale_money2,   coalesce(sum(sale_money3),0) as sale_money3,   coalesce(sum(sale_money4),0) as sale_money4,   coalesce(sum(sale_money5),0) as sale_money5,   coalesce(sum(sale_money6),0) as sale_money6,   coalesce(sum(sale_money7),0) as sale_money7,   coalesce(sum(sale_money8),0) as sale_money8 from (select month as m_date,         coalesce(case when special_flag = '1' then plan_money end,0) as plan_money1,         coalesce(case when special_flag = '2' then plan_money end,0) as plan_money2,         coalesce(case when special_flag = '3' then plan_money end,0) as plan_money3,         coalesce(case when special_flag = '4' then plan_money end,0) as plan_money4,         0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4,         0 as sale_money5, 0 as sale_money6, 0 as sale_money7, 0 as sale_money8       from offer_plan       where year = :spinYear "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and kind_flag = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     union all       select substr(s.sale_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         sum(s.sale_money) as sale_money1,         sum(case when vat_flag = 'D' then round(sale_money / 1.1) else sale_money end) as sale_money2,         0 as sale_money3, 0 as sale_money4, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7, 0 as sale_money8       from (select * from salede union all select * from tsalede) s, goods g, branch bh       where s.branchcode = bh.branchcode         and s.goodscode = g.goodscode(+)         and s.sale_date like :spinYear || '%'         and s.salediv_flag in ('1','2')         and bh.biz_kind = '0' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "      group by substr(s.sale_date,5,2)      union all       select substr(s.sale_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,          0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4, 0 as sale_money5, 0 as sale_money6,         sum(s.sale_money) as sale_money7,         sum(case when vat_flag = 'D' then round(sale_money / 1.1) else sale_money end) as sale_money8       from (select * from salede union all select * from tsalede) s, goods g, branch bh       where s.branchcode = bh.branchcode         and s.goodscode = g.goodscode(+)         and s.sale_date like :spinYear || '%'         and s.salediv_flag in ('1','2')         and bh.biz_kind = '1' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and s.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "sql": "      group by substr(s.sale_date,5,2)      union all       select substr(d.complete_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         0 as sale_money1, 0 as sale_money2,         coalesce(sum(case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end),0) as sale_money3,         coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as sale_money4,         0 as sale_money5, 0 as sale_money6, 0 as sale_money7, 0 as sale_money8       from goods g,         (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind          from delivery d, biz b          where d.bizcode = b.bizcode) d,        (select branchcode, deli_no, goodscode, (offercost * deli_ea) as sale_money,           case when vat_flag = 'D' then round((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money         from deliveryde) de       where de.goodscode = g.goodscode(+)         and d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.state_flag in ('2','4')         and d.style_kind = '0'         and d.complete_date like :spinYear || '%' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and d.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by substr(d.complete_date,5,2)      union all       select substr(d.complete_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4,         coalesce(sum(case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end),0) as sale_money5,         coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as sale_money6,         0 as sale_money7, 0 as sale_money8       from goods g,         (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind          from delivery d, biz b          where d.bizcode = b.bizcode) d,        (select branchcode, deli_no, goodscode, (offercost * deli_ea) as sale_money,           case when vat_flag = 'D' then round((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money         from deliveryde) de       where de.goodscode = g.goodscode(+)         and d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.state_flag in ('2','4')         and d.style_kind = '1'         and d.complete_date like :spinYear || '%' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and d.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by substr(d.complete_date,5,2)      union all       select substr(d.complete_date,5,2) as m_date,         0 as plan_money1, 0 as plan_money2, 0 as plan_money3, 0 as plan_money4,         0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money4, 0 as sale_money5, 0 as sale_money6,         coalesce(sum(case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end),0) as sale_money7,         coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as sale_money8       from goods g,         (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind          from delivery d, biz b          where d.bizcode = b.bizcode) d,        (select branchcode, deli_no, goodscode, (offercost * deli_ea) as sale_money,           case when vat_flag = 'D' then round((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money         from deliveryde) de       where de.goodscode = g.goodscode(+)         and d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.state_flag in ('2','4')         and d.style_kind = '2'         and d.complete_date like :spinYear || '%' "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "        and g.book_or_not = :kind "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "        and d.branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N')",
+          "sql": "        and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "      group by substr(d.complete_date,5,2)      ) group by m_date order by m_date "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "biz",
+        "branch",
+        "delivery",
+        "deliveryde",
+        "goods",
+        "offer_plan",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

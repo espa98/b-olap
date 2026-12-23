@@ -1,0 +1,438 @@
+{
+  "unit": "uBM595",
+  "title": "베스트거래현황-매입처별",
+  "progId": "4515",
+  "size": {
+    "width": 1030,
+    "height": 583
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1"
+    },
+    {
+      "control": "dtpFromDate1",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate1",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpFromDate2",
+      "type": "date",
+      "label": "비교기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate2",
+      "type": "date",
+      "label": "비교기간",
+      "default": "today"
+    },
+    {
+      "control": "cmbbxSortKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 38,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 175,
+          "align": "left",
+          "field": "bizname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "조 회 기 간>수 량",
+          "width": 56,
+          "align": "right",
+          "field": "sale_ea1",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 2, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "조 회 기 간>매출금액",
+          "width": 96,
+          "align": "right",
+          "field": "sale_price1",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 2, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "조 회 기 간>(%)",
+          "width": 47,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "FormatFloat('##0.00',(Floats[3, i] / Floats[3, RowCount-1]) * 100)",
+              "when": "Floats[3, RowCount-1] <> 0"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "FormatFloat('###',(Floats[3, RowCount-1] / Floats[3, RowCount-1]) * 100)",
+              "when": "Floats[3, RowCount-1] <> 0"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "조 회 기 간>실매출액",
+          "width": 96,
+          "align": "right",
+          "field": "sale_dcprice1",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "조 회 기 간>(%)",
+          "width": 46,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "FormatFloat('##0.00',(Floats[5, i] / Floats[5, RowCount-1]) * 100)",
+              "when": "Floats[5, RowCount-1] <> 0"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "FormatFloat('###',(Floats[5, RowCount-1] / Floats[5, RowCount-1])*100)",
+              "when": "Floats[5, RowCount-1] <> 0"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "대 비 기 간>매출금액",
+          "width": 98,
+          "align": "right",
+          "field": "sale_price2",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "대 비 기 간>(%)",
+          "width": 47,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "FormatFloat('##0.00',(Floats[7, i] / Floats[7, RowCount-1]) * 100)",
+              "when": "Floats[7, RowCount-1] <> 0"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "FormatFloat('###',(Floats[7, RowCount-1] / Floats[7, RowCount-1]) * 100)",
+              "when": "Floats[7, RowCount-1] <> 0"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "대 비 기 간>실매출액",
+          "width": 97,
+          "align": "right",
+          "field": "sale_dcprice2",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "대 비 기 간>(%)",
+          "width": 49,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "FormatFloat('##0.00',(Floats[9, i] / Floats[9, RowCount-1]) * 100)",
+              "when": "Floats[9, RowCount-1] <> 0"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "FormatFloat('###',(Floats[9, RowCount-1] / Floats[9, RowCount-1]) * 100)",
+              "when": "Floats[9, RowCount-1] <> 0"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "증감>매출",
+          "width": 72,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[3, i] < Floats[7, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[3, RowCount-1] < Floats[7, RowCount-1]"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "증감>실매출",
+          "width": 81,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[5, i] < Floats[9, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[5, RowCount-1] < Floats[9, RowCount-1]"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select bizcode, bizname, sum(sale_ea1) as sale_ea1,   sum(sale_price1) as sale_price1, sum(sale_dcprice1) as sale_dcprice1,   sum(sale_price2) as sale_price2, sum(sale_dcprice2) as sale_dcprice2 from (",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": "select s.bizcode, nvl(b.name, s.bizcode) as bizname,   nvl(sum(s.sale_ea1),0) as sale_ea1, nvl(sum(s.sale_price1),0) as sale_price1,   nvl(sum(s.sale_dcprice1),0) as sale_dcprice1,   nvl(sum(s.sale_price2),0) as sale_price2, nvl(sum(s.sale_dcprice2),0) as sale_dcprice2 from (select bizcode, sum(ea) as sale_ea1,         sum(ea*price) as sale_price1, sum(ea*sale_cost) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate1 and :toDate1         and branchcode = :branchCode       group by bizcode      union all       select bizcode, 0 as sale_ea1,         0 as sale_price1, 0 as sale_dcprice1,         sum(ea*price) as sale_price2, sum(ea*sale_cost) as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate2 and :toDate2         and branchcode = :branchCode       group by bizcode      ) s, biz b where s.bizcode = b.bizcode(+) group by s.bizcode, b.name ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": " union All ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": "select d.bizcode, nvl(b.name,d.bizcode) as bizname,   sum(sale_ea1) as sale_ea1, sum(sale_price1) as sale_price1,   sum(sale_dcprice1) as sale_dcprice1,   sum(sale_price2) as sale_price2, sum(sale_dcprice2) as sale_dcprice2 from (select de.bizcode,         sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)) as sale_ea1,         sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price1,         sum(decode(d.state_flag,'2',de.deli_ea*de.price*de.offerrate*0.01,(-1)*de.deli_ea*de.price*de.offerrate*0.01)) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in ('2','4')         and d.complete_date between :fromDate1 and :toDate1       group by de.bizcode      union all       select de.bizcode,         0 as sale_ea1, 0 as sale_price1, 0 as sale_dcprice1,         sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price2,         sum(decode(d.state_flag,'2',de.deli_ea*de.price*de.offerrate*0.01,(-1)*de.deli_ea*de.price*de.offerrate*0.01)) as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in (2,4)         and d.complete_date between :fromDate2 and :toDate2       group by de.bizcode      ) d, biz b where d.bizcode = b.bizcode(+) group by d.bizcode, b.name ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": ") group by bizcode, bizname ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "select s.bizcode, nvl(b.name, s.bizcode) as bizname,   nvl(sum(s.sale_ea1),0) as sale_ea1, nvl(sum(s.sale_price1),0) as sale_price1,   nvl(sum(s.sale_dcprice1),0) as sale_dcprice1,   nvl(sum(s.sale_price2),0) as sale_price2, nvl(sum(s.sale_dcprice2),0) as sale_dcprice2 from (select bizcode, sum(ea) as sale_ea1,         sum(ea*price) as sale_price1, sum(ea*sale_cost) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate1 and :toDate1         and branchcode = :branchCode       group by bizcode      union all       select bizcode, 0 as sale_ea1,         0 as sale_price1, 0 as sale_dcprice1,         sum(ea*price) as sale_price2, sum(ea*sale_cost) as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate2 and :toDate2         and branchcode = :branchCode       group by bizcode      ) s, biz b where s.bizcode = b.bizcode(+) group by s.bizcode, b.name "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2",
+          "sql": "select d.bizcode, nvl(b.name,d.bizcode) as bizname,   sum(sale_ea1) as sale_ea1, sum(sale_price1) as sale_price1,   sum(sale_dcprice1) as sale_dcprice1,   sum(sale_price2) as sale_price2, sum(sale_dcprice2) as sale_dcprice2 from (select de.bizcode,         sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)) as sale_ea1,         sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price1,         sum(decode(d.state_flag,'2',de.deli_ea*de.price*de.offerrate*0.01,(-1)*de.deli_ea*de.price*de.offerrate*0.01)) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in ('2','4')         and d.complete_date between :fromDate1 and :toDate1       group by de.bizcode      union all       select de.bizcode,         0 as sale_ea1, 0 as sale_price1, 0 as sale_dcprice1,         sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price2,         sum(decode(d.state_flag,'2',de.deli_ea*de.price*de.offerrate*0.01,(-1)*de.deli_ea*de.price*de.offerrate*0.01)) as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in (2,4)         and d.complete_date between :fromDate2 and :toDate2       group by de.bizcode      ) d, biz b where d.bizcode = b.bizcode(+) group by d.bizcode, b.name "
+        },
+        {
+          "when": "cmbbxSortKind.ItemIndex = 0",
+          "sql": "order by sale_price1 desc, sale_dcprice1 desc, bizname, bizcode "
+        },
+        {
+          "when": "cmbbxSortKind.ItemIndex = 1",
+          "sql": " order by sale_dcprice1 desc, sale_price1 desc, bizname, bizcode "
+        },
+        {
+          "when": "cmbbxSortKind.ItemIndex = 2",
+          "sql": " order by bizname, bizcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate1",
+          "source": "xFromDate1"
+        },
+        {
+          "name": "toDate1",
+          "source": "xToDate1"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate2",
+          "source": "xFromDate2"
+        },
+        {
+          "name": "toDate2",
+          "source": "xToDate2"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": "select bizcode, bizname, sum(sale_ea1) as sale_ea1,   sum(sale_price1) as sale_price1, sum(sale_dcprice1) as sale_dcprice1,   sum(sale_price2) as sale_price2, sum(sale_dcprice2) as sale_dcprice2 from ("
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": "select s.bizcode, coalesce(b.name, s.bizcode) as bizname,   coalesce(sum(s.sale_ea1),0) as sale_ea1, coalesce(sum(s.sale_price1),0) as sale_price1,   coalesce(sum(s.sale_dcprice1),0) as sale_dcprice1,   coalesce(sum(s.sale_price2),0) as sale_price2, coalesce(sum(s.sale_dcprice2),0) as sale_dcprice2 from (select bizcode, sum(ea) as sale_ea1,         sum(ea*price) as sale_price1, sum(ea*sale_cost) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate1 and :toDate1         and branchcode = :branchCode       group by bizcode      union all       select bizcode, 0 as sale_ea1,         0 as sale_price1, 0 as sale_dcprice1,         sum(ea*price) as sale_price2, sum(ea*sale_cost) as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate2 and :toDate2         and branchcode = :branchCode       group by bizcode      ) s, biz b where s.bizcode = b.bizcode(+) group by s.bizcode, b.name "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": " union All "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": "select d.bizcode, coalesce(b.name,d.bizcode) as bizname,   sum(sale_ea1) as sale_ea1, sum(sale_price1) as sale_price1,   sum(sale_dcprice1) as sale_dcprice1,   sum(sale_price2) as sale_price2, sum(sale_dcprice2) as sale_dcprice2 from (select de.bizcode,         sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end) as sale_ea1,         sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price1,         sum(case when d.state_flag = '2' then de.deli_ea*de.price*de.offerrate*0.01 else (-1)*de.deli_ea*de.price*de.offerrate*0.01 end) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in ('2','4')         and d.complete_date between :fromDate1 and :toDate1       group by de.bizcode      union all       select de.bizcode,         0 as sale_ea1, 0 as sale_price1, 0 as sale_dcprice1,         sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price2,         sum(case when d.state_flag = '2' then de.deli_ea*de.price*de.offerrate*0.01 else (-1)*de.deli_ea*de.price*de.offerrate*0.01 end) as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in (2,4)         and d.complete_date between :fromDate2 and :toDate2       group by de.bizcode      ) d, biz b where d.bizcode = b.bizcode(+) group by d.bizcode, b.name "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": ") group by bizcode, bizname "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "select s.bizcode, coalesce(b.name, s.bizcode) as bizname,   coalesce(sum(s.sale_ea1),0) as sale_ea1, coalesce(sum(s.sale_price1),0) as sale_price1,   coalesce(sum(s.sale_dcprice1),0) as sale_dcprice1,   coalesce(sum(s.sale_price2),0) as sale_price2, coalesce(sum(s.sale_dcprice2),0) as sale_dcprice2 from (select bizcode, sum(ea) as sale_ea1,         sum(ea*price) as sale_price1, sum(ea*sale_cost) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate1 and :toDate1         and branchcode = :branchCode       group by bizcode      union all       select bizcode, 0 as sale_ea1,         0 as sale_price1, 0 as sale_dcprice1,         sum(ea*price) as sale_price2, sum(ea*sale_cost) as sale_dcprice2       from (select * from salebuyrate union all select * from tsalebuyrate)       where sale_date between :fromDate2 and :toDate2         and branchcode = :branchCode       group by bizcode      ) s, biz b where s.bizcode = b.bizcode(+) group by s.bizcode, b.name "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2",
+          "sql": "select d.bizcode, coalesce(b.name,d.bizcode) as bizname,   sum(sale_ea1) as sale_ea1, sum(sale_price1) as sale_price1,   sum(sale_dcprice1) as sale_dcprice1,   sum(sale_price2) as sale_price2, sum(sale_dcprice2) as sale_dcprice2 from (select de.bizcode,         sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end) as sale_ea1,         sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price1,         sum(case when d.state_flag = '2' then de.deli_ea*de.price*de.offerrate*0.01 else (-1)*de.deli_ea*de.price*de.offerrate*0.01 end) as sale_dcprice1,         0 as sale_price2, 0 as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in ('2','4')         and d.complete_date between :fromDate1 and :toDate1       group by de.bizcode      union all       select de.bizcode,         0 as sale_ea1, 0 as sale_price1, 0 as sale_dcprice1,         sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price2,         sum(case when d.state_flag = '2' then de.deli_ea*de.price*de.offerrate*0.01 else (-1)*de.deli_ea*de.price*de.offerrate*0.01 end) as sale_dcprice2       from delivery d, deliveryde de       where d.branchcode = de.branchcode         and d.deli_no = de.deli_no         and d.branchcode = :branchCode \t       and d.state_flag in (2,4)         and d.complete_date between :fromDate2 and :toDate2       group by de.bizcode      ) d, biz b where d.bizcode = b.bizcode(+) group by d.bizcode, b.name "
+        },
+        {
+          "when": "cmbbxSortKind.ItemIndex = 0",
+          "sql": "order by sale_price1 desc, sale_dcprice1 desc, bizname, bizcode "
+        },
+        {
+          "when": "cmbbxSortKind.ItemIndex = 1",
+          "sql": " order by sale_dcprice1 desc, sale_price1 desc, bizname, bizcode "
+        },
+        {
+          "when": "cmbbxSortKind.ItemIndex = 2",
+          "sql": " order by bizname, bizcode "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "biz",
+        "delivery",
+        "deliveryde",
+        "salebuyrate",
+        "tsalebuyrate"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report595"
+    ],
+    "reportFile": "Report/bm595.fr3"
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

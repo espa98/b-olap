@@ -1,0 +1,345 @@
+{
+  "unit": "uBM654",
+  "title": "출판사별 판매현황II",
+  "progId": "4112",
+  "size": {
+    "width": 1087,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtFindPubName",
+      "type": "text",
+      "label": "출판사명"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 31,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "지점명",
+          "width": 141,
+          "align": "left",
+          "field": "branchname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 160,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "출판사코드",
+          "width": 73,
+          "align": "center",
+          "field": "pubcode"
+        },
+        {
+          "index": 4,
+          "title": "판매내역>수량",
+          "width": 60,
+          "align": "right",
+          "field": "sale_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "판매내역>금액",
+          "width": 110,
+          "align": "right",
+          "field": "sale_price",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "할인금액",
+          "width": 110,
+          "align": "right",
+          "field": "sale_discount",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "실판매액",
+          "width": 110,
+          "align": "right",
+          "field": "sale_cost",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "매입가액",
+          "width": 126,
+          "align": "right",
+          "field": "sale_buy",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "원가(%)>정가",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[5,i+1] = 0) or (Floats[8,i+1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[Floats[8,i+1] / Floats[5,i+1] * 100])",
+              "when": "not ((Floats[5,i+1] = 0) or (Floats[8,i+1] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[5, RowCount-1] = 0) or (Floats[8, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[Floats[8, RowCount-1] / Floats[5, RowCount-1] * 100])",
+              "when": "not ((Floats[5, RowCount-1] = 0) or (Floats[8, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "원가(%)>판매가",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[7,i+1] = 0) or (Floats[8,i+1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[Floats[8,i+1] / Floats[7,i+1] * 100])",
+              "when": "not ((Floats[7,i+1] = 0) or (Floats[8,i+1] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[7, RowCount-1] = 0) or (Floats[8, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[Floats[8, RowCount-1] / Floats[7, RowCount-1] * 100])",
+              "when": "not ((Floats[7, RowCount-1] = 0) or (Floats[8, RowCount-1] = 0))"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.branchcode, b.nickname as branchname, p.pubcode, p.name as pubname,   sum(s.sale_ea) as sale_ea, sum(s.sale_price) as sale_price,   sum(s.sale_discount) as sale_discount, sum(s.sale_cost) as sale_cost,   sum(s.sale_buy) as sale_buy from pub p, branch b,     (select s.branchcode, g.pubcode,        sum(s.ea) as sale_ea,        sum(s.ea * s.price) as sale_price,        sum((s.ea * s.price) - (s.ea * s.dc_price)) as sale_discount,        sum(s.ea * s.dc_price) as sale_cost,        sum(trunc(s.ea * s.price * s.buy_rate * 0.01)) as sale_buy      from (select * from salede union all select * from tsalede) s, goods g      where s.goodscode = g.goodscode        and s.sale_date between :fromDate and :toDate        and s.salediv_flag in ('1', '2') "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "       and s.branchcode = :branchCode "
+        },
+        {
+          "sql": "     group by s.branchcode, g.pubcode) s where s.branchcode = b.branchcode   and s.pubcode = p.pubcode "
+        },
+        {
+          "when": "Length(Trim(edtFindPubName.Text)) <> 0",
+          "sql": " and p.name like '%' || :pubName || '%' "
+        },
+        {
+          "sql": "group by b.branchcode, b.nickname, p.name, p.pubcode order by p.name, p.pubcode, b.branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "pubName",
+          "source": "edtFindPubName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select b.branchcode, b.nickname as branchname, p.pubcode, p.name as pubname,   sum(s.sale_ea) as sale_ea, sum(s.sale_price) as sale_price,   sum(s.sale_discount) as sale_discount, sum(s.sale_cost) as sale_cost,   sum(s.sale_buy) as sale_buy from pub p, branch b,     (select s.branchcode, g.pubcode,        sum(s.ea) as sale_ea,        sum(s.ea * s.price) as sale_price,        sum((s.ea * s.price) - (s.ea * s.dc_price)) as sale_discount,        sum(s.ea * s.dc_price) as sale_cost,        sum(trunc(s.ea * s.price * s.buy_rate * 0.01)) as sale_buy      from (select * from salede union all select * from tsalede) s, goods g      where s.goodscode = g.goodscode        and s.sale_date between :fromDate and :toDate        and s.salediv_flag in ('1', '2') "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "       and s.branchcode = :branchCode "
+        },
+        {
+          "sql": "     group by s.branchcode, g.pubcode) s where s.branchcode = b.branchcode   and s.pubcode = p.pubcode "
+        },
+        {
+          "when": "Length(Trim(edtFindPubName.Text)) <> 0",
+          "sql": " and p.name like '%' || :pubName || '%' "
+        },
+        {
+          "sql": "group by b.branchcode, b.nickname, p.name, p.pubcode order by p.name, p.pubcode, b.branchcode "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "branch",
+        "goods",
+        "pub",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnDblClickCell",
+      "action": "popup",
+      "target": "uBM655",
+      "args": {
+        "PublicBranchCode": "grdMain.Cells[19, ARow]",
+        "PublicPubCode": "grdMain.Cells[3, ARow]",
+        "PublicPubName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    },
+    {
+      "trigger": "btnDetail2.OnClick \"도서상세현황\"",
+      "action": "popup",
+      "target": "uBM656",
+      "args": {
+        "PublicPubCode": "grdMain.Cells[3, ARow]",
+        "PublicPubName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    },
+    {
+      "trigger": "btnDetail.OnClick \"전표상세현황\"",
+      "action": "popup",
+      "target": "uBM655",
+      "args": {
+        "PublicBranchCode": "grdMain.Cells[19, ARow]",
+        "PublicPubCode": "grdMain.Cells[3, ARow]",
+        "PublicPubName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "미리보기"
+    },
+    {
+      "caption": "도서상세현황",
+      "handler": "btnDetail2Click"
+    },
+    {
+      "caption": "전표상세현황",
+      "handler": "btnDetailClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report654"
+    ]
+  },
+  "warnings": [
+    "매입가액에 행 단위 trunc를 쓰는 쿼리가 있음. 합계가 다른 화면과 원 단위로 다를 수 있음"
+  ]
+}

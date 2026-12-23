@@ -1,0 +1,544 @@
+{
+  "unit": "uBM192",
+  "title": "기간별 회원현황",
+  "progId": "1092",
+  "size": {
+    "width": 1045,
+    "height": 720
+  },
+  "conditions": [
+    {
+      "control": "cmbbxSelectBranch",
+      "type": "select",
+      "label": "지점구분",
+      "default": "ItemIndex=0",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "회원구분",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail1",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "회원명",
+          "width": 117,
+          "align": "left",
+          "field": "name",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "회원번호",
+          "width": 99,
+          "align": "center",
+          "field": "mem_no"
+        },
+        {
+          "index": 3,
+          "title": "구분",
+          "width": 59,
+          "align": "center",
+          "field": "div_text"
+        },
+        {
+          "index": 4,
+          "title": "판매금액",
+          "width": 114,
+          "align": "right",
+          "field": "dc_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "적립금액",
+          "width": 119,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('point_money0').AsCurrency + FieldByName('point_money2').AsCurrency + (FieldByName('point_money4').AsCurrency * (-1)) + FieldByName('point_money9').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "사용적립금",
+          "width": 116,
+          "align": "right",
+          "field": "point_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "현재적립금",
+          "width": 123,
+          "align": "right",
+          "field": "point",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "전화번호",
+          "width": 126,
+          "align": "left",
+          "field": "tel"
+        },
+        {
+          "index": 9,
+          "title": "모바일",
+          "width": 64,
+          "align": "left",
+          "field": "hp"
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdDetail2",
+      "heading": "상세목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "판매일자",
+          "width": 93,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "copy(fieldbyname('sale_date').asstring, 1, 4) + '-' + copy(fieldbyname('sale_date').asstring, 5, 2) + '-' + copy(fieldbyname('sale_date').asstring, 7, 2)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "판매금액",
+          "width": 101,
+          "align": "right",
+          "field": "dc_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "구분",
+          "width": 46,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'판매'"
+            },
+            {
+              "expr": "'추가'",
+              "when": "fieldbyname('point_money2').AsCurrency + fieldbyname('point_money9').AsCurrency <> 0"
+            },
+            {
+              "expr": "'조정'",
+              "when": "not (fieldbyname('point_money2').AsCurrency + fieldbyname('point_money9').AsCurrency <> 0) and fieldbyname('point_money4').AsCurrency <> 0"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "적립금액",
+          "width": 95,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "fieldbyname('point_money0').AsCurrency + fieldbyname('point_money2').AsCurrency + fieldbyname('point_money4').AsCurrency + fieldbyname('point_money9').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "사용적립금",
+          "width": 95,
+          "align": "right",
+          "field": "point_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "판매지점",
+          "width": 154,
+          "align": "left",
+          "field": "branchname"
+        },
+        {
+          "index": 7,
+          "title": "POS번호",
+          "width": 78,
+          "align": "center",
+          "field": "pos_no"
+        },
+        {
+          "index": 8,
+          "title": "영수증번호",
+          "width": 114,
+          "align": "center",
+          "field": "salecode"
+        },
+        {
+          "index": 9,
+          "title": "판매시간",
+          "width": 86,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "copy(fieldbyname('sale_time').asstring, 1, 2) + ':' + copy(fieldbyname('sale_time').asstring, 3, 2) + ':' + copy(fieldbyname('sale_time').asstring, 5, 2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "담당자",
+          "width": 64,
+          "align": "left",
+          "field": "empname"
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 13,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "branchcode"
+        },
+        {
+          "index": 14,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "sale_date"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select m.name, m.mem_no, m.tel, m.hp, m.point, m.div,   decode(m.div,'2','플래티넘','1','프라임','패밀리') as div_text,   dc_money, point_money0, point_money1, point_money2, point_money4, point_money9 from ( select mem_no, sum(dc_money) as dc_money, sum(point_money0) as point_money0, sum(point_money1) as point_money1,    sum(point_money2) as point_money2, sum(point_money4) as point_money4, sum(point_money9) as point_money9  from (  select mem_no, nvl(dc_money,0) as dc_money, 0 as point_money0, 0 as point_money1, 0 as point_money2,     0 as point_money4, 0 as point_money9   from (select * from sale union all select * from tsale)   where sale_date between :fromDate and :toDate     and cancel_flag = '0'     and mem_no is not null "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and branchcode = :selectBranch "
+        },
+        {
+          "sql": "  union all   select mem_no, 0 as dc_money, nvl(decode(save_or_use,'0',lay),0) as point_money0,     nvl(decode(save_or_use,'1',lay),0) as point_money1, nvl(decode(save_or_use,'2',lay),0) as point_money2,     nvl(decode(save_or_use,'4',lay),0) as point_money4, nvl(decode(save_or_use,'9',lay),0) as point_money9   from (select * from accumulation union all select * from taccumulation)   where write_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and branchcode = :selectBranch "
+        },
+        {
+          "sql": "  )   group by mem_no  ) s, membermanage m where m.mem_no = s.mem_no "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "  and m.div = '2' "
+        },
+        {
+          "when": "not (cmbbxKind.ItemIndex = 1) and cmbbxKind.ItemIndex = 2",
+          "sql": "  and m.div = '1' "
+        },
+        {
+          "when": "not (cmbbxKind.ItemIndex = 1) and not (cmbbxKind.ItemIndex = 2) and cmbbxKind.ItemIndex = 3",
+          "sql": "  and m.div = '0' "
+        },
+        {
+          "sql": "order by m.name, m.mem_no "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "selectBranch",
+          "source": "IntToStr(Integer(cmbbxSelectBranch.Items.Objects[cmbbxSelectBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select m.name, m.mem_no, m.tel, m.hp, m.point, m.div,   case when m.div = '2' then '플래티넘' when m.div = '1' then '프라임' else '패밀리' end as div_text,   dc_money, point_money0, point_money1, point_money2, point_money4, point_money9 from ( select mem_no, sum(dc_money) as dc_money, sum(point_money0) as point_money0, sum(point_money1) as point_money1,    sum(point_money2) as point_money2, sum(point_money4) as point_money4, sum(point_money9) as point_money9  from (  select mem_no, coalesce(dc_money,0) as dc_money, 0 as point_money0, 0 as point_money1, 0 as point_money2,     0 as point_money4, 0 as point_money9   from (select * from sale union all select * from tsale)   where sale_date between :fromDate and :toDate     and cancel_flag = '0'     and mem_no is not null "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and branchcode = :selectBranch "
+        },
+        {
+          "sql": "  union all   select mem_no, 0 as dc_money, coalesce(case when save_or_use = '0' then lay end,0) as point_money0,     coalesce(case when save_or_use = '1' then lay end,0) as point_money1, coalesce(case when save_or_use = '2' then lay end,0) as point_money2,     coalesce(case when save_or_use = '4' then lay end,0) as point_money4, coalesce(case when save_or_use = '9' then lay end,0) as point_money9   from (select * from accumulation union all select * from taccumulation)   where write_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "    and branchcode = :selectBranch "
+        },
+        {
+          "sql": "  )   group by mem_no  ) s, membermanage m where m.mem_no = s.mem_no "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "  and m.div = '2' "
+        },
+        {
+          "when": "not (cmbbxKind.ItemIndex = 1) and cmbbxKind.ItemIndex = 2",
+          "sql": "  and m.div = '1' "
+        },
+        {
+          "when": "not (cmbbxKind.ItemIndex = 1) and not (cmbbxKind.ItemIndex = 2) and cmbbxKind.ItemIndex = 3",
+          "sql": "  and m.div = '0' "
+        },
+        {
+          "sql": "order by m.name, m.mem_no "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "accumulation",
+        "membermanage",
+        "sale",
+        "taccumulation",
+        "tsale"
+      ],
+      "grid": "grdDetail1"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxSelectBranch"
+    },
+    {
+      "id": "q3",
+      "procedure": "grdDetail1RowChanging",
+      "fragments": [
+        {
+          "sql": "select s.branchcode, s.sale_date, s.pos_no, s.salecode,   max(s.sale_time) as sale_time, max(bt.nickname) as branchname,   max(e.name) as empname, max(s.emp_no) as emp_no,  sum(s.dc_money) as dc_money, sum(s.point_money0) as point_money0,   sum(s.point_money1) as point_money1, sum(s.point_money2) as point_money2,   sum(s.point_money4) as point_money4, sum(s.point_money9) as point_money9 from  branch bt, employeemanage e, (select branchcode, sale_date, pos_no, salecode, sale_time, nvl(emp_no,'') as emp_no,    nvl(dc_money,0) as dc_money, 0 as point_money0, 0 as point_money1, 0 as point_money2,   0 as point_money4, 0 as point_money9  from (select * from sale union all select * from tsale)  where cancel_flag = '0'    and sale_date between :fromDate and :toDate    and mem_no = :mem_no "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "   and branchcode = :selectBranch "
+        },
+        {
+          "sql": " union all  select branchcode, write_date as sale_date, pos_no, salecode,    write_time as sale_time, nvl(emp_no,'') as emp_no,    0 as dc_money, nvl(decode(save_or_use, '0', lay),0) as point_money0,    nvl(decode(save_or_use, '1', lay),0) as point_money1,   0 as point_money2, 0 as point_money4, 0 as point_money9  from (select * from accumulation union all select * from taccumulation)  where mem_no = :mem_no    and write_date between :fromDate and :toDate    and save_or_use in ('0','1') "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "   and branchcode = :selectBranch "
+        },
+        {
+          "sql": " union all  select branchcode, write_date as sale_date,    decode(save_or_use,'2', branchcode||'92', '9', branchcode||'93', '4', branchcode||'94', pos_no) as pos_no,    salecode, write_time as sale_time, nvl(emp_no,'') as emp_no,    0 as dc_money, 0 as point_money0, 0 as point_money1,    nvl(decode(save_or_use, '2', lay),0) as point_money2,    nvl(decode(save_or_use, '4', lay),0) as point_money4,    nvl(decode(save_or_use, '9', lay),0) as point_money9  from (select * from accumulation union all select * from taccumulation)  where mem_no = :mem_no    and write_date between :fromDate and :toDate    and save_or_use in ('2','4','9') "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "   and branchcode = :selectBranch "
+        },
+        {
+          "sql": ") s where s.branchcode = bt.branchcode   and s.emp_no = e.emp_no(+) group by s.branchcode, s.sale_date, s.pos_no, s.salecode order by sale_date, sale_time, salecode, pos_no "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "mem_no",
+          "source": "grdDetail1.Cells[2, NewRow]"
+        },
+        {
+          "name": "selectBranch",
+          "source": "IntToStr(Integer(cmbbxSelectBranch.Items.Objects[cmbbxSelectBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select s.branchcode, s.sale_date, s.pos_no, s.salecode,   max(s.sale_time) as sale_time, max(bt.nickname) as branchname,   max(e.name) as empname, max(s.emp_no) as emp_no,  sum(s.dc_money) as dc_money, sum(s.point_money0) as point_money0,   sum(s.point_money1) as point_money1, sum(s.point_money2) as point_money2,   sum(s.point_money4) as point_money4, sum(s.point_money9) as point_money9 from  branch bt, employeemanage e, (select branchcode, sale_date, pos_no, salecode, sale_time, coalesce(emp_no,'') as emp_no,    coalesce(dc_money,0) as dc_money, 0 as point_money0, 0 as point_money1, 0 as point_money2,   0 as point_money4, 0 as point_money9  from (select * from sale union all select * from tsale)  where cancel_flag = '0'    and sale_date between :fromDate and :toDate    and mem_no = :mem_no "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "   and branchcode = :selectBranch "
+        },
+        {
+          "sql": " union all  select branchcode, write_date as sale_date, pos_no, salecode,    write_time as sale_time, coalesce(emp_no,'') as emp_no,    0 as dc_money, coalesce(case when save_or_use = '0' then lay end,0) as point_money0,    coalesce(case when save_or_use = '1' then lay end,0) as point_money1,   0 as point_money2, 0 as point_money4, 0 as point_money9  from (select * from accumulation union all select * from taccumulation)  where mem_no = :mem_no    and write_date between :fromDate and :toDate    and save_or_use in ('0','1') "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "   and branchcode = :selectBranch "
+        },
+        {
+          "sql": " union all  select branchcode, write_date as sale_date,    case when save_or_use = '2' then branchcode||'92' when save_or_use = '9' then branchcode||'93' when save_or_use = '4' then branchcode||'94' else pos_no end as pos_no,    salecode, write_time as sale_time, coalesce(emp_no,'') as emp_no,    0 as dc_money, 0 as point_money0, 0 as point_money1,    coalesce(case when save_or_use = '2' then lay end,0) as point_money2,    coalesce(case when save_or_use = '4' then lay end,0) as point_money4,    coalesce(case when save_or_use = '9' then lay end,0) as point_money9  from (select * from accumulation union all select * from taccumulation)  where mem_no = :mem_no    and write_date between :fromDate and :toDate    and save_or_use in ('2','4','9') "
+        },
+        {
+          "when": "cmbbxSelectBranch.ItemIndex <> 0",
+          "sql": "   and branchcode = :selectBranch "
+        },
+        {
+          "sql": ") s where s.branchcode = bt.branchcode   and s.emp_no = e.emp_no(+) group by s.branchcode, s.sale_date, s.pos_no, s.salecode order by sale_date, sale_time, salecode, pos_no "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈",
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "accumulation",
+        "branch",
+        "employeemanage",
+        "sale",
+        "taccumulation",
+        "tsale"
+      ],
+      "grid": "grdDetail2"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdDetail1.OnRowChanging",
+      "action": "query",
+      "target": "q3 → grdDetail2"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelSaveClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail1"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report192"
+    ],
+    "reportFile": "Report/bm192.fr3"
+  },
+  "warnings": [
+    "q3: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

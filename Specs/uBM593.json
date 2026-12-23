@@ -1,0 +1,401 @@
+{
+  "unit": "uBM593",
+  "title": "특판매출분석현황",
+  "progId": "4513",
+  "size": {
+    "width": 1522,
+    "height": 811
+  },
+  "conditions": [
+    {
+      "control": "cmbbxKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "매출일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "매출일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "지점명",
+          "width": 158,
+          "align": "center",
+          "field": "branchname"
+        },
+        {
+          "index": 1,
+          "title": "구분",
+          "width": 64,
+          "align": "center",
+          "field": "biz_stext",
+          "computed": [
+            {
+              "expr": "'소계'",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring"
+            },
+            {
+              "expr": "'소계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "위탁매출",
+          "width": 60,
+          "align": "right",
+          "field": "commit_ea"
+        },
+        {
+          "index": 3,
+          "title": "위탁매출",
+          "width": 104,
+          "align": "right",
+          "field": "commit_money"
+        },
+        {
+          "index": 4,
+          "title": "현매/매절매출",
+          "width": 62,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('sellout_ea').AsCurrency + FieldByName('cashbuy_ea').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "현매/매절매출",
+          "width": 104,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('sellout_money').AsCurrency + FieldByName('cashbuy_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "합계(정가)",
+          "width": 72,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, i] + Floats[4, i]"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "합계(정가)",
+          "width": 108,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[3, i] + Floats[5, i]"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "할인금액",
+          "width": 92,
+          "align": "right",
+          "field": "discount_money"
+        },
+        {
+          "index": 9,
+          "title": "매출금액",
+          "width": 103,
+          "align": "right",
+          "field": "sale_money"
+        },
+        {
+          "index": 10,
+          "title": "부가세액",
+          "width": 83,
+          "align": "right",
+          "field": "vat_vat_money"
+        },
+        {
+          "index": 11,
+          "title": "순매출액",
+          "width": 93,
+          "align": "right",
+          "field": "vat_money"
+        },
+        {
+          "index": 12,
+          "title": "매입원가",
+          "width": 88,
+          "align": "right",
+          "field": "buy_money"
+        },
+        {
+          "index": 13,
+          "title": "(%)",
+          "width": 49,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[9, i] = 0) or (Floats[12, i] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[12, i] / Floats[9, i]) * 100))",
+              "when": "not ((Floats[9, i] = 0) or (Floats[12, i] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "매입부가액",
+          "width": 99,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('buy_money').AsCurrency - FieldByName('buy_vat_money').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "순매입원가",
+          "width": 86,
+          "align": "right",
+          "field": "buy_vat_money"
+        },
+        {
+          "index": 16,
+          "title": "(%)",
+          "width": 49,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[11, i] = 0) or (Floats[15, i] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[16, i] / Floats[12, i]) * 100))",
+              "when": "not ((Floats[11, i] = 0) or (Floats[15, i] = 0))"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdSummary",
+      "heading": "검색목록",
+      "fixedRows": 0,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 1,
+          "title": "합  계",
+          "width": 46,
+          "align": "center"
+        },
+        {
+          "index": 2,
+          "title": "",
+          "width": 153,
+          "align": "right",
+          "field": "commit_ea"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select branchcode, branchname,   decode(biz_style,'0','특판매출','1','내부거래','2','인 터 넷','3','영 업 외', '일반매출') as biz_stext,   sum(commit_ea) as commit_ea, sum(commit_money) as commit_money,   sum(sellout_ea) as sellout_ea, sum(sellout_money) as sellout_money,   sum(cashbuy_ea) as cashbuy_ea, sum(cashbuy_money) as cashbuy_money,   sum(discount_money) as discount_money, sum(sale_money) as sale_money,   sum(buy_money) as buy_money, sum(vat_money) as vat_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from ( select de.branchcode, bh.nickname as branchname, b.biz_style,   nvl(sum(decode(d.state_flag,'2',de.commit_ea,(-1)*de.commit_ea)),0) as commit_ea,   nvl(sum(decode(d.state_flag,'2',de.commit_money,(-1)*de.commit_money)),0) as commit_money,   nvl(sum(decode(d.state_flag,'2',de.sellout_ea,(-1)*de.sellout_ea)),0) as sellout_ea,   nvl(sum(decode(d.state_flag,'2',de.sellout_money,(-1)*de.sellout_money)),0) as sellout_money,   nvl(sum(decode(d.state_flag,'2',de.cashbuy_ea,(-1)*de.cashbuy_ea)),0) as cashbuy_ea,   nvl(sum(decode(d.state_flag,'2',de.cashbuy_money,(-1)*de.cashbuy_money)),0) as cashbuy_money,   nvl(sum(decode(d.state_flag,'2',de.dc_money,(-1)*de.dc_money)),0) as discount_money,   nvl(sum(decode(d.state_flag,'2',de.sale_cost,(-1)*de.sale_cost)),0) as sale_money,   nvl(sum(decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money)),0) as buy_money,   nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as vat_money,   nvl(sum(decode(d.state_flag,'2',de.vat_vat_money,(-1)*de.vat_vat_money)),0) as vat_vat_money,   nvl(sum(decode(d.state_flag,'2',de.buy_vat_money,(-1)*de.buy_vat_money)),0) as buy_vat_money from branch bh, biz b, delivery d,   (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,      (price * deli_ea) as sale_money,      (price * deli_ea) - (offercost * deli_ea) as dc_money,      (offercost * deli_ea) as sale_cost,      trunc(price * deli_ea * buyrate * 0.01) as buy_money,      decode(vat_flag, 'D', trunc((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money,      decode(vat_flag, 'D', (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1), 0)as vat_vat_money,      decode(vat_flag, 'D', trunc((price * buyrate * deli_ea * 0.01) / 1.1), trunc(price * buyrate * deli_ea * 0.01)) as buy_vat_money,      nvl(decode(buydiv_flag, '1', deli_ea), 0) as commit_ea, nvl(decode(buydiv_flag, '1', deli_ea * price), 0) as commit_money,      nvl(decode(buydiv_flag, '2', deli_ea), 0) as sellout_ea, nvl(decode(buydiv_flag, '2', deli_ea * price), 0) as sellout_money,      nvl(decode(buydiv_flag, '3', deli_ea), 0) as cashbuy_ea, nvl(decode(buydiv_flag, '3', deli_ea * price), 0) as cashbuy_money    from deliveryde) de where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.branchcode = bh.branchcode   and d.bizcode = b.bizcode   and d.state_flag in ('2','4')   and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "     and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "sql": "group by de.branchcode, bh.nickname, b.biz_style ) group by branchcode, branchname, biz_style order by branchcode, branchname, biz_style "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select branchcode, branchname,   case when biz_style = '0' then '특판매출' when biz_style = '1' then '내부거래' when biz_style = '2' then '인 터 넷' when biz_style = '3' then '영 업 외' else '일반매출' end as biz_stext,   sum(commit_ea) as commit_ea, sum(commit_money) as commit_money,   sum(sellout_ea) as sellout_ea, sum(sellout_money) as sellout_money,   sum(cashbuy_ea) as cashbuy_ea, sum(cashbuy_money) as cashbuy_money,   sum(discount_money) as discount_money, sum(sale_money) as sale_money,   sum(buy_money) as buy_money, sum(vat_money) as vat_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from ( select de.branchcode, bh.nickname as branchname, b.biz_style,   coalesce(sum(case when d.state_flag = '2' then de.commit_ea else (-1)*de.commit_ea end),0) as commit_ea,   coalesce(sum(case when d.state_flag = '2' then de.commit_money else (-1)*de.commit_money end),0) as commit_money,   coalesce(sum(case when d.state_flag = '2' then de.sellout_ea else (-1)*de.sellout_ea end),0) as sellout_ea,   coalesce(sum(case when d.state_flag = '2' then de.sellout_money else (-1)*de.sellout_money end),0) as sellout_money,   coalesce(sum(case when d.state_flag = '2' then de.cashbuy_ea else (-1)*de.cashbuy_ea end),0) as cashbuy_ea,   coalesce(sum(case when d.state_flag = '2' then de.cashbuy_money else (-1)*de.cashbuy_money end),0) as cashbuy_money,   coalesce(sum(case when d.state_flag = '2' then de.dc_money else (-1)*de.dc_money end),0) as discount_money,   coalesce(sum(case when d.state_flag = '2' then de.sale_cost else (-1)*de.sale_cost end),0) as sale_money,   coalesce(sum(case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end),0) as buy_money,   coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as vat_money,   coalesce(sum(case when d.state_flag = '2' then de.vat_vat_money else (-1)*de.vat_vat_money end),0) as vat_vat_money,   coalesce(sum(case when d.state_flag = '2' then de.buy_vat_money else (-1)*de.buy_vat_money end),0) as buy_vat_money from branch bh, biz b, delivery d,   (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,      (price * deli_ea) as sale_money,      (price * deli_ea) - (offercost * deli_ea) as dc_money,      (offercost * deli_ea) as sale_cost,      trunc(price * deli_ea * buyrate * 0.01) as buy_money,      case when vat_flag = 'D' then trunc((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money,      case when vat_flag = 'D' then (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1) else 0 endas vat_vat_money,      case when vat_flag = 'D' then trunc((price * buyrate * deli_ea * 0.01) / 1.1) else trunc(price * buyrate * deli_ea * 0.01) end as buy_vat_money,      coalesce(case when buydiv_flag = '1' then deli_ea end, 0) as commit_ea, coalesce(case when buydiv_flag = '1' then deli_ea * price end, 0) as commit_money,      coalesce(case when buydiv_flag = '2' then deli_ea end, 0) as sellout_ea, coalesce(case when buydiv_flag = '2' then deli_ea * price end, 0) as sellout_money,      coalesce(case when buydiv_flag = '3' then deli_ea end, 0) as cashbuy_ea, coalesce(case when buydiv_flag = '3' then deli_ea * price end, 0) as cashbuy_money    from deliveryde) de where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.branchcode = bh.branchcode   and d.bizcode = b.bizcode   and d.state_flag in ('2','4')   and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "     and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "sql": "group by de.branchcode, bh.nickname, b.biz_style ) group by branchcode, branchname, biz_style order by branchcode, branchname, biz_style "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "branch",
+        "delivery",
+        "deliveryde"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select biz_style,   sum(commit_ea) as commit_ea, sum(commit_money) as commit_money,   sum(sellout_ea) as sellout_ea, sum(sellout_money) as sellout_money,   sum(cashbuy_ea) as cashbuy_ea, sum(cashbuy_money) as cashbuy_money,   sum(discount_money) as discount_money, sum(sale_money) as sale_money,   sum(buy_money) as buy_money, sum(vat_money) as vat_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from ( select b.biz_style,   nvl(sum(decode(d.state_flag,'2',de.commit_ea,(-1)*de.commit_ea)),0) as commit_ea,   nvl(sum(decode(d.state_flag,'2',de.commit_money,(-1)*de.commit_money)),0) as commit_money,   nvl(sum(decode(d.state_flag,'2',de.sellout_ea,(-1)*de.sellout_ea)),0) as sellout_ea,   nvl(sum(decode(d.state_flag,'2',de.sellout_money,(-1)*de.sellout_money)),0) as sellout_money,   nvl(sum(decode(d.state_flag,'2',de.cashbuy_ea,(-1)*de.cashbuy_ea)),0) as cashbuy_ea,   nvl(sum(decode(d.state_flag,'2',de.cashbuy_money,(-1)*de.cashbuy_money)),0) as cashbuy_money,   nvl(sum(decode(d.state_flag,'2',de.dc_money,(-1)*de.dc_money)),0) as discount_money,   nvl(sum(decode(d.state_flag,'2',de.sale_cost,(-1)*de.sale_cost)),0) as sale_money,   nvl(sum(decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money)),0) as buy_money,   nvl(sum(decode(d.state_flag,'2',de.vat_money,(-1)*de.vat_money)),0) as vat_money,   nvl(sum(decode(d.state_flag,'2',de.vat_vat_money,(-1)*de.vat_vat_money)),0) as vat_vat_money,   nvl(sum(decode(d.state_flag,'2',de.buy_vat_money,(-1)*de.buy_vat_money)),0) as buy_vat_money from biz b, delivery d,   (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,      (price * deli_ea) as sale_money,      (price * deli_ea) - (offercost * deli_ea) as dc_money,      (offercost * deli_ea) as sale_cost,      trunc(price * deli_ea * buyrate * 0.01) as buy_money,      decode(vat_flag, 'D', trunc((offercost * deli_ea) / 1.1), (offercost * deli_ea))as vat_money,      decode(vat_flag, 'D', (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1), 0)as vat_vat_money,      decode(vat_flag, 'D', trunc((price * buyrate * deli_ea * 0.01) / 1.1), trunc(price * buyrate * deli_ea * 0.01)) as buy_vat_money,      nvl(decode(buydiv_flag, '1', deli_ea), 0) as commit_ea, nvl(decode(buydiv_flag, '1', deli_ea * price), 0) as commit_money,      nvl(decode(buydiv_flag, '2', deli_ea), 0) as sellout_ea, nvl(decode(buydiv_flag, '2', deli_ea * price), 0) as sellout_money,      nvl(decode(buydiv_flag, '3', deli_ea), 0) as cashbuy_ea, nvl(decode(buydiv_flag, '3', deli_ea * price), 0) as cashbuy_money    from deliveryde) de where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.bizcode = b.bizcode   and d.state_flag in ('2','4')   and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "     and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "sql": "group by b.biz_style ) group by biz_style order by biz_style "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select biz_style,   sum(commit_ea) as commit_ea, sum(commit_money) as commit_money,   sum(sellout_ea) as sellout_ea, sum(sellout_money) as sellout_money,   sum(cashbuy_ea) as cashbuy_ea, sum(cashbuy_money) as cashbuy_money,   sum(discount_money) as discount_money, sum(sale_money) as sale_money,   sum(buy_money) as buy_money, sum(vat_money) as vat_money, sum(vat_vat_money) as vat_vat_money,   sum(buy_vat_money) as buy_vat_money from ( select b.biz_style,   coalesce(sum(case when d.state_flag = '2' then de.commit_ea else (-1)*de.commit_ea end),0) as commit_ea,   coalesce(sum(case when d.state_flag = '2' then de.commit_money else (-1)*de.commit_money end),0) as commit_money,   coalesce(sum(case when d.state_flag = '2' then de.sellout_ea else (-1)*de.sellout_ea end),0) as sellout_ea,   coalesce(sum(case when d.state_flag = '2' then de.sellout_money else (-1)*de.sellout_money end),0) as sellout_money,   coalesce(sum(case when d.state_flag = '2' then de.cashbuy_ea else (-1)*de.cashbuy_ea end),0) as cashbuy_ea,   coalesce(sum(case when d.state_flag = '2' then de.cashbuy_money else (-1)*de.cashbuy_money end),0) as cashbuy_money,   coalesce(sum(case when d.state_flag = '2' then de.dc_money else (-1)*de.dc_money end),0) as discount_money,   coalesce(sum(case when d.state_flag = '2' then de.sale_cost else (-1)*de.sale_cost end),0) as sale_money,   coalesce(sum(case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end),0) as buy_money,   coalesce(sum(case when d.state_flag = '2' then de.vat_money else (-1)*de.vat_money end),0) as vat_money,   coalesce(sum(case when d.state_flag = '2' then de.vat_vat_money else (-1)*de.vat_vat_money end),0) as vat_vat_money,   coalesce(sum(case when d.state_flag = '2' then de.buy_vat_money else (-1)*de.buy_vat_money end),0) as buy_vat_money from biz b, delivery d,   (select branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag,      (price * deli_ea) as sale_money,      (price * deli_ea) - (offercost * deli_ea) as dc_money,      (offercost * deli_ea) as sale_cost,      trunc(price * deli_ea * buyrate * 0.01) as buy_money,      case when vat_flag = 'D' then trunc((offercost * deli_ea) / 1.1) else (offercost * deli_ea) endas vat_money,      case when vat_flag = 'D' then (offercost * deli_ea) - trunc((offercost * deli_ea) / 1.1) else 0 endas vat_vat_money,      case when vat_flag = 'D' then trunc((price * buyrate * deli_ea * 0.01) / 1.1) else trunc(price * buyrate * deli_ea * 0.01) end as buy_vat_money,      coalesce(case when buydiv_flag = '1' then deli_ea end, 0) as commit_ea, coalesce(case when buydiv_flag = '1' then deli_ea * price end, 0) as commit_money,      coalesce(case when buydiv_flag = '2' then deli_ea end, 0) as sellout_ea, coalesce(case when buydiv_flag = '2' then deli_ea * price end, 0) as sellout_money,      coalesce(case when buydiv_flag = '3' then deli_ea end, 0) as cashbuy_ea, coalesce(case when buydiv_flag = '3' then deli_ea * price end, 0) as cashbuy_money    from deliveryde) de where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.bizcode = b.bizcode   and d.state_flag in ('2','4')   and d.complete_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and d.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "     and d.branchcode like :kind3 || '%' "
+        },
+        {
+          "sql": "group by b.biz_style ) group by biz_style order by biz_style "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "delivery",
+        "deliveryde"
+      ],
+      "grid": "grdSummary"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_branch"
+      ],
+      "lookupFor": "cmbbxKind3"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdSummary"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report581"
+    ]
+  },
+  "warnings": [
+    "grdSummary: 값을 찾지 못한 열 1(합  계)"
+  ]
+}

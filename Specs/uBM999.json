@@ -1,0 +1,1208 @@
+{
+  "unit": "uBM999",
+  "title": "매출실적대비 년별현황",
+  "progId": "9909",
+  "size": {
+    "width": 1520,
+    "height": 794
+  },
+  "conditions": [
+    {
+      "control": "chkbxAllSelect",
+      "type": "check",
+      "label": "",
+      "default": "Checked=True"
+    },
+    {
+      "control": "cmbbxKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "chkbxPOSSelect",
+      "type": "check",
+      "label": ""
+    },
+    {
+      "control": "chkbxDv1Select",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbxDv2Select",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbxDv3Select",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "edtSpinYear1",
+      "type": "number",
+      "label": "조회기간",
+      "default": "Text=FormatDateTime('yyyy', Now())"
+    },
+    {
+      "control": "edtSpinYear2",
+      "type": "number",
+      "label": "대비기간",
+      "default": "Text=IntToStr(edtSpinYear1.Value - 1)"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "대비목록",
+      "fixedRows": 2,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "지점명",
+          "width": 120,
+          "align": "center",
+          "field": "branchname"
+        },
+        {
+          "index": 1,
+          "title": "구분",
+          "width": 46,
+          "align": "center",
+          "field": "kindname",
+          "computed": [
+            {
+              "expr": "'소계'",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring"
+            },
+            {
+              "expr": "'소계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "기간현황>매출금액",
+          "width": 113,
+          "align": "left",
+          "field": "sale_money4",
+          "computed": [
+            {
+              "expr": "edtSpinYear1.Text + '년'"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "기간현황>매입원가",
+          "width": 119,
+          "align": "left",
+          "field": "sale_money44"
+        },
+        {
+          "index": 4,
+          "title": "기간현황>(%)",
+          "width": 57,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and ((Floats[2, i] = 0) or (Floats[3, i] = 0))"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[3, i] / Floats[2, i]) * 100])",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and (not ((Floats[2, i] = 0) or (Floats[3, i] = 0)))"
+            },
+            {
+              "expr": "''",
+              "when": "(Floats[2, i] = 0) or (Floats[3, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[3, i] / Floats[2, i]) * 100])",
+              "when": "not ((Floats[2, i] = 0) or (Floats[3, i] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": ">매출금액",
+          "width": 110,
+          "align": "left",
+          "field": "sale_money3",
+          "computed": [
+            {
+              "expr": "edtSpinYear2.Text + '년'"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": ">매입원가",
+          "width": 102,
+          "align": "left",
+          "field": "sale_money33"
+        },
+        {
+          "index": 7,
+          "title": ">(%)",
+          "width": 53,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and ((Floats[5, i] = 0) or (Floats[6, i] = 0))"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[6, i] / Floats[5, i]) * 100])",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and (not ((Floats[5, i] = 0) or (Floats[6, i] = 0)))"
+            },
+            {
+              "expr": "''",
+              "when": "(Floats[5, i] = 0) or (Floats[6, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[6, i] / Floats[5, i]) * 100])",
+              "when": "not ((Floats[5, i] = 0) or (Floats[6, i] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "증감액",
+          "width": 142,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and ((Floats[2, i] = 0) or (Floats[5, i] = 0))"
+            },
+            {
+              "expr": "Floats[2, i] - Floats[5, i]",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and (not ((Floats[2, i] = 0) or (Floats[5, i] = 0)))"
+            },
+            {
+              "expr": "''",
+              "when": "(Floats[2, i] = 0) or (Floats[5, i] = 0)"
+            },
+            {
+              "expr": "Floats[2, i] - Floats[5, i]",
+              "when": "not ((Floats[2, i] = 0) or (Floats[5, i] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "(%)",
+          "width": 69,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and ((Floats[2, i] = 0) or (Floats[5, i] = 0))"
+            },
+            {
+              "expr": "Format('%5.2f',[((Floats[2, i] / Floats[5, i]) * 100) - 100])",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and (not ((Floats[2, i] = 0) or (Floats[5, i] = 0)))"
+            },
+            {
+              "expr": "''",
+              "when": "(Floats[2, i] = 0) or (Floats[5, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[((Floats[2, i] / Floats[5, i]) * 100) - 100])",
+              "when": "not ((Floats[2, i] = 0) or (Floats[5, i] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "년 현 황>목표금액",
+          "width": 127,
+          "align": "left",
+          "field": "sale_money5"
+        },
+        {
+          "index": 11,
+          "title": "년 현 황>달성율",
+          "width": 117,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and ((Floats[10, i] = 0) or (Floats[12, i] = 0))"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, i] / Floats[10, i]) * 100])",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and (not ((Floats[10, i] = 0) or (Floats[12, i] = 0)))"
+            },
+            {
+              "expr": "''",
+              "when": "(Floats[10, i] = 0) or (Floats[12, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, i] / Floats[10, i]) * 100])",
+              "when": "not ((Floats[10, i] = 0) or (Floats[12, i] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "년 현 황>2019년",
+          "width": 110,
+          "align": "left",
+          "field": "sale_money7",
+          "computed": [
+            {
+              "expr": "edtSpinYear1.Text + '년'"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "년 현 황>2019년진행",
+          "width": 64,
+          "align": "left",
+          "field": "sale_money6",
+          "computed": [
+            {
+              "expr": "edtSpinYear2.Text + '년'"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "년 현 황>진도율",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and ((Floats[12, i] = 0) or (Floats[13, i] = 0))"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, i] / Floats[13, i]) * 100])",
+              "when": "tmpBranchcode <> fieldbyname('branchcode').asstring and (not ((Floats[12, i] = 0) or (Floats[13, i] = 0)))"
+            },
+            {
+              "expr": "''",
+              "when": "(Floats[12, i] = 0) or (Floats[13, i] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, i] / Floats[13, i]) * 100])",
+              "when": "not ((Floats[12, i] = 0) or (Floats[13, i] = 0))"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdSummary",
+      "heading": "대비목록",
+      "fixedRows": 0,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 1,
+          "title": "계",
+          "width": 46,
+          "align": "center"
+        },
+        {
+          "index": 2,
+          "title": "",
+          "width": 153,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "SumArray[0, k]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 0, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "width": 158,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "SumArray[1, k]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 0, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "",
+          "width": 59,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[2, k] = 0) or (Floats[3, k] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[3, k] / Floats[2, k]) * 100])",
+              "when": "not ((Floats[2, k] = 0) or (Floats[3, k] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[2, RowCount-1] = 0) or (Floats[3, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[((Floats[2, RowCount-1] / Floats[3, RowCount-1]) * 100) - 100])",
+              "when": "not ((Floats[2, RowCount-1] = 0) or (Floats[3, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "",
+          "width": 168,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "SumArray[2, k]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 0, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "",
+          "width": 175,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "SumArray[3, k]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 0, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "",
+          "width": 135,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[5, k] = 0) or (Floats[6, k] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[6, k] / Floats[5, k]) * 100])",
+              "when": "not ((Floats[5, k] = 0) or (Floats[6, k] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[5, RowCount-1] = 0) or (Floats[6, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[((Floats[5, RowCount-1] / Floats[6, RowCount-1]) * 100) - 100])",
+              "when": "not ((Floats[5, RowCount-1] = 0) or (Floats[6, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[2, k] = 0) or (Floats[5, k] = 0)"
+            },
+            {
+              "expr": "Floats[2, k] - Floats[5, k]",
+              "when": "not ((Floats[2, k] = 0) or (Floats[5, k] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[2, RowCount-1] = 0) or (Floats[5, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Floats[2, RowCount-1] - Floats[5, RowCount-1]",
+              "when": "not ((Floats[2, RowCount-1] = 0) or (Floats[5, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "",
+          "width": 109,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[2, k] = 0) or (Floats[5, k] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[((Floats[2, k] / Floats[5, k]) * 100) - 100])",
+              "when": "not ((Floats[2, k] = 0) or (Floats[5, k] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[2, RowCount-1] = 0) or (Floats[5, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[((Floats[2, RowCount-1] / Floats[5, RowCount-1]) * 100) - 100])",
+              "when": "not ((Floats[2, RowCount-1] = 0) or (Floats[5, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "",
+          "width": 58,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "SumArray[4, k]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(10,0, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "",
+          "width": 117,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[10, k] = 0) or (Floats[12, k] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, k] / Floats[10, k]) * 100])",
+              "when": "not ((Floats[10, k] = 0) or (Floats[12, k] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[10, RowCount-1] = 0) or (Floats[12, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, RowCount-1] / Floats[10, RowCount-1]) * 100])",
+              "when": "not ((Floats[10, RowCount-1] = 0) or (Floats[12, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 110,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "SumArray[5, k]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(12,0, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "SumArray[6, k]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(13,0, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "(Floats[12, k] = 0) or (Floats[13, k] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, k] / Floats[13, k]) * 100])",
+              "when": "not ((Floats[12, k] = 0) or (Floats[13, k] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''",
+              "when": "(Floats[12, RowCount-1] = 0) or (Floats[13, RowCount-1] = 0)"
+            },
+            {
+              "expr": "Format('%5.2f',[(Floats[12, RowCount-1] / Floats[13, RowCount-1]) * 100])",
+              "when": "not ((Floats[12, RowCount-1] = 0) or (Floats[13, RowCount-1] = 0))"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "IntToStr(k+1)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select branchcode, branchname, kind, kindname,   sum(sale_money1) as sale_money1, sum(sale_money2) as sale_money2,   sum(sale_money3) as sale_money3, sum(sale_money33) as sale_money33,   sum(sale_money4) as sale_money4, sum(sale_money44) as sale_money44,   sum(sale_money5) as sale_money5, sum(sale_money6) as sale_money6,   sum(sale_money7) as sale_money7 from  ( ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,  sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2,    sd.sale_money as sale_money3, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    sd.sale_money as sale_money4, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '1' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, sd.sale_money as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, sd.sale_money as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')   and sd.sale_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and KindSelect = 'all'",
+          "sql": "  and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "  and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "  and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "sql": " union All ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,   sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money3,    decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money) as sale_money33,    0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money4,    decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money) as sale_money44,   0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, '0' as style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '2' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "   and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "   and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (chkbxAllSelect.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "   and s.style_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind = '2' "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "sql": " ) group by branchcode, branchname, kind, kindname order by branchcode, kind ",
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)"
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,  sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2,    sd.sale_money as sale_money3, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    sd.sale_money as sale_money4, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '1' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, sd.sale_money as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, sd.sale_money as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')   and sd.sale_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and KindSelect = 'all'",
+          "sql": "  and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "  and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "  and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "order by bh.branchcode, bk.kind "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,   sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money3,    decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money) as sale_money33,    0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money4,    decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money) as sale_money44,   0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, '0' as style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '2' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "   and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "   and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (chkbxAllSelect.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "   and s.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "order by bh.branchcode, bk.kind "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select branchcode, branchname, kind, kindname,   sum(sale_money1) as sale_money1, sum(sale_money2) as sale_money2,   sum(sale_money3) as sale_money3, sum(sale_money33) as sale_money33,   sum(sale_money4) as sale_money4, sum(sale_money44) as sale_money44,   sum(sale_money5) as sale_money5, sum(sale_money6) as sale_money6,   sum(sale_money7) as sale_money7 from  ( "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,  sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2,    sd.sale_money as sale_money3, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    sd.sale_money as sale_money4, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '1' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, sd.sale_money as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, sd.sale_money as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')   and sd.sale_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and KindSelect = 'all'",
+          "sql": "  and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "  and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "  and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " union All "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,   sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money3,    decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money) as sale_money33,    0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money4,    decode(d.state_flag,'2',de.buy_money,(-1)*de.buy_money) as sale_money44,   0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, '0' as style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '2' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, decode(d.state_flag,'2',de.sale_money,(-1)*de.sale_money) as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "   and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "   and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (chkbxAllSelect.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "   and s.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " ) group by branchcode, branchname, kind, kindname order by branchcode, kind "
+        }
+      ],
+      "params": [
+        {
+          "name": "spinYear2",
+          "source": "edtSpinYear2.Text"
+        },
+        {
+          "name": "spinYear1",
+          "source": "edtSpinYear1.Text"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "select branchcode, branchname, kind, kindname,   sum(sale_money1) as sale_money1, sum(sale_money2) as sale_money2,   sum(sale_money3) as sale_money3, sum(sale_money33) as sale_money33,   sum(sale_money4) as sale_money4, sum(sale_money44) as sale_money44,   sum(sale_money5) as sale_money5, sum(sale_money6) as sale_money6,   sum(sale_money7) as sale_money7 from  ( "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,  sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2,    sd.sale_money as sale_money3, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    sd.sale_money as sale_money4, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '1' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, sd.sale_money as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, sd.sale_money as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')   and sd.sale_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and KindSelect = 'all'",
+          "sql": "  and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "  and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "  and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": " union All "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,   sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money3,    case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end as sale_money33,    0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money4,    case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end as sale_money44,   0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, '0' as style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '2' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "   and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "   and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and (chkbxAllSelect.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('1','2') "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "   and s.style_kind = '0' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind = '1' "
+        },
+        {
+          "when": "((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind = '2' "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True)",
+          "sql": " ) group by branchcode, branchname, kind, kindname order by branchcode, kind "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,  sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2,    sd.sale_money as sale_money3, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    sd.sale_money as sale_money4, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '1' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, sd.sale_money as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, sd.sale_money as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')   and sd.sale_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and KindSelect = 'all'",
+          "sql": "  and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "  and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "  and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and (chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)",
+          "sql": "order by bh.branchcode, bk.kind "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,   sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money3,    case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end as sale_money33,    0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money4,    case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end as sale_money44,   0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, '0' as style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '2' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "   and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "   and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and (chkbxAllSelect.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "   and s.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True)))",
+          "sql": "order by bh.branchcode, bk.kind "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select branchcode, branchname, kind, kindname,   sum(sale_money1) as sale_money1, sum(sale_money2) as sale_money2,   sum(sale_money3) as sale_money3, sum(sale_money33) as sale_money33,   sum(sale_money4) as sale_money4, sum(sale_money44) as sale_money44,   sum(sale_money5) as sale_money5, sum(sale_money6) as sale_money6,   sum(sale_money7) as sale_money7 from  ( "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,  sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2,    sd.sale_money as sale_money3, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    sd.sale_money as sale_money4, trunc(sd.price * sd.ea * sd.buy_rate * 0.01) as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '1' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, sd.sale_money as sale_money6, 0 as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')    and sd.sale_date like :spinYear2 || '%' union all  select sd.branchcode, g.book_or_not, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    0 as sale_money4, 0 as sale_money44, 0 as sale_money5, 0 as sale_money6, sd.sale_money as sale_money7  from (select * from salede union all select * from tsalede) sd, goods g  where sd.goodscode = g.goodscode    and sd.salediv_flag in ('1','2')   and sd.sale_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and KindSelect = 'all'",
+          "sql": "  and bh.biz_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and KindSelect = 'pos'",
+          "sql": "  and bh.biz_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not (KindSelect = 'all') and not (KindSelect = 'pos') and KindSelect = 'online'",
+          "sql": "  and bh.biz_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "  and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " union All "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "select bh.branchcode, bh.nickname as branchname, bk.kind, bk.kindname,   sum(s.sale_money1) as sale_money1, sum(s.sale_money2) as sale_money2,   sum(s.sale_money3) as sale_money3, sum(s.sale_money33) as sale_money33,   sum(s.sale_money4) as sale_money4, sum(s.sale_money44) as sale_money44,   sum(s.sale_money5) as sale_money5, sum(s.sale_money6) as sale_money6,   sum(s.sale_money7) as sale_money7 from (  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money3,    case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end as sale_money33,    0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2, 0 as sale_money3, 0 as sale_money33,    case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money4,    case when d.state_flag = '2' then de.buy_money else (-1)*de.buy_money end as sale_money44,   0 as sale_money5, 0 as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' union all  select branchcode, kind_flag as book_or_not, '0' as style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    plan_money as sale_money5, 0 as sale_money6, 0 as sale_money7  from offer_plan  where year = :spinYear1    and special_flag = '2' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money6, 0 as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear2 || '%' union all  select d.branchcode, g.book_or_not, d.style_kind, 0 as sale_money1, 0 as sale_money2,    0 as sale_money3, 0 as sale_money33, 0 as sale_money4, 0 as sale_money44,    0 as sale_money5, 0 as sale_money6, case when d.state_flag = '2' then de.sale_money else (-1)*de.sale_money end as sale_money7  from goods g,    (select d.branchcode, d.deli_no, d.bizcode, d.state_flag, d.complete_date, b.biz_style as style_kind     from delivery d, biz b     where d.bizcode = b.bizcode) d,    (select branchcode, deli_no, goodscode,      (offercost * deli_ea) as sale_money, trunc(price * deli_ea * buyrate * 0.01) as buy_money     from deliveryde) de  where d.branchcode = de.branchcode    and d.deli_no = de.deli_no    and de.goodscode = g.goodscode    and d.state_flag in ('2','4')    and d.complete_date like :spinYear1 || '%' ) s, branch bh, (select * from branch_kind where kind in ('1','2','3','4')) bk where bh.branchcode = s.branchcode(+)   and bk.kind = s.book_or_not "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (MainForm.UserLevel3 <> 'N')",
+          "sql": "   and bh.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((MainForm.UserLevel3 <> 'N')) and cmbbxKind3.ItemIndex <> 0",
+          "sql": "   and bh.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and (chkbxAllSelect.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','1') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and (chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('0','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind in ('1','2') "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and (chkbxDv1Select.Checked = True)",
+          "sql": "   and s.style_kind = '0' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and (chkbxDv2Select.Checked = True)",
+          "sql": "   and s.style_kind = '1' "
+        },
+        {
+          "when": "((not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))) and not ((chkbxAllSelect.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv2Select.Checked = True)) and not ((chkbxDv1Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv2Select.Checked = True) and (chkbxDv3Select.Checked = True)) and not ((chkbxDv1Select.Checked = True)) and not ((chkbxDv2Select.Checked = True)) and (chkbxDv3Select.Checked = True)",
+          "sql": "   and s.style_kind = '2' "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": "group by bh.branchcode, bh.nickname, bk.kind, bk.kindname "
+        },
+        {
+          "when": "(not ((chkbxAllSelect.Checked = True) or (chkbxDv3Select.Checked = True))) and not ((chkbxPosSelect.Checked = True) and (chkbxDv1Select.Checked = False) and (chkbxDv2Select.Checked = False)) and (not ((chkbxPosSelect.Checked = False) and ((chkbxDv1Select.Checked = True) or (chkbxDv2Select.Checked = True))))",
+          "sql": " ) group by branchcode, branchname, kind, kindname order by branchcode, kind "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "biz",
+        "branch_kind",
+        "delivery",
+        "deliveryde",
+        "goods",
+        "offer_plan",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_branch"
+      ],
+      "lookupFor": "cmbbxKind3"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdSummary"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

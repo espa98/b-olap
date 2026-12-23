@@ -1,0 +1,318 @@
+{
+  "unit": "uBM574",
+  "title": "시간대별 정산현황",
+  "progId": "4404",
+  "size": {
+    "width": 1165,
+    "height": 612
+  },
+  "conditions": [
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 1,
+          "title": "고객수",
+          "width": 58,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[1, K] + FieldByName('sale_count').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(1, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "현금",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, K] + FieldByName('cash_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "신용카드",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[3, K] + FieldByName('card_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "상품권",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, K] + FieldByName('coupon_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "적립금",
+          "width": 85,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[5, K] + FieldByName('mileage_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "교환권",
+          "width": 85,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[6, K] + FieldByName('exchange_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "기프트사용",
+          "width": 80,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[7, K] + FieldByName('coupon1_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "모바일상품권",
+          "width": 85,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[8, K] + FieldByName('coupon2_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "간편결재",
+          "width": 78,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[9, K] + FieldByName('easypay_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "판매금액",
+          "width": 112,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[10,K] + FieldByName('sale_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(10,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "할인금액",
+          "width": 79,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[11,K] + FieldByName('discount_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(11,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "실판매액",
+          "width": 115,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[12,K] + FieldByName('dc_money').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "Floats[10,RowCount-1] - Floats[11,RowCount-1]"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select substr(sale_time,1,2) as sale_time,   count(distinct salecode) as sale_count,   sum(sale_money) as sale_money, sum(dc_money) as dc_money,   sum(cash_money - cash_repay - return_money) as cash_money,   sum(card_money - card_repay) as card_money,   sum(easypay_money - easypay_repay) as easypay_money,   sum(coupon_money - coupon_repay) as coupon_money,   sum(exchange_money - exchange_repay) as exchange_money,   sum(mileage_money - mileage_repay) as mileage_money,   sum(coupon1_money - coupon1_repay) as coupon1_money,   sum(coupon2_money - coupon2_repay) as coupon2_money,   sum(credit_money) As credit_money,   sum(sale_money - dc_money) As discount_money from (select * from sale union select * from tsale) where sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex <> 0",
+          "sql": "  and branchcode = :branchCode "
+        },
+        {
+          "sql": "  and cancel_flag = '0' group by substr(sale_time,1,2) "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select substr(sale_time,1,2) as sale_time,   count(distinct salecode) as sale_count,   sum(sale_money) as sale_money, sum(dc_money) as dc_money,   sum(cash_money - cash_repay - return_money) as cash_money,   sum(card_money - card_repay) as card_money,   sum(easypay_money - easypay_repay) as easypay_money,   sum(coupon_money - coupon_repay) as coupon_money,   sum(exchange_money - exchange_repay) as exchange_money,   sum(mileage_money - mileage_repay) as mileage_money,   sum(coupon1_money - coupon1_repay) as coupon1_money,   sum(coupon2_money - coupon2_repay) as coupon2_money,   sum(credit_money) As credit_money,   sum(sale_money - dc_money) As discount_money from (select * from sale union select * from tsale) where sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex <> 0",
+          "sql": "  and branchcode = :branchCode "
+        },
+        {
+          "sql": "  and cancel_flag = '0' group by substr(sale_time,1,2) "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "sale",
+        "tsale"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

@@ -1,0 +1,278 @@
+{
+  "unit": "uBM153_1",
+  "title": "분류별 판매상세현황",
+  "progId": "4103",
+  "size": {
+    "width": 1112,
+    "height": 730
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=xBranchIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=StrToInt(xBook_Or_Not) - 1"
+    },
+    {
+      "control": "cmbbx_cate1",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "",
+      "default": "Date=StrToDate(xFromDate)"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "",
+      "default": "Date=StrToDate(xToDate)"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 41,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "중분류명",
+          "width": 170,
+          "align": "left",
+          "field": "oncate2_name",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "도서명",
+          "width": 399,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 3,
+          "title": "출판사명",
+          "width": 125,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 55,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "판매현황>수량",
+          "width": 56,
+          "align": "right",
+          "field": "sale_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "판매현황>판매금액",
+          "width": 96,
+          "align": "right",
+          "field": "sale_price",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "판매현황>실판매액",
+          "width": 94,
+          "align": "right",
+          "field": "sale_cost",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "재고",
+          "width": 68,
+          "align": "right",
+          "field": "stock_ea"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.name as goodsname, p.name as pubname, g.writer, g.price, g.oncate2_code, o2.oncate2_name,   s.sale_ea, s.sale_price, s.sale_cost, nvl(ss.stock_ea,0) as stock_ea from (select goodscode, sum(sale_ea) as sale_ea, sum(sale_price) as sale_price, sum(sale_cost) as sale_cost       from (select goodscode, ea as sale_ea, (ea * price) as sale_price, (ea * dc_price) as sale_cost             from (select * from salede union all select * from tsalede)             where salediv_flag in ('1', '2')               and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "              and branchcode = :branchCode "
+        },
+        {
+          "sql": "           )       group by goodscode) s, goods g, pub p, onlinecategory2 o2,   (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea    from stock "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "   where branchcode = :branchCode "
+        },
+        {
+          "sql": "   group by goodscode) ss where g.goodscode = s.goodscode   and g.pubcode = p.pubcode(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = ss.goodscode(+)   and g.book_or_not = :book_Or_Not   and g.oncate1_code = :_cate1 order by oncate2_code, goodsname, pubname "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "book_Or_Not",
+          "source": "xBook_Or_Not"
+        },
+        {
+          "name": "_cate1",
+          "source": "Format('%2.2d', [Integer(cmbbx_cate1.Items.Objects[cmbbx_cate1.ItemIndex])])"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.name as goodsname, p.name as pubname, g.writer, g.price, g.oncate2_code, o2.oncate2_name,   s.sale_ea, s.sale_price, s.sale_cost, coalesce(ss.stock_ea,0) as stock_ea from (select goodscode, sum(sale_ea) as sale_ea, sum(sale_price) as sale_price, sum(sale_cost) as sale_cost       from (select goodscode, ea as sale_ea, (ea * price) as sale_price, (ea * dc_price) as sale_cost             from (select * from salede union all select * from tsalede)             where salediv_flag in ('1', '2')               and sale_date between :fromDate and :toDate "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "              and branchcode = :branchCode "
+        },
+        {
+          "sql": "           )       group by goodscode) s, goods g, pub p, onlinecategory2 o2,   (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea    from stock "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "   where branchcode = :branchCode "
+        },
+        {
+          "sql": "   group by goodscode) ss where g.goodscode = s.goodscode   and g.pubcode = p.pubcode(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = ss.goodscode(+)   and g.book_or_not = :book_Or_Not   and g.oncate1_code = :_cate1 order by oncate2_code, goodsname, pubname "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈",
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "salede",
+        "stock",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormShow",
+      "fragments": [
+        {
+          "sql": "select oncate1_code, oncate1_name from onlinecategory1 where oncate_kind = :book_Or_Not order by oncate1_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "book_Or_Not",
+          "source": "xBook_Or_Not"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select oncate1_code, oncate1_name from onlinecategory1 where oncate_kind = :book_Or_Not order by oncate1_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory1"
+      ],
+      "lookupFor": "cmbbx_cate1"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report153_1"
+    ],
+    "reportFile": "Report/bm153_1.fr3"
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

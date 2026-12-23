@@ -1,0 +1,388 @@
+{
+  "unit": "uBM585",
+  "title": "위치분류별 매출분석현황",
+  "progId": "4505",
+  "size": {
+    "width": 1068,
+    "height": 791
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1"
+    },
+    {
+      "control": "dtpFromDate1",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate1",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpFromDate2",
+      "type": "date",
+      "label": "비교기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate2",
+      "type": "date",
+      "label": "비교기간",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "위치분류",
+          "width": 349,
+          "align": "center",
+          "field": "stand_info",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "수량비교",
+          "width": 79,
+          "align": "right",
+          "field": "sale_ea1",
+          "footer": [
+            {
+              "expr": "ColumnSum(1, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "수량비교",
+          "width": 76,
+          "align": "right",
+          "field": "sale_ea2",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "수량비교",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[1, i+1] < Floats[2, i+1]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[1, RowCount-1] < Floats[2, RowCount-1]"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "금액비교",
+          "width": 102,
+          "align": "right",
+          "field": "sale_price1",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "금액비교",
+          "width": 106,
+          "align": "right",
+          "field": "sale_price2",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "금액비교",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[4, i+1] < Floats[5, i+1]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[4, RowCount-1] < Floats[5, RowCount-1]"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "판매비",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "'0'",
+              "when": "Floats[4, RowCount-1] = 0"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[4, i] / Floats[4, RowCount-1]) * 100))",
+              "when": "not (Floats[4, RowCount-1] = 0)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "Floats[4, RowCount-1] = 0"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[4, RowCount-1] / Floats[4, RowCount-1]) * 100))",
+              "when": "not (Floats[4, RowCount-1] = 0)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "판매비",
+          "width": 68,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "'0'",
+              "when": "Floats[5, RowCount-1] = 0"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[5, i] / Floats[5, RowCount-1]) * 100))",
+              "when": "not (Floats[5, RowCount-1] = 0)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "Floats[5, RowCount-1] = 0"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[5, RowCount-1] / Floats[5, RowCount-1]) * 100))",
+              "when": "not (Floats[5, RowCount-1] = 0)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "판매비",
+          "width": 76,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[7, i] < Floats[8, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'감소'",
+              "when": "Floats[7, RowCount-1] < Floats[8, RowCount-1]"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select stand_info, locate_code,   sum(sale_ea1) as sale_ea1, sum(sale_price1) as sale_price1,   sum(sale_ea2) as sale_ea2, sum(sale_price2) as sale_price2 from  (",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": "select lb.stand_info, lb.locate_code,   sum(s.sale_ea1) as sale_ea1, sum(s.sale_price1) as sale_price1,   sum(s.sale_ea2) as sale_ea2, sum(s.sale_price2) as sale_price2  from (select branchcode, goodscode,          sum(ea) as sale_ea1, sum(sale_money) as sale_price1, 0 as sale_ea2, 0 as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate1 and :toDate1          and branchcode = :branchCode        group by branchcode, goodscode       union all        select branchcode, goodscode,          0 as sale_ea1, 0 as sale_price1, sum(ea) as sale_ea2, sum(sale_money) as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate2 and :toDate2          and branchcode = :branchCode        group by branchcode, goodscode) s, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and s.goodscode = lg.goodscode   and s.branchcode = lg.branchcode  group by lb.stand_info, lb.locate_code ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": " union All ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": "select lb.stand_info, lb.locate_code,   sum(d.sale_ea1) as sale_ea1, sum(d.sale_price1) as sale_price1,   sum(d.sale_ea2) as sale_ea2, sum(d.sale_price2) as sale_price2 from (select d.branchcode, de.goodscode,          sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)) as sale_ea1,          sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price1,          0 as sale_ea2, 0 as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate1 and :toDate1        group by d.branchcode, de.goodscode       union all        select d.branchcode, de.goodscode,          0 as sale_ea1, 0 as sale_price1,          sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)) as sale_ea2,          sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate2 and :toDate2        group by d.branchcode, de.goodscode       ) d, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and d.goodscode = lg.goodscode   and d.branchcode = lg.branchcode group by lb.stand_info, lb.locate_code ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "sql": ") group by stand_info, locate_code order by locate_code, stand_info ",
+          "when": "cmbbxKind.ItemIndex = 0"
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "select lb.stand_info, lb.locate_code,   sum(s.sale_ea1) as sale_ea1, sum(s.sale_price1) as sale_price1,   sum(s.sale_ea2) as sale_ea2, sum(s.sale_price2) as sale_price2  from (select branchcode, goodscode,          sum(ea) as sale_ea1, sum(sale_money) as sale_price1, 0 as sale_ea2, 0 as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate1 and :toDate1          and branchcode = :branchCode        group by branchcode, goodscode       union all        select branchcode, goodscode,          0 as sale_ea1, 0 as sale_price1, sum(ea) as sale_ea2, sum(sale_money) as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate2 and :toDate2          and branchcode = :branchCode        group by branchcode, goodscode) s, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and s.goodscode = lg.goodscode   and s.branchcode = lg.branchcode  group by lb.stand_info, lb.locate_code "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "order by locate_code, stand_info "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2..5",
+          "sql": "select lb.stand_info, lb.locate_code,   sum(d.sale_ea1) as sale_ea1, sum(d.sale_price1) as sale_price1,   sum(d.sale_ea2) as sale_ea2, sum(d.sale_price2) as sale_price2 from (select d.branchcode, de.goodscode,          sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)) as sale_ea1,          sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price1,          0 as sale_ea2, 0 as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate1 and :toDate1        group by d.branchcode, de.goodscode       union all        select d.branchcode, de.goodscode,          0 as sale_ea1, 0 as sale_price1,          sum(decode(d.state_flag,'2',de.deli_ea,(-1)*de.deli_ea)) as sale_ea2,          sum(decode(d.state_flag,'2',de.deli_ea*de.price,(-1)*de.deli_ea*de.price)) as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate2 and :toDate2        group by d.branchcode, de.goodscode       ) d, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and d.goodscode = lg.goodscode   and d.branchcode = lg.branchcode group by lb.stand_info, lb.locate_code "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2..5",
+          "sql": "order by locate_code, stand_info "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate1",
+          "source": "xFromDate1"
+        },
+        {
+          "name": "toDate1",
+          "source": "xToDate1"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate2",
+          "source": "xFromDate2"
+        },
+        {
+          "name": "toDate2",
+          "source": "xToDate2"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": "select stand_info, locate_code,   sum(sale_ea1) as sale_ea1, sum(sale_price1) as sale_price1,   sum(sale_ea2) as sale_ea2, sum(sale_price2) as sale_price2 from  ("
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": "select lb.stand_info, lb.locate_code,   sum(s.sale_ea1) as sale_ea1, sum(s.sale_price1) as sale_price1,   sum(s.sale_ea2) as sale_ea2, sum(s.sale_price2) as sale_price2  from (select branchcode, goodscode,          sum(ea) as sale_ea1, sum(sale_money) as sale_price1, 0 as sale_ea2, 0 as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate1 and :toDate1          and branchcode = :branchCode        group by branchcode, goodscode       union all        select branchcode, goodscode,          0 as sale_ea1, 0 as sale_price1, sum(ea) as sale_ea2, sum(sale_money) as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate2 and :toDate2          and branchcode = :branchCode        group by branchcode, goodscode) s, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and s.goodscode = lg.goodscode   and s.branchcode = lg.branchcode  group by lb.stand_info, lb.locate_code "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": " union All "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": "select lb.stand_info, lb.locate_code,   sum(d.sale_ea1) as sale_ea1, sum(d.sale_price1) as sale_price1,   sum(d.sale_ea2) as sale_ea2, sum(d.sale_price2) as sale_price2 from (select d.branchcode, de.goodscode,          sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end) as sale_ea1,          sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price1,          0 as sale_ea2, 0 as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate1 and :toDate1        group by d.branchcode, de.goodscode       union all        select d.branchcode, de.goodscode,          0 as sale_ea1, 0 as sale_price1,          sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end) as sale_ea2,          sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate2 and :toDate2        group by d.branchcode, de.goodscode       ) d, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and d.goodscode = lg.goodscode   and d.branchcode = lg.branchcode group by lb.stand_info, lb.locate_code "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 0",
+          "sql": ") group by stand_info, locate_code order by locate_code, stand_info "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "select lb.stand_info, lb.locate_code,   sum(s.sale_ea1) as sale_ea1, sum(s.sale_price1) as sale_price1,   sum(s.sale_ea2) as sale_ea2, sum(s.sale_price2) as sale_price2  from (select branchcode, goodscode,          sum(ea) as sale_ea1, sum(sale_money) as sale_price1, 0 as sale_ea2, 0 as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate1 and :toDate1          and branchcode = :branchCode        group by branchcode, goodscode       union all        select branchcode, goodscode,          0 as sale_ea1, 0 as sale_price1, sum(ea) as sale_ea2, sum(sale_money) as sale_price2        from (select * from salede union all select * from tsalede)        where sale_date between :fromDate2 and :toDate2          and branchcode = :branchCode        group by branchcode, goodscode) s, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and s.goodscode = lg.goodscode   and s.branchcode = lg.branchcode  group by lb.stand_info, lb.locate_code "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 1",
+          "sql": "order by locate_code, stand_info "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2..5",
+          "sql": "select lb.stand_info, lb.locate_code,   sum(d.sale_ea1) as sale_ea1, sum(d.sale_price1) as sale_price1,   sum(d.sale_ea2) as sale_ea2, sum(d.sale_price2) as sale_price2 from (select d.branchcode, de.goodscode,          sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end) as sale_ea1,          sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price1,          0 as sale_ea2, 0 as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate1 and :toDate1        group by d.branchcode, de.goodscode       union all        select d.branchcode, de.goodscode,          0 as sale_ea1, 0 as sale_price1,          sum(case when d.state_flag = '2' then de.deli_ea else (-1)*de.deli_ea end) as sale_ea2,          sum(case when d.state_flag = '2' then de.deli_ea*de.price else (-1)*de.deli_ea*de.price end) as sale_price2        from delivery d, deliveryde de        where d.branchcode = de.branchcode          and d.deli_no = de.deli_no          and d.branchcode = :branchCode \t        and d.state_flag in ('2','4')          and d.complete_date between :fromDate2 and :toDate2        group by d.branchcode, de.goodscode       ) d, locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and d.goodscode = lg.goodscode   and d.branchcode = lg.branchcode group by lb.stand_info, lb.locate_code "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex = 2..5",
+          "sql": "order by locate_code, stand_info "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "delivery",
+        "deliveryde",
+        "locate_base",
+        "locate_goods",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

@@ -1,0 +1,199 @@
+{
+  "unit": "uBM556",
+  "title": "매가변경현황",
+  "progId": "4206",
+  "size": {
+    "width": 933,
+    "height": 583
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 32,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "판매일자",
+          "width": 85,
+          "align": "center",
+          "field": "sale_date"
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 134,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "도서명",
+          "width": 249,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 4,
+          "title": "저자명",
+          "width": 94,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 5,
+          "title": "정가",
+          "width": 79,
+          "align": "right",
+          "field": "goods_price"
+        },
+        {
+          "index": 6,
+          "title": "판매가",
+          "width": 95,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 7,
+          "title": "판매수량",
+          "width": 60,
+          "align": "right",
+          "field": "ea"
+        },
+        {
+          "index": 8,
+          "title": "담당자",
+          "width": 33,
+          "align": "left",
+          "field": "emp_name"
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 9,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select To_Date(sd.sale_date,'yyyy-mm-dd') sale_date, g.name as goodsname, p.name as pubname,   g.writer, sd.goods_price, sd.price, sd.ea, sd.goodscode, em.name as emp_name from goods g, pub p, employeemanage em,     (select sd.sale_date, sd.goods_price, sd.price, sd.ea, sd.goodscode, s.emp_no      from sale s, salede sd      where sd.branchcode = :branchCode        and sd.sale_date between :fromDate and :toDate        and sd.salediv_flag in ('1','2')        and sd.goods_price <> sd.price        and s.branchcode = sd.branchcode        and s.salecode = sd.salecode        and s.pos_no = sd.pos_no      union all      select sd.sale_date, sd.goods_price, sd.price, sd.ea, sd.goodscode, s.emp_no      from tsale s, tsalede sd      where sd.branchcode = :branchCode        and sd.sale_date between :fromDate and :toDate        and sd.salediv_flag in ('1','2')        and sd.goods_price <> sd.price        and s.branchcode = sd.branchcode        and s.salecode = sd.salecode        and s.pos_no = sd.pos_no      ) sd where sd.goodscode = g.goodscode   and g.pubcode = p.pubcode   and sd.emp_no = em.emp_no order by sd.sale_date, pubname, goodsname "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select To_Date(sd.sale_date,'yyyy-mm-dd') sale_date, g.name as goodsname, p.name as pubname,   g.writer, sd.goods_price, sd.price, sd.ea, sd.goodscode, em.name as emp_name from goods g, pub p, employeemanage em,     (select sd.sale_date, sd.goods_price, sd.price, sd.ea, sd.goodscode, s.emp_no      from sale s, salede sd      where sd.branchcode = :branchCode        and sd.sale_date between :fromDate and :toDate        and sd.salediv_flag in ('1','2')        and sd.goods_price <> sd.price        and s.branchcode = sd.branchcode        and s.salecode = sd.salecode        and s.pos_no = sd.pos_no      union all      select sd.sale_date, sd.goods_price, sd.price, sd.ea, sd.goodscode, s.emp_no      from tsale s, tsalede sd      where sd.branchcode = :branchCode        and sd.sale_date between :fromDate and :toDate        and sd.salediv_flag in ('1','2')        and sd.goods_price <> sd.price        and s.branchcode = sd.branchcode        and s.salecode = sd.salecode        and s.pos_no = sd.pos_no      ) sd where sd.goodscode = g.goodscode   and g.pubcode = p.pubcode   and sd.emp_no = em.emp_no order by sd.sale_date, pubname, goodsname "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "employeemanage",
+        "goods",
+        "pub",
+        "sale",
+        "salede",
+        "tsale",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "정가수정",
+      "handler": "btnPriceModifyClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report556"
+    ],
+    "reportFile": "Report/bm556.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

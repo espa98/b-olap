@@ -1,0 +1,256 @@
+{
+  "unit": "uBM660",
+  "title": "상품별/일자별 판매 현황",
+  "progId": "4116",
+  "size": {
+    "width": 1388,
+    "height": 782
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "조회지점",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtSpinYear",
+      "type": "number",
+      "label": "판매일자",
+      "default": "Text=FormatDateTime('yyyy', Now())"
+    },
+    {
+      "control": "cmbbxMonth",
+      "type": "select",
+      "label": "년",
+      "default": "ItemIndex=StrToInt(Copy(FormatDateTime('yyyymmdd',Now()),5,2))-1"
+    },
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=4",
+      "optionsFrom": "q3"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 128,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 2,
+          "title": "제작사명",
+          "width": 136,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "바코드",
+          "width": 85,
+          "align": "center",
+          "field": "barcode",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "상품명",
+          "width": 355,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 5,
+          "title": "판매가",
+          "width": 70,
+          "align": "right",
+          "field": "dc_price"
+        },
+        {
+          "index": 6,
+          "title": "(%)",
+          "width": 44,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 7,
+          "title": "합계",
+          "width": 72,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "0"
+            },
+            {
+              "expr": "RowSum(i, 7, ColCount-1)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select max(substr(sale_date,7,2)) as month_max from (select * from salede union all select * from tsalede) where sale_date like ':spinYear:month%' "
+        }
+      ],
+      "params": [
+        {
+          "name": "spinYear",
+          "source": "edtSpinYear.Text"
+        },
+        {
+          "name": "month",
+          "source": "cmbbxMonth.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select max(substr(sale_date,7,2)) as month_max from (select * from salede union all select * from tsalede) where sale_date like ':spinYear:month%' "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "salede",
+        "tsalede"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.name as bizname, p.name as pubname, g.barcode, g.name as goodsname, s.dc_price, s.buy_rate,    sum(s.sale_ea01) as sale_ea01, sum(s.sale_ea02) as sale_ea02, sum(s.sale_ea03) as sale_ea03,    sum(s.sale_ea04) as sale_ea04, sum(s.sale_ea05) as sale_ea05, sum(s.sale_ea06) as sale_ea06,    sum(s.sale_ea07) as sale_ea07, sum(s.sale_ea08) as sale_ea08, sum(s.sale_ea09) as sale_ea09,    sum(s.sale_ea10) as sale_ea10, sum(s.sale_ea11) as sale_ea11, sum(s.sale_ea12) as sale_ea12,    sum(s.sale_ea13) as sale_ea13, sum(s.sale_ea14) as sale_ea14, sum(s.sale_ea15) as sale_ea15,    sum(s.sale_ea16) as sale_ea16, sum(s.sale_ea17) as sale_ea17, sum(s.sale_ea18) as sale_ea18,    sum(s.sale_ea19) as sale_ea19, sum(s.sale_ea20) as sale_ea20, sum(s.sale_ea21) as sale_ea21,    sum(s.sale_ea22) as sale_ea22, sum(s.sale_ea23) as sale_ea23, sum(s.sale_ea24) as sale_ea24,    sum(s.sale_ea25) as sale_ea25, sum(s.sale_ea26) as sale_ea26, sum(s.sale_ea27) as sale_ea27,    sum(s.sale_ea28) as sale_ea28, sum(s.sale_ea29) as sale_ea29, sum(s.sale_ea30) as sale_ea30,    sum(s.sale_ea31) as sale_ea31 from goods g, pub p, biz b,   (select branchcode, goodscode, bizcode, dc_price, buy_rate,      decode(substr(sale_date,7,2), '01', ea, 0) as sale_ea01,      decode(substr(sale_date,7,2), '02', ea, 0) as sale_ea02,      decode(substr(sale_date,7,2), '03', ea, 0) as sale_ea03,      decode(substr(sale_date,7,2), '04', ea, 0) as sale_ea04,      decode(substr(sale_date,7,2), '05', ea, 0) as sale_ea05,      decode(substr(sale_date,7,2), '06', ea, 0) as sale_ea06,      decode(substr(sale_date,7,2), '07', ea, 0) as sale_ea07,      decode(substr(sale_date,7,2), '08', ea, 0) as sale_ea08,      decode(substr(sale_date,7,2), '09', ea, 0) as sale_ea09,      decode(substr(sale_date,7,2), '10', ea, 0) as sale_ea10,      decode(substr(sale_date,7,2), '11', ea, 0) as sale_ea11,      decode(substr(sale_date,7,2), '12', ea, 0) as sale_ea12,      decode(substr(sale_date,7,2), '13', ea, 0) as sale_ea13,      decode(substr(sale_date,7,2), '14', ea, 0) as sale_ea14,      decode(substr(sale_date,7,2), '15', ea, 0) as sale_ea15,      decode(substr(sale_date,7,2), '16', ea, 0) as sale_ea16,      decode(substr(sale_date,7,2), '17', ea, 0) as sale_ea17,      decode(substr(sale_date,7,2), '18', ea, 0) as sale_ea18,      decode(substr(sale_date,7,2), '19', ea, 0) as sale_ea19,      decode(substr(sale_date,7,2), '20', ea, 0) as sale_ea20,      decode(substr(sale_date,7,2), '21', ea, 0) as sale_ea21,      decode(substr(sale_date,7,2), '22', ea, 0) as sale_ea22,      decode(substr(sale_date,7,2), '23', ea, 0) as sale_ea23,      decode(substr(sale_date,7,2), '24', ea, 0) as sale_ea24,      decode(substr(sale_date,7,2), '25', ea, 0) as sale_ea25,      decode(substr(sale_date,7,2), '26', ea, 0) as sale_ea26,      decode(substr(sale_date,7,2), '27', ea, 0) as sale_ea27,      decode(substr(sale_date,7,2), '28', ea, 0) as sale_ea28,      decode(substr(sale_date,7,2), '29', ea, 0) as sale_ea29,      decode(substr(sale_date,7,2), '30', ea, 0) as sale_ea30,      decode(substr(sale_date,7,2), '31', ea, 0) as sale_ea31    from (select * from salede union all select * from tsalede)    where salediv_flag in ('1','2')      and branchcode = :branchCode      and sale_date like ':spinYear:month%'   ) s where s.goodscode = g.goodscode   and g.pubcode = p.pubcode   and s.bizcode = b.bizcode   and b.name like '%' || :bizName || '%'   and g.book_or_not = :kind   and g.book_or_not <> '1' group by b.name, p.name, g.barcode, g.name, s.dc_price, s.buy_rate order by bizname, pubname, goodsname, s.dc_price, s.buy_rate "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "spinYear",
+          "source": "edtSpinYear.Text"
+        },
+        {
+          "name": "month",
+          "source": "cmbbxMonth.Text"
+        },
+        {
+          "name": "bizName",
+          "source": "edtFindBizName.Text"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select b.name as bizname, p.name as pubname, g.barcode, g.name as goodsname, s.dc_price, s.buy_rate,    sum(s.sale_ea01) as sale_ea01, sum(s.sale_ea02) as sale_ea02, sum(s.sale_ea03) as sale_ea03,    sum(s.sale_ea04) as sale_ea04, sum(s.sale_ea05) as sale_ea05, sum(s.sale_ea06) as sale_ea06,    sum(s.sale_ea07) as sale_ea07, sum(s.sale_ea08) as sale_ea08, sum(s.sale_ea09) as sale_ea09,    sum(s.sale_ea10) as sale_ea10, sum(s.sale_ea11) as sale_ea11, sum(s.sale_ea12) as sale_ea12,    sum(s.sale_ea13) as sale_ea13, sum(s.sale_ea14) as sale_ea14, sum(s.sale_ea15) as sale_ea15,    sum(s.sale_ea16) as sale_ea16, sum(s.sale_ea17) as sale_ea17, sum(s.sale_ea18) as sale_ea18,    sum(s.sale_ea19) as sale_ea19, sum(s.sale_ea20) as sale_ea20, sum(s.sale_ea21) as sale_ea21,    sum(s.sale_ea22) as sale_ea22, sum(s.sale_ea23) as sale_ea23, sum(s.sale_ea24) as sale_ea24,    sum(s.sale_ea25) as sale_ea25, sum(s.sale_ea26) as sale_ea26, sum(s.sale_ea27) as sale_ea27,    sum(s.sale_ea28) as sale_ea28, sum(s.sale_ea29) as sale_ea29, sum(s.sale_ea30) as sale_ea30,    sum(s.sale_ea31) as sale_ea31 from goods g, pub p, biz b,   (select branchcode, goodscode, bizcode, dc_price, buy_rate,      case when substr(sale_date,7,2) = '01' then ea else 0 end as sale_ea01,      case when substr(sale_date,7,2) = '02' then ea else 0 end as sale_ea02,      case when substr(sale_date,7,2) = '03' then ea else 0 end as sale_ea03,      case when substr(sale_date,7,2) = '04' then ea else 0 end as sale_ea04,      case when substr(sale_date,7,2) = '05' then ea else 0 end as sale_ea05,      case when substr(sale_date,7,2) = '06' then ea else 0 end as sale_ea06,      case when substr(sale_date,7,2) = '07' then ea else 0 end as sale_ea07,      case when substr(sale_date,7,2) = '08' then ea else 0 end as sale_ea08,      case when substr(sale_date,7,2) = '09' then ea else 0 end as sale_ea09,      case when substr(sale_date,7,2) = '10' then ea else 0 end as sale_ea10,      case when substr(sale_date,7,2) = '11' then ea else 0 end as sale_ea11,      case when substr(sale_date,7,2) = '12' then ea else 0 end as sale_ea12,      case when substr(sale_date,7,2) = '13' then ea else 0 end as sale_ea13,      case when substr(sale_date,7,2) = '14' then ea else 0 end as sale_ea14,      case when substr(sale_date,7,2) = '15' then ea else 0 end as sale_ea15,      case when substr(sale_date,7,2) = '16' then ea else 0 end as sale_ea16,      case when substr(sale_date,7,2) = '17' then ea else 0 end as sale_ea17,      case when substr(sale_date,7,2) = '18' then ea else 0 end as sale_ea18,      case when substr(sale_date,7,2) = '19' then ea else 0 end as sale_ea19,      case when substr(sale_date,7,2) = '20' then ea else 0 end as sale_ea20,      case when substr(sale_date,7,2) = '21' then ea else 0 end as sale_ea21,      case when substr(sale_date,7,2) = '22' then ea else 0 end as sale_ea22,      case when substr(sale_date,7,2) = '23' then ea else 0 end as sale_ea23,      case when substr(sale_date,7,2) = '24' then ea else 0 end as sale_ea24,      case when substr(sale_date,7,2) = '25' then ea else 0 end as sale_ea25,      case when substr(sale_date,7,2) = '26' then ea else 0 end as sale_ea26,      case when substr(sale_date,7,2) = '27' then ea else 0 end as sale_ea27,      case when substr(sale_date,7,2) = '28' then ea else 0 end as sale_ea28,      case when substr(sale_date,7,2) = '29' then ea else 0 end as sale_ea29,      case when substr(sale_date,7,2) = '30' then ea else 0 end as sale_ea30,      case when substr(sale_date,7,2) = '31' then ea else 0 end as sale_ea31    from (select * from salede union all select * from tsalede)    where salediv_flag in ('1','2')      and branchcode = :branchCode      and sale_date like ':spinYear:month%'   ) s where s.goodscode = g.goodscode   and g.pubcode = p.pubcode   and s.bizcode = b.bizcode   and b.name like '%' || :bizName || '%'   and g.book_or_not = :kind   and g.book_or_not <> '1' group by b.name, p.name, g.barcode, g.name, s.dc_price, s.buy_rate order by bizname, pubname, goodsname, s.dc_price, s.buy_rate "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "biz",
+        "goods",
+        "pub",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdDetail"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

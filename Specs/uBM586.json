@@ -1,0 +1,498 @@
+{
+  "unit": "uBM586",
+  "title": "요일별 매출분석현황",
+  "progId": "4506",
+  "size": {
+    "width": 1052,
+    "height": 799
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "시간대별",
+          "width": 99,
+          "align": "center"
+        },
+        {
+          "index": 1,
+          "title": "항목",
+          "width": 100,
+          "align": "center"
+        },
+        {
+          "index": 2,
+          "title": "일요일",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, K] + FieldByName('money0').AsCurrency"
+            },
+            {
+              "expr": "Floats[2, K+1] + FieldByName('quty0').AsCurrency"
+            },
+            {
+              "expr": "Floats[2, K+2] + FieldByName('mem0').AsCurrency"
+            },
+            {
+              "expr": "grdMain.Floats[2, 1] + 1",
+              "when": "DayOfWeek(dtpFromDate.Date+i) = 1"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "월요일",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[3, K] + FieldByName('money1').AsCurrency"
+            },
+            {
+              "expr": "Floats[3, K+1] + FieldByName('quty1').AsCurrency"
+            },
+            {
+              "expr": "Floats[3, K+2] + FieldByName('mem1').AsCurrency"
+            },
+            {
+              "expr": "grdMain.Floats[3, 1] + 1",
+              "when": "DayOfWeek(dtpFromDate.Date+i) = 2"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "화요일",
+          "width": 91,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, K] + FieldByName('money2').AsCurrency"
+            },
+            {
+              "expr": "Floats[4, K+1] + FieldByName('quty2').AsCurrency"
+            },
+            {
+              "expr": "Floats[4, K+2] + FieldByName('mem2').AsCurrency"
+            },
+            {
+              "expr": "grdMain.Floats[4, 1] + 1",
+              "when": "DayOfWeek(dtpFromDate.Date+i) = 3"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "수요일",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[5, K] + FieldByName('money3').AsCurrency"
+            },
+            {
+              "expr": "Floats[5, K+1] + FieldByName('quty3').AsCurrency"
+            },
+            {
+              "expr": "Floats[5, K+2] + FieldByName('mem3').AsCurrency"
+            },
+            {
+              "expr": "grdMain.Floats[5, 1] + 1",
+              "when": "DayOfWeek(dtpFromDate.Date+i) = 4"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "목요일",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[6, K] + FieldByName('money4').AsCurrency"
+            },
+            {
+              "expr": "Floats[6, K+1] + FieldByName('quty4').AsCurrency"
+            },
+            {
+              "expr": "Floats[6, K+2] + FieldByName('mem4').AsCurrency"
+            },
+            {
+              "expr": "grdMain.Floats[6, 1] + 1",
+              "when": "DayOfWeek(dtpFromDate.Date+i) = 5"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "금요일",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[7, K] + FieldByName('money5').AsCurrency"
+            },
+            {
+              "expr": "Floats[7, K+1] + FieldByName('quty5').AsCurrency"
+            },
+            {
+              "expr": "Floats[7, K+2] + FieldByName('mem5').AsCurrency"
+            },
+            {
+              "expr": "grdMain.Floats[7, 1] + 1",
+              "when": "DayOfWeek(dtpFromDate.Date+i) = 6"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "토요일",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[8, K] + FieldByName('money6').AsCurrency"
+            },
+            {
+              "expr": "Floats[8, K+1] + FieldByName('quty6').AsCurrency"
+            },
+            {
+              "expr": "Floats[8, K+2] + FieldByName('mem6').AsCurrency"
+            },
+            {
+              "expr": "grdMain.Floats[8, 1] + 1",
+              "when": "DayOfWeek(dtpFromDate.Date+i) = 7"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "일평균",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FormatFloat('#,##0', Floats[10, K] / SumDays)"
+            },
+            {
+              "expr": "FormatFloat('#,##0', Floats[10, K+1] / SumDays)"
+            },
+            {
+              "expr": "FormatFloat('#,##0', Floats[10, K+2] / SumDays)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "합  계",
+          "width": 101,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "RowSum(K, 2, 8)"
+            },
+            {
+              "expr": "RowSum(K+1, 2, 8)"
+            },
+            {
+              "expr": "RowSum(K+2, 2, 8)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdSummary",
+      "heading": "검색목록",
+      "fixedRows": 0,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "합   계",
+          "width": 99,
+          "align": "center"
+        },
+        {
+          "index": 1,
+          "title": "구 성 비",
+          "width": 99,
+          "align": "center"
+        },
+        {
+          "index": 2,
+          "title": "",
+          "width": 91,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.Floats[2, 0] + FieldByName('money0').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[2, 1] + FieldByName('quty0').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[2, 2] + FieldByName('mem0').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.Floats[3, 0] + FieldByName('money1').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[3, 1] + FieldByName('quty1').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[3, 2] + FieldByName('mem1').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.Floats[4, 0] + FieldByName('money2').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[4, 1] + FieldByName('quty2').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[4, 2] + FieldByName('mem2').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.Floats[5, 0] + FieldByName('money3').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[5, 1] + FieldByName('quty3').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[5, 2] + FieldByName('mem3').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.Floats[6, 0] + FieldByName('money4').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[6, 1] + FieldByName('quty4').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[6, 2] + FieldByName('mem4').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.Floats[7, 0] + FieldByName('money5').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[7, 1] + FieldByName('quty5').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[7, 2] + FieldByName('mem5').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.Floats[8, 0] + FieldByName('money6').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[8, 1] + FieldByName('quty6').AsCurrency"
+            },
+            {
+              "expr": "grdSummary.Floats[8, 2] + FieldByName('mem6').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FormatFloat('#,##0', grdSummary.Floats[10, 0] / SumDays)"
+            },
+            {
+              "expr": "FormatFloat('#,##0', grdSummary.Floats[10, 1] / SumDays)"
+            },
+            {
+              "expr": "FormatFloat('#,##0', grdSummary.Floats[10, 2] / SumDays)"
+            },
+            {
+              "expr": "'100'"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "",
+          "width": 102,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "grdSummary.RowSum(0, 2, 8)"
+            },
+            {
+              "expr": "grdSummary.RowSum(1, 2, 8)"
+            },
+            {
+              "expr": "grdSummary.RowSum(2, 2, 8)"
+            },
+            {
+              "expr": "'100'"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select substr(sale_time,1,2) as sale_time,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'1',sale_ea,0)) as quty0,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'2',sale_ea,0)) as quty1,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'3',sale_ea,0)) as quty2,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'4',sale_ea,0)) as quty3,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'5',sale_ea,0)) as quty4,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'6',sale_ea,0)) as quty5,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'7',sale_ea,0)) as quty6,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'1',sale_money,0)) as money0,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'2',sale_money,0)) as money1,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'3',sale_money,0)) as money2,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'4',sale_money,0)) as money3,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'5',sale_money,0)) as money4,   sum(decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'6',sale_money,0)) as money5,   sum(decode(to_Char(To_date(sale_date,'YYYY-MM-DD'),'D'),'7',sale_money,0)) as money6,   decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'1',sum(sale_count),0) as mem0,   decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'2',sum(sale_count),0) as mem1,   decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'3',sum(sale_count),0) as mem2,   decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'4',sum(sale_count),0) as mem3,   decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'5',sum(sale_count),0) as mem4,   decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'6',sum(sale_count),0) as mem5,   decode(to_char(to_date(sale_date,'YYYY-MM-DD'),'D'),'7',sum(sale_count),0) as mem6 from (select s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode,         sum(sd.ea) as sale_ea, sum(sd.ea * sd.dc_price) as sale_money,         count(distinct sd.salecode) as sale_count       from sale s, salede sd       where s.branchcode = sd.branchcode         and s.pos_no = sd.pos_no         and s.salecode = sd.salecode         and s.cancel_flag = '0'         and sd.salediv_flag <> '4'         and s.sale_date between :fromDate and :toDate       group by s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode      union all       select s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode,         sum(sd.ea) as sale_ea, sum(sd.ea * sd.dc_price) as sale_money,         count(distinct sd.salecode) as sale_count       from tsale s, tsalede sd        where s.branchcode = sd.branchcode          and s.pos_no = sd.pos_no          and s.salecode = sd.salecode          and s.cancel_flag = '0'          and sd.salediv_flag <> '4'          and s.sale_date between :fromDate and :toDate       group by s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode      ) "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "where branchcode = :branchCode "
+        },
+        {
+          "sql": "group by sale_date, substr(sale_time,1,2) "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select substr(sale_time,1,2) as sale_time,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '1' then sale_ea else 0 end) as quty0,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '2' then sale_ea else 0 end) as quty1,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '3' then sale_ea else 0 end) as quty2,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '4' then sale_ea else 0 end) as quty3,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '5' then sale_ea else 0 end) as quty4,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '6' then sale_ea else 0 end) as quty5,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '7' then sale_ea else 0 end) as quty6,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '1' then sale_money else 0 end) as money0,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '2' then sale_money else 0 end) as money1,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '3' then sale_money else 0 end) as money2,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '4' then sale_money else 0 end) as money3,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '5' then sale_money else 0 end) as money4,   sum(case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '6' then sale_money else 0 end) as money5,   sum(case when to_Char(To_date(sale_date,'YYYY-MM-DD'),'D') = '7' then sale_money else 0 end) as money6,   case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '1' then sum(sale_count) else 0 end as mem0,   case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '2' then sum(sale_count) else 0 end as mem1,   case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '3' then sum(sale_count) else 0 end as mem2,   case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '4' then sum(sale_count) else 0 end as mem3,   case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '5' then sum(sale_count) else 0 end as mem4,   case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '6' then sum(sale_count) else 0 end as mem5,   case when to_char(to_date(sale_date,'YYYY-MM-DD'),'D') = '7' then sum(sale_count) else 0 end as mem6 from (select s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode,         sum(sd.ea) as sale_ea, sum(sd.ea * sd.dc_price) as sale_money,         count(distinct sd.salecode) as sale_count       from sale s, salede sd       where s.branchcode = sd.branchcode         and s.pos_no = sd.pos_no         and s.salecode = sd.salecode         and s.cancel_flag = '0'         and sd.salediv_flag <> '4'         and s.sale_date between :fromDate and :toDate       group by s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode      union all       select s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode,         sum(sd.ea) as sale_ea, sum(sd.ea * sd.dc_price) as sale_money,         count(distinct sd.salecode) as sale_count       from tsale s, tsalede sd        where s.branchcode = sd.branchcode          and s.pos_no = sd.pos_no          and s.salecode = sd.salecode          and s.cancel_flag = '0'          and sd.salediv_flag <> '4'          and s.sale_date between :fromDate and :toDate       group by s.branchcode, s.sale_date, s.pos_no, s.sale_time, s.salecode      ) "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "where branchcode = :branchCode "
+        },
+        {
+          "sql": "group by sale_date, substr(sale_time,1,2) "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "sale",
+        "salede",
+        "tsale",
+        "tsalede"
+      ],
+      "grid": "grdMain",
+      "moreGrids": [
+        "grdSummary"
+      ]
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdSummary"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report586"
+    ]
+  },
+  "warnings": [
+    "grdMain: 값을 찾지 못한 열 1(항목)"
+  ]
+}
