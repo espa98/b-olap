@@ -530,6 +530,74 @@ export const locationColumns: Column[] = [
   c('share_change', '증감', 'code', 60, { group: '판매비' }),
 ];
 
+// ── 회원 (1단계 7번 묶음) ──
+export const AGE_BANDS = ['20세 미만', '20대', '30대', '40대', '50대', '60대', '70세 이상', '기타'];
+export const slipColumns: Column[] = [
+  rowno, c('sale_date', '판매일자', 'code', 100), money('dc_money', '판매금액', undefined, 110), c('kind', '구분', 'code', 60), money('saved', '적립금액'),
+  money('used', '사용적립금'), c('branchname', '판매지점', 'text', 90), c('pos_no', 'POS번호', 'code', 80), c('salecode', '영수증번호', 'code', 130),
+  c('sale_time', '판매시간', 'code', 90), c('empname', '담당자', 'text', 90),
+];
+export const slipLineColumns: Column[] = [
+  rowno, c('pubname', '출판사명', 'text', 130), c('goodsname', '도서명', 'text', 240), c('writer', '저자명', 'text', 100), c('price', '정가', 'money', 80),
+  c('dc_price', '판매가', 'money', 80), qty('ea', '수량', 60), money('sale_money', '판매금액'), money('discount', '할인금액'), c('note', '구분', 'code', 60),
+];
+const memberHead: Column[] = [rowno, c('name', '회원명', 'text', 90), c('mem_no', '회원번호', 'code', 100), c('level', '구분', 'code', 80)];
+const phoneColumns: Column[] = [c('tel', '전화번호', 'code', 120), c('hp', '모바일', 'code', 120)];
+export const memberListColumns: Column[] = [
+  ...memberHead, money('dc_money', '판매금액', undefined, 110), money('saved', '적립금액'), money('used', '사용적립금'), money('point', '현재적립금'), ...phoneColumns,
+];
+export const savingsColumns: Column[] = [
+  ...memberHead, money('point', '현재적립금'), money('period_money', '기간판매금액', undefined, 110), money('total_money', '누적판매금액', undefined, 120),
+  money('saved', '누적적립금액'), money('used', '누적사용적립금', undefined, 110), ...phoneColumns,
+];
+
+/** 등급별 고객수와 판매금액. `general`은 원본 화면에 따라 "패밀리" 또는 "일반" */
+const LEVEL_KEYS = (general: string): [string, string][] => [['plat', '플래티넘'], ['prime', '프라임'], ['general', general], ['member', '회원계']];
+const pointColumns: Column[] = [money('saved', '적립금액', '적립금현황'), money('used', '사용적립금', '적립금현황')];
+const countShare = (field: string, num: string, den: string, group: string) =>
+  c(field, '(%)', 'percent', 70, { group, total: (t) => ratio(Number(t[num]), Number(t[den])) });
+/** uBM193(일), 194(월·일) */
+export function memberTrendColumns(header: string, general: string): Column[] {
+  const [count, amount_] = ['고객현황 / 명', '판매현황 / 금액'];
+  return [
+    c('sale_date', header, 'text', 100),
+    c('sale_count', '전체', 'qty', 70, { group: count, ...sum }),
+    ...LEVEL_KEYS(general).map(([k, name]) => c(`${k}_count`, name, 'qty', 70, { group: count, ...sum })),
+    countShare('count_share', 'member_count', 'sale_count', count),
+    money('money', '전체', amount_), ...LEVEL_KEYS(general).map(([k, name]) => money(`${k}_money`, name, amount_)),
+    countShare('money_share', 'member_money', 'money', amount_),
+    ...pointColumns,
+  ];
+}
+/** uBM196: (%)는 비회원을 포함한 전체에 대한 비율이라 더해서 합계를 낸다 */
+export const ageColumns: Column[] = [
+  c('band', '연령', 'text', 100),
+  ...(['count', 'money'] as const).flatMap((kind) => {
+    const group = kind === 'count' ? '고객현황 / 명' : '판매현황 / 금액';
+    return LEVEL_KEYS('일반').flatMap(([k, name]) => [
+      c(`${k}_${kind}`, name, kind === 'count' ? 'qty' : 'money', kind === 'count' ? 80 : 110, { group, ...sum }),
+      c(`${k}_${kind}_share`, '(%)', 'percent', 70, { group, ...sum }),
+    ]);
+  }),
+  ...pointColumns,
+];
+/** uBM197: (%)는 그 요일의 전체에 대한 비율 */
+export const weekdayMemberColumns: Column[] = [
+  c('weekday', '요일', 'text', 90),
+  ...(['count', 'money'] as const).flatMap((kind) => {
+    const group = kind === 'count' ? '고객현황 / 명' : '판매현황 / 금액';
+    const whole = kind === 'count' ? 'sale_count' : 'money';
+    return [
+      c(whole, '전체', kind === 'count' ? 'qty' : 'money', kind === 'count' ? 70 : 110, { group, ...sum }),
+      ...LEVEL_KEYS('일반').flatMap(([k, name]) => [
+        c(`${k}_${kind}`, name, kind === 'count' ? 'qty' : 'money', kind === 'count' ? 70 : 110, { group, ...sum }),
+        countShare(`${k}_${kind}_share`, `${k}_${kind}`, whole, group),
+      ]),
+    ];
+  }),
+  ...pointColumns,
+];
+
 /** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
 export const isAllKind = (k: { kind: string; name: string }) => k.kind === '0' || k.name.trim() === '전체';
 /** 서버로 보내는 구분 값. 서버는 '0'이면 구분 조건을 붙이지 않는다 */
@@ -617,6 +685,13 @@ export const SCREENS = {
   bm595: { progId: '4515', title: '베스트거래현황-매입처별' },
   bm596: { progId: '4516', title: '베스트거래현황-출판사별' },
   bm597: { progId: '4517', title: '베스트거래현황-반품현황' },
+  bm191: { progId: '1091', title: '회원별 판매현황' },
+  bm192: { progId: '1092', title: '기간별 회원현황' },
+  bm193: { progId: '1093', title: '일별 회원현황' },
+  bm194: { progId: '1094', title: '월별 회원현황' },
+  bm195: { progId: '1095', title: '회원 적립현황' },
+  bm196: { progId: '1096', title: '연령별 회원현황' },
+  bm197: { progId: '1097', title: '요일별 회원현황' },
   bm153: { progId: '4103', title: '분류별 판매현황' },
   bm154: { progId: '4104', title: '분류별 상세현황' },
   bm155: { progId: '4105', title: '도서별 판매현황' },
@@ -639,7 +714,7 @@ export const SCREENS = {
   bm995: { progId: '9905', title: '매출실적 월보' },
 } as const;
 /** 메뉴 묶음: 프로그램 번호 앞 두 자리 */
-export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : /^(45|66|99)/.test(progId) ? '분석관리' : '판매관리');
+export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : /^(45|66|99|109)/.test(progId) ? '분석관리' : '판매관리');
 export type ScreenId = keyof typeof SCREENS;
 export const ALL_BRANCHES = '200';
 

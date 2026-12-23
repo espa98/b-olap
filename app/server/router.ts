@@ -36,6 +36,14 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm595: { duckdb: false },
   bm596: { duckdb: false },
   bm597: { duckdb: false, split: true },
+  // 회원 화면: 회원 테이블은 적재하지 않는다(결정 2026-12-23)
+  bm191: { duckdb: false },
+  bm192: { duckdb: false },
+  bm193: { duckdb: false },
+  bm194: { duckdb: false },
+  bm195: { duckdb: false },
+  bm196: { duckdb: false },
+  bm197: { duckdb: false },
   bm153: { duckdb: false, split: true },
   // 판매만 저장소를 쓴다. 현재고·진열위치·매입·반품은 날짜 조건 이름이 달라 업무 DB에서 읽는다
   bm154: { duckdb: false, split: true },

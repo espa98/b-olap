@@ -66,10 +66,10 @@ export function sampleSetup(today = new Date()) {
     await run(`create table locate_base (branchcode varchar, locate_code varchar, stand_info varchar, section_code varchar, stand_code varchar, layer_no varchar, layer_sort varchar, layer_name varchar)`);
     await insert('locate_base', [['201', 'A01', '샘플서가 A-1', 'A', '01', '1', '1', '문학'], ['201', 'A02', '샘플서가 A-2', 'A', '02', '1', '2', '경제'], ['201', 'B01', '샘플평대 B-1', 'B', '01', '2', '1', '평대'], ['202', 'B01', '샘플평대 C-1', 'B', '01', '1', '1', '평대']]);
 
-    await run(`create table membermanage (mem_no varchar, name varchar, tel varchar, hp varchar, birth varchar)`);
+    await run(`create table membermanage (mem_no varchar, name varchar, tel varchar, hp varchar, birth varchar, div varchar, point integer, reg_date varchar)`);
     await insert(
       'membermanage',
-      Array.from({ length: 30 }, (_, i) => [`M${String(i + 1).padStart(5, '0')}`, `가상회원${i + 1}`, tel(i, 9000), `010-0000-${String(i + 1).padStart(4, '0')}`, `19${String(60 + i)}0101`]),
+      Array.from({ length: 30 }, (_, i) => [`M${String(i + 1).padStart(5, '0')}`, `가상회원${i + 1}`, tel(i, 9000), `010-0000-${String(i + 1).padStart(4, '0')}`, `19${String(60 + i)}0101`, String(i % 3), 1000 * i, '20200101']),
     );
 
     await run(`create table goods (goodscode varchar, barcode varchar, name varchar, pubcode varchar, writer varchar, price integer, book_or_not varchar, oncate1_code varchar, oncate2_code varchar)`);
@@ -124,7 +124,7 @@ export function sampleSetup(today = new Date()) {
           money.receive_money = dc * count2;
           money[i % 3 === 0 ? 'cash_money' : i % 3 === 1 ? 'card_money' : 'easypay_money'] = dc * count2;
           (back < 60 ? sales : oldSales).push([branch, pos, salecode, ymd(day), `${String(9 + (i % 14)).padStart(2, '0')}${String(i).padStart(2, '0')}00`,
-            flag === '4' ? '1' : '0', i % 7 === 0 ? 'M00001' : '', 'S0001', ...SALE_MONEY.map((c) => money[c])]);
+            flag === '4' ? '1' : '0', i % 7 === 0 ? 'M00001' : i % 11 === 3 ? 'M00002' : i % 13 === 5 ? 'M00003' : '', 'S0001', ...SALE_MONEY.map((c) => money[c])]);
         }
       }
     }
@@ -185,6 +185,21 @@ export function sampleSetup(today = new Date()) {
     await insert('intrade', [['I1', '201', '202', ymd(today), ymd(today)]]);
     await insert('intradede', goods.map((g) => ['I1', g.code, 3]));
 
+    // 적립금: 0 적립, 1 사용, 2 추가, 4 조정, 9 기타 추가. 오늘부터 열흘
+    const points: (string | number)[][] = [];
+    for (let back = 0; back < 10; back++) {
+      const day = new Date(today);
+      day.setDate(day.getDate() - back);
+      for (const [j, use] of ['0', '1', '2', '4', '9'].entries()) {
+        points.push([`M0000${1 + ((back + j) % 3)}`, ymd(day), `12${String(j).padStart(2, '0')}00`, '201', '20111', `${ymd(day)}P${j}`, 'S0001', use, 100 * (j + 1)]);
+      }
+    }
+    for (const table of ['accumulation', 'taccumulation']) {
+      await run(`create table ${table} (mem_no varchar, write_date varchar, write_time varchar, branchcode varchar, pos_no varchar, salecode varchar,
+                 emp_no varchar, save_or_use varchar, lay integer)`);
+    }
+    await insert('accumulation', points);
+
     await run(`create table offer_plan (branchcode varchar, special_flag varchar, kind_flag varchar, year varchar, month varchar, plan_money integer)`);
     await insert('offer_plan', ['201', '202'].flatMap((branch) => ['1', '2'].flatMap((special) => ['1', '2', '3', '4'].flatMap((kind) =>
       Array.from({ length: 12 }, (_, m) => [branch, special, kind, String(today.getFullYear()), String(m + 1).padStart(2, '0'), 100000 * Number(kind)])))));
@@ -213,7 +228,7 @@ export function sampleSetup(today = new Date()) {
     ]);
 
     await run(`create table programlist (prog_id varchar, name varchar)`);
-    await insert('programlist', [['4101', 'BM151'], ['4102', 'BM152'], ['4112', 'BM654'], ['4117', 'BM661'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191'], ['4116', 'BM660'], ['4201', 'BM551'], ['4401', 'BM571'], ['4403', 'BM573'], ['4520', 'BM560'], ['4521', 'BM561'], ['4202', 'BM552'], ['4203', 'BM553'], ['4204', 'BM554'], ['4205', 'BM555'], ['4206', 'BM556'], ['4207', 'BM557'], ['4208', 'BM558'], ['4209', 'BM559'], ['4402', 'BM572'], ['4404', 'BM574'], ['4405', 'BM575'], ['6601', 'BM1011'], ['6602', 'BM1012'], ['6603', 'BM1013'], ['6604', 'BM1014'], ['6605', 'BM1015'], ['6606', 'BM1016'], ['6613', 'BM1023'], ['4501', 'BM581'], ['4518', 'BM598'], ['4509', 'BM589'], ['4513', 'BM593'], ['4514', 'BM594'], ['4515', 'BM595'], ['4516', 'BM596'], ['4517', 'BM597'], ['4103', 'BM153'], ['4104', 'BM154'], ['4105', 'BM155'], ['4504', 'BM584'], ['4505', 'BM585'], ['4522', 'BM562'], ['4502', 'BM582'], ['4503', 'BM583'], ['4512', 'BM592'], ['4536', 'BM563'], ['4511', 'BM591'], ['4506', 'BM586'], ['4507', 'BM587'], ['4508', 'BM588'], ['9908', 'BM998'], ['9906', 'BM996'], ['9907', 'BM997'], ['9902', 'BM992'], ['9904', 'BM994'], ['9905', 'BM995']]);
+    await insert('programlist', [['4101', 'BM151'], ['4102', 'BM152'], ['4112', 'BM654'], ['4117', 'BM661'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191'], ['4116', 'BM660'], ['4201', 'BM551'], ['4401', 'BM571'], ['4403', 'BM573'], ['4520', 'BM560'], ['4521', 'BM561'], ['4202', 'BM552'], ['4203', 'BM553'], ['4204', 'BM554'], ['4205', 'BM555'], ['4206', 'BM556'], ['4207', 'BM557'], ['4208', 'BM558'], ['4209', 'BM559'], ['4402', 'BM572'], ['4404', 'BM574'], ['4405', 'BM575'], ['6601', 'BM1011'], ['6602', 'BM1012'], ['6603', 'BM1013'], ['6604', 'BM1014'], ['6605', 'BM1015'], ['6606', 'BM1016'], ['6613', 'BM1023'], ['4501', 'BM581'], ['4518', 'BM598'], ['4509', 'BM589'], ['4513', 'BM593'], ['4514', 'BM594'], ['4515', 'BM595'], ['4516', 'BM596'], ['4517', 'BM597'], ['1092', 'BM192'], ['1093', 'BM193'], ['1094', 'BM194'], ['1095', 'BM195'], ['1096', 'BM196'], ['1097', 'BM197'], ['4103', 'BM153'], ['4104', 'BM154'], ['4105', 'BM155'], ['4504', 'BM584'], ['4505', 'BM585'], ['4522', 'BM562'], ['4502', 'BM582'], ['4503', 'BM583'], ['4512', 'BM592'], ['4536', 'BM563'], ['4511', 'BM591'], ['4506', 'BM586'], ['4507', 'BM587'], ['4508', 'BM588'], ['9908', 'BM998'], ['9906', 'BM996'], ['9907', 'BM997'], ['9902', 'BM992'], ['9904', 'BM994'], ['9905', 'BM995']]);
 
     // staff는 4111(매입처별 판매현황 II) 차단
     await run(`create table "right" (emp_no varchar, prog_id varchar, access_flag varchar)`);
@@ -223,7 +238,7 @@ export function sampleSetup(today = new Date()) {
     }
     rights.push(['S0001', '1091', '0']); // 회원 조회 권한은 본사 계정에만
     // 전표·정산 화면은 본사 계정에만
-    for (const prog of ['4116', '4201', '4401', '4403', '4520', '4521', '4202', '4203', '4204', '4205', '4206', '4207', '4208', '4209', '4402', '4404', '4405', '6601', '6602', '6603', '6604', '6605', '6606', '6613', '4501', '4518', '4509', '4513', '4514', '4515', '4516', '4517', '4103', '4104', '4105', '4504', '4505', '4522', '4502', '4503', '4512', '4536', '4511', '4506', '4507', '4508', '9908', '9906', '9907', '9902', '9904', '9905']) rights.push(['S0001', prog, '0']);
+    for (const prog of ['4116', '4201', '4401', '4403', '4520', '4521', '4202', '4203', '4204', '4205', '4206', '4207', '4208', '4209', '4402', '4404', '4405', '6601', '6602', '6603', '6604', '6605', '6606', '6613', '4501', '4518', '4509', '4513', '4514', '4515', '4516', '4517', '1092', '1093', '1094', '1095', '1096', '1097', '4103', '4104', '4105', '4504', '4505', '4522', '4502', '4503', '4512', '4536', '4511', '4506', '4507', '4508', '9908', '9906', '9907', '9902', '9904', '9905']) rights.push(['S0001', prog, '0']);
     await insert('"right"', rights);
   };
 }

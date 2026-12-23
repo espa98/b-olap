@@ -53,9 +53,9 @@ export function Layout(props: {
   );
 }
 
-export function useSearch(screen: Id) {
+export function useSearch(path: string) {
   const [search, setSearch] = useState<Search | null>(null);
-  const report = useReport(screen, search?.params ?? null, search?.run);
+  const report = useReport(path, search?.params ?? null, search?.run);
   const start = (params: Record<string, string>, label: string) => setSearch((s) => ({ params, label, run: (s?.run ?? 0) + 1 }));
   return { search, report, start };
 }
