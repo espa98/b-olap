@@ -88,7 +88,8 @@ export function StatusLine({ result, error, count, children }: { result?: QueryR
         <>
           <span>{count.toLocaleString('ko-KR')}건</span>
           <span className="text-gray-600">
-            ● {result.meta.source === 'duckdb' ? `저장소 ${dashed(result.meta.asOf!)} 24:00 기준` : '실시간'} ·{' '}
+            ● {result.meta.source === 'duckdb' ? `저장소 ${dashed(result.meta.asOf!)} 24:00 기준`
+              : result.meta.source === 'split' ? `혼합(${dashed(result.meta.asOf!)}까지 저장소 + 이후 실시간)` : '실시간'} ·{' '}
             {new Date(result.meta.queriedAt).toLocaleString('ko-KR')} 조회
           </span>
           {result.meta.sample && <span className="text-orange-700">샘플 데이터(실제 자료 아님)</span>}

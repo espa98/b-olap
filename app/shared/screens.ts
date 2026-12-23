@@ -594,6 +594,6 @@ export interface Me {
 
 export interface QueryResult<T = Row> {
   rows: T[];
-  /** live: 업무 DB(샘플 모드에서는 샘플 원천), duckdb: 저장소(asOf일 24:00 기준) */
-  meta: { source: 'live' | 'duckdb'; asOf?: string; sample: boolean; queriedAt: string };
+  /** live: 업무 DB(샘플 모드에서는 샘플 원천), duckdb: 저장소(asOf일 24:00 기준), split: asOf까지 저장소 + 이후 업무 DB */
+  meta: { source: 'live' | 'duckdb' | 'split'; asOf?: string; sample: boolean; queriedAt: string };
 }

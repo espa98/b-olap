@@ -1,10 +1,15 @@
 // 조회 라우팅(계획서 6.4): 기간이 저장소 기준일 이전에서 끝나면 DuckDB, 그 뒤가 들어가면 업무 DB
 import type { ScreenId } from '../shared/screens.ts';
-import type { DataSource } from './db/source.ts';
+import type { DataSource, Params } from './db/source.ts';
 import type { Warehouse } from './etl/warehouse.ts';
 
-/** 화면별 설정. 현재고·주문처럼 당일 상태가 필요한 화면은 false */
-export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean }> = {
+/**
+ * 화면별 설정. 현재고·주문처럼 당일 상태가 필요한 화면은 둘 다 false.
+ * duckdb: 기간이 저장소 기준일 안에서 끝나면 저장소, 아니면 업무 DB.
+ * split: 조회문마다 기준일까지는 저장소, 그 뒤는 업무 DB에서 읽어 이어 붙인다(FR-QRY-05).
+ *        조회 결과를 키별로 더해 합치는 화면에만 켠다
+ */
+export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean }> = {
   bm151: { duckdb: true },
   bm152: { duckdb: true },
   bm651: { duckdb: true },
@@ -17,35 +22,35 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean }> = {
   bm573: { duckdb: false },
   bm560: { duckdb: false },
   bm561: { duckdb: false },
-  bm1011: { duckdb: false },
-  bm1012: { duckdb: false },
-  bm1013: { duckdb: false },
-  bm1014: { duckdb: false },
-  bm1015: { duckdb: false },
-  bm1016: { duckdb: false },
-  bm1023: { duckdb: false },
-  bm581: { duckdb: false },
-  bm589: { duckdb: false },
-  bm593: { duckdb: false },
-  bm594: { duckdb: false },
+  bm1011: { duckdb: false, split: true },
+  bm1012: { duckdb: false, split: true },
+  bm1013: { duckdb: false, split: true },
+  bm1014: { duckdb: false, split: true },
+  bm1015: { duckdb: false, split: true },
+  bm1016: { duckdb: false, split: true },
+  bm1023: { duckdb: false, split: true },
+  bm581: { duckdb: false, split: true },
+  bm589: { duckdb: false, split: true },
+  bm593: { duckdb: false, split: true },
+  bm594: { duckdb: false, split: true },
   bm595: { duckdb: false },
   bm596: { duckdb: false },
-  bm597: { duckdb: false },
-  bm582: { duckdb: false },
-  bm583: { duckdb: false },
-  bm592: { duckdb: false },
-  bm563: { duckdb: false },
-  bm591: { duckdb: false },
-  bm586: { duckdb: false },
-  bm587: { duckdb: false },
-  bm588: { duckdb: false },
-  bm998: { duckdb: false },
-  bm996: { duckdb: false },
-  bm997: { duckdb: false },
-  bm992: { duckdb: false },
-  bm994: { duckdb: false },
-  bm995: { duckdb: false },
-  bm598: { duckdb: false },
+  bm597: { duckdb: false, split: true },
+  bm582: { duckdb: false, split: true },
+  bm583: { duckdb: false, split: true },
+  bm592: { duckdb: false, split: true },
+  bm563: { duckdb: false, split: true },
+  bm591: { duckdb: false, split: true },
+  bm586: { duckdb: false, split: true },
+  bm587: { duckdb: false, split: true },
+  bm588: { duckdb: false, split: true },
+  bm998: { duckdb: false, split: true },
+  bm996: { duckdb: false, split: true },
+  bm997: { duckdb: false, split: true },
+  bm992: { duckdb: false, split: true },
+  bm994: { duckdb: false, split: true },
+  bm995: { duckdb: false, split: true },
+  bm598: { duckdb: false, split: true },
   bm552: { duckdb: false },
   bm553: { duckdb: false },
   bm554: { duckdb: false },
@@ -59,20 +64,73 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean }> = {
   bm575: { duckdb: false },
 };
 
+const dayAfter = (ymd: string) =>
+  new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8) + 1)).toISOString().slice(0, 10).replaceAll('-', '');
+
+/**
+ * 당일분처럼 짧은 구간은 지점 목록 조건을 붙여 (지점, 일자) 색인을 타게 한다. 개발DB에서 전 지점 당일 조회가
+ * 6초(전체 읽기)에서 0.1초 아래로 줄었다. 긴 구간에는 붙이지 않는다(색인이 전체 읽기보다 느리다).
+ * `branch`를 이미 조인한 조회에도 붙이지 않는다: 조인만으로 색인을 타고, 조건을 더하면 7초로 늘었다
+ */
+export const useBranchIndex = (sql: string) =>
+  /\bjoin branch\b/.test(sql) ? sql : sql.replace(/\b(\w+)\.sale_date between :fromDate/g, '$1.branchcode in (select branchcode from branch) and $&');
+const SHORT_DAYS = 31;
+const daysBetween = (from: string, to: string) => {
+  const time = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+  return (time(to) - time(from)) / 86_400_000 + 1;
+};
+
+/**
+ * `:fromDate`~`:toDate` 조회를 기준일에서 나눈다. 두 결과는 **이어 붙이기만** 하므로 호출한 쪽에서 같은 키를 더해야 한다.
+ * 날짜 조건이 없는 조회(이름·목표 등)는 업무 DB
+ */
+export function splitSource(live: DataSource, stored: DataSource, asOf: string) {
+  const used = { stored: false, live: false };
+  const fromLive = (sql: string, params: Params) => {
+    used.live = true;
+    const short = daysBetween(String(params.fromDate), String(params.toDate)) <= SHORT_DAYS;
+    return live.query(short ? useBranchIndex(sql) : sql, params);
+  };
+  const fromStored = (sql: string, params: Params) => {
+    used.stored = true;
+    return stored.query(sql, params);
+  };
+  const source: DataSource = {
+    ...live,
+    async query(sql, params) {
+      const { fromDate, toDate } = params ?? {};
+      if (!/:fromDate\b/.test(sql) || !fromDate || !toDate) return live.query(sql, params);
+      if (String(toDate) <= asOf) return fromStored(sql, params!);
+      if (String(fromDate) > asOf) return fromLive(sql, params!);
+      const [old, recent] = await Promise.all([
+        fromStored(sql, { ...params, toDate: asOf }),
+        fromLive(sql, { ...params, fromDate: dayAfter(asOf) }),
+      ]);
+      return [...old, ...recent];
+    },
+  };
+  /** 실제로 읽은 곳 */
+  const origin = () => (used.stored ? (used.live ? 'split' : 'duckdb') : 'live') as 'split' | 'duckdb' | 'live';
+  return { source, origin };
+}
+
 export async function route(
   screen: ScreenId,
-  params: { to: string },
+  params: { to?: string },
   live: DataSource,
   warehouse: Warehouse | undefined,
   log: { warn(obj: unknown, message: string): void },
-): Promise<{ source: DataSource; asOf?: string }> {
-  if (!SCREEN_ROUTING[screen].duckdb || !warehouse) return { source: live };
+): Promise<{ source: DataSource; asOf?: string; origin: () => 'split' | 'duckdb' | 'live' }> {
+  const direct = { source: live, origin: () => 'live' as const };
+  const { duckdb, split } = SCREEN_ROUTING[screen];
+  if ((!duckdb && !split) || !warehouse) return direct;
   try {
     const stored = await warehouse.current();
     // 적재가 실패해 기준일이 오래되면 그만큼 업무 DB로 가는 조회가 늘어난다
-    if (stored && params.to <= stored.asOf) return stored;
+    if (stored && split && stored.complete) return { ...splitSource(live, stored.source, stored.asOf), asOf: stored.asOf };
+    if (stored && duckdb && params.to! <= stored.asOf) return { source: stored.source, asOf: stored.asOf, origin: () => 'duckdb' };
   } catch (error) {
     log.warn(error, '저장소를 열 수 없어 업무 DB에서 조회합니다');
   }
-  return { source: live };
+  return direct;
 }

@@ -3,9 +3,11 @@ import { join } from 'node:path';
 import { DuckDBInstance } from '@duckdb/node-api';
 import { duckQuery, type DataSource } from '../db/source.ts';
 import { readManifest, type Manifest } from './load.ts';
+import { TABLES } from './tables.ts';
 
 export interface Warehouse {
-  current(): Promise<{ source: DataSource; asOf: string } | null>;
+  /** complete: 지금 코드의 적재 컬럼을 모두 가진 파일 */
+  current(): Promise<{ source: DataSource; asOf: string; complete: boolean } | null>;
   close(): void;
 }
 
@@ -52,7 +54,9 @@ export function openWarehouse(dir: string): Warehouse {
           .finally(() => (opening = undefined));
         await opening;
       }
-      return { source: now!.source, asOf: now!.manifest.asOf };
+      const { columns } = now!.manifest;
+      const complete = TABLES.every((t) => Object.keys(t.columns).every((c) => columns?.[t.name]?.includes(c)));
+      return { source: now!.source, asOf: now!.manifest.asOf, complete };
     },
     close() {
       previous?.close();

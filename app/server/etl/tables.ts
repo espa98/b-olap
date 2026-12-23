@@ -1,4 +1,4 @@
-// 적재 대상(FR-ETL-01). 시범 화면이 읽는 테이블만 있다. 화면을 늘릴 때 계획서 6.2를 따라 더한다.
+// 적재 대상(FR-ETL-01). 저장소를 읽는 화면의 테이블만 있다. 화면을 늘릴 때 계획서 6.2를 따라 더한다.
 // 컬럼 타입은 추정이며 개발DB를 받으면 실제 정의와 맞춘다.
 
 export type ColumnType = 'text' | 'int' | 'money' | 'rate';
@@ -23,23 +23,54 @@ const saleDetail = {
   columns: {
     branchcode: 'text', sale_date: 'text', goodscode: 'text', bizcode: 'text', ea: 'int', price: 'money',
     dc_price: 'money', buy_rate: 'rate', sale_money: 'money', salediv_flag: 'text', buydiv_flag: 'text',
+    vat_flag: 'text', pos_no: 'text', salecode: 'text',
   } as Record<string, ColumnType>,
   dateColumn: 'sale_date',
   branchColumn: 'branchcode',
   sums: ['ea', 'price', 'dc_price', 'sale_money'],
 };
 
+/** 전표의 결제 금액. 영업분석(결재방법별)이 읽는다 */
+const PAYMENT_COLUMNS = ['dc_money', 'return_money', ...['cash', 'card', 'easypay', 'coupon', 'exchange', 'mileage', 'coupon1', 'coupon2']
+  .flatMap((c) => [`${c}_money`, `${c}_repay`])];
+const saleSlip = {
+  columns: {
+    branchcode: 'text', pos_no: 'text', salecode: 'text', sale_date: 'text', sale_time: 'text', cancel_flag: 'text',
+    ...Object.fromEntries(PAYMENT_COLUMNS.map((c) => [c, 'money'])),
+  } as Record<string, ColumnType>,
+  dateColumn: 'sale_date',
+  branchColumn: 'branchcode',
+  sums: ['dc_money', 'cash_money', 'card_money'],
+};
+
 export const TABLES: TableConfig[] = [
-  { name: 'branch', mode: 'full', columns: { branchcode: 'text', name: 'text', nickname: 'text', display_flag: 'text' } },
+  { name: 'branch', mode: 'full', columns: { branchcode: 'text', name: 'text', nickname: 'text', display_flag: 'text', biz_kind: 'text' } },
   { name: 'branch_kind', mode: 'full', columns: { kind: 'text', kindname: 'text' } },
-  { name: 'biz', mode: 'full', columns: { bizcode: 'text', name: 'text' } },
+  { name: 'biz', mode: 'full', columns: { bizcode: 'text', name: 'text', biz_style: 'text' } },
   { name: 'pub', mode: 'full', columns: { pubcode: 'text', name: 'text' } },
   {
     name: 'goods', mode: 'full',
-    columns: { goodscode: 'text', barcode: 'text', name: 'text', pubcode: 'text', writer: 'text', price: 'money', book_or_not: 'text' },
+    columns: {
+      goodscode: 'text', barcode: 'text', name: 'text', pubcode: 'text', writer: 'text', price: 'money', book_or_not: 'text',
+      oncate1_code: 'text', oncate2_code: 'text',
+    },
   },
   { name: 'salede', mode: 'full', ...saleDetail },
   { name: 'tsalede', mode: 'archive', ...saleDetail },
+  { name: 'sale', mode: 'full', ...saleSlip },
+  { name: 'tsale', mode: 'archive', ...saleSlip },
+  // 특판: 건수가 적어 매일 전부 받는다
+  {
+    name: 'delivery', mode: 'full', dateColumn: 'complete_date', branchColumn: 'branchcode',
+    columns: { branchcode: 'text', deli_no: 'text', bizcode: 'text', state_flag: 'text', complete_date: 'text' },
+  },
+  {
+    name: 'deliveryde', mode: 'full', sums: ['deli_ea', 'price', 'offercost'],
+    columns: {
+      branchcode: 'text', deli_no: 'text', deli_index: 'int', goodscode: 'text', price: 'money', offercost: 'money', deli_ea: 'int',
+      bizcode: 'text', buyrate: 'rate', buydiv_flag: 'text', vat_flag: 'text',
+    },
+  },
 ];
 
 /** 현재 ∪ 이전 자료 뷰 (FR-ETL-05) */

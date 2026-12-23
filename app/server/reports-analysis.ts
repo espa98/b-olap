@@ -433,15 +433,34 @@ function best(screen: 'bm595' | 'bm596'): Report {
 }
 
 // ── 반품현황 (uBM597) ──
+const RETURN_KEYS = ['goodsname', 'pubname', 'writer', 'price', 'dc_price'];
+/** 같은 상품 줄을 합치고 도서명·출판사·저자·정가·판매가 순으로. 분할 조회는 같은 줄이 두 번 온다 */
+function mergeReturns(rows: Row[]): Row[] {
+  const out = new Map<string, Row>();
+  for (const r of rows) {
+    const key = JSON.stringify(RETURN_KEYS.map((k) => r[k]));
+    const seen = out.get(key);
+    out.set(key, seen ? { ...seen, ea: n(seen.ea) + n(r.ea), amount: n(seen.amount) + n(r.amount) } : r);
+  }
+  const compare = (a: Row, b: Row) => {
+    for (const k of RETURN_KEYS) {
+      const [x, y] = [a[k] ?? '', b[k] ?? ''];
+      if (x !== y) return x < y ? -1 : 1;
+    }
+    return 0;
+  };
+  return [...out.values()].sort(compare);
+}
+
 const returns = define('bm597', period({ branch: code }), async (source, user, p) => {
   requireBranch(user, p.branch, { allowAll: true });
   const { cond, params } = where(p, 's.branchcode');
-  return source.query(
+  const rows = await source.query(
     `select g.name as goodsname, p.name as pubname, g.writer, s.price, s.dc_price, -sum(s.ea) as ea, -sum(s.sale_money) as amount
      from ${SALEDE} s left join goods g on g.goodscode = s.goodscode left join pub p on p.pubcode = g.pubcode
      where ${cond}s.salediv_flag = '2' and s.sale_date between :fromDate and :toDate
-     group by g.name, p.name, g.writer, s.price, s.dc_price
-     order by goodsname, pubname, writer, price, dc_price`, params);
+     group by g.name, p.name, g.writer, s.price, s.dc_price`, params);
+  return mergeReturns(rows);
 });
 
 // ── 조회 정의 ──

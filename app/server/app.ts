@@ -136,11 +136,12 @@ export async function buildApp(
       const started = Date.now();
       try {
         requireScreen(user, report.screen);
-        const params = report.params.parse(request.query) as { to: string };
+        const params = report.params.parse(request.query) as { to?: string };
         // 권한은 위에서 업무 DB로 확인했고(DR-ORA-05), 자료 조회만 저장소로 보낼 수 있다
         const target = await route(report.screen, params, source, warehouse, request.log);
         const rows = await report.run(target.source, user, params);
-        const origin = target.asOf ? { source: 'duckdb' as const, asOf: target.asOf } : { source: 'live' as const };
+        const from = target.origin();
+        const origin = from === 'live' ? { source: from } : { source: from, asOf: target.asOf! };
         webdb.audit('query', user.empNo, request.ip, { path, params, ...origin, rows: rows.length, ms: Date.now() - started });
         return { rows, meta: { ...origin, sample: source.kind === 'sample', queriedAt: new Date().toISOString() } };
       } catch (error) {

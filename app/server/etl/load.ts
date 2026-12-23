@@ -13,6 +13,8 @@ export interface Manifest {
   file: string;
   asOf: string;
   builtAt: string;
+  /** 테이블별 컬럼. 화면이 필요한 컬럼이 없는 파일(이전 버전)은 분할 조회에 쓰지 않는다 */
+  columns?: Record<string, string[]>;
 }
 
 export interface RunLog {
@@ -295,9 +297,18 @@ export async function runLoad({ source, dir, job = 'daily', today = new Date(), 
       await local('insert into _meta values (:f)', { f: building.file });
     }
 
+    for (const v of VIEWS) await db.run(`drop view if exists ${v.name}`);
+
     for (const t of tables) {
       const columns = Object.entries(t.columns).map(([n, type]) => `${n} ${SQL_TYPE[type]}`);
-      const existed = (await local('select 1 as x from information_schema.tables where table_name = :t', { t: t.name })).length > 0;
+      const have = (await local('select column_name as c from information_schema.columns where table_name = :t', { t: t.name })).map((r) => String(r.c));
+      // 적재 컬럼이 바뀐 테이블은 버리고 처음부터 받는다
+      const outdated = have.length > 0 && Object.keys(t.columns).some((c) => !have.includes(c));
+      if (outdated) {
+        await db.run(`drop table ${t.name}`);
+        await local('delete from _load where tbl = :t', { t: t.name });
+      }
+      const existed = have.length > 0 && !outdated;
       await db.run(`create table if not exists ${t.name} (${columns.join(', ')})`);
       if (!existed && !building.fresh.includes(t.name)) {
         building.fresh.push(t.name);
@@ -333,7 +344,8 @@ export async function runLoad({ source, dir, job = 'daily', today = new Date(), 
     await db.run('checkpoint');
     close();
 
-    writeJson(join(dir, 'current.json'), { file: building.file, asOf, builtAt: new Date().toISOString() } satisfies Manifest);
+    const columns = Object.fromEntries(tables.map((t) => [t.name, Object.keys(t.columns)]));
+    writeJson(join(dir, 'current.json'), { file: building.file, asOf, builtAt: new Date().toISOString(), columns } satisfies Manifest);
     rmSync(buildingPath, { force: true });
     // 지금 파일과 직전 파일만 남긴다. 서버가 아직 열고 있으면 다음에 지운다
     const keep = new Set([building.file, current?.file]);
