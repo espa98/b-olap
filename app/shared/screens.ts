@@ -14,6 +14,9 @@ export interface Column {
   total?: 'sum' | ((totals: Row) => number);
 }
 
+/** 원가(%) 표시: 0이면 "0"(원본과 같음, 담당자 확인 2026-12-23), 아니면 소수 둘째 자리까지 */
+export const formatPercent = (value: unknown): string => (Number(value) === 0 ? '0' : Number(value).toFixed(2));
+
 /** uBM651 원가(%): 분자나 분모가 0이면 0 */
 export const ratio = (num: number, den: number): number => (num === 0 || den === 0 ? 0 : (num / den) * 100);
 

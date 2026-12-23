@@ -1,7 +1,7 @@
 import { themeQuartz, type ColDef, type ColGroupDef } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useEffect, useMemo, useRef } from 'react';
-import { totals, type Column, type Row } from '../../../shared/screens.ts';
+import { formatPercent, totals, type Column, type Row } from '../../../shared/screens.ts';
 
 const theme = themeQuartz.withParams({ fontSize: 12, rowHeight: 28, headerHeight: 28, columnBorder: true });
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
@@ -14,7 +14,7 @@ function toColDef(c: Column): ColDef<Row> {
   if (c.type === 'qty' || c.type === 'money') {
     return { ...base, cellClass: 'num', valueFormatter: (p) => (p.value == null ? '' : number.format(p.value)) };
   }
-  if (c.type === 'percent') return { ...base, cellClass: 'mid', valueFormatter: (p) => (p.value == null ? '' : Number(p.value).toFixed(2)) };
+  if (c.type === 'percent') return { ...base, cellClass: 'mid', valueFormatter: (p) => (p.value == null ? '' : formatPercent(p.value)) };
   return c.type === 'code' ? { ...base, cellClass: 'mid' } : base;
 }
 

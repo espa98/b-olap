@@ -2,7 +2,7 @@
 import ExcelJS from 'exceljs';
 import { totals, type Column, type Row } from '../../shared/screens.ts';
 
-const numFmt: Partial<Record<Column['type'], string>> = { qty: '#,##0', money: '#,##0', percent: '0.00' };
+const numFmt: Partial<Record<Column['type'], string>> = { qty: '#,##0', money: '#,##0', percent: '0.00;-0.00;0' };
 
 function addData(sheet: ExcelJS.Worksheet, columns: Column[], row: Row, no: number | '', offset = 0) {
   const line = sheet.addRow([]);

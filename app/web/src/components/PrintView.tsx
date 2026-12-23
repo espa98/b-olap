@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { paginate } from '../../../shared/print.ts';
-import type { Column, Row } from '../../../shared/screens.ts';
+import { formatPercent, type Column, type Row } from '../../../shared/screens.ts';
 import { api } from '../api.ts';
 import type { ScreenId } from '../../../shared/screens.ts';
 
@@ -23,7 +23,7 @@ const isAmount = (c: Column) => c.type === 'qty' || c.type === 'money' || c.type
 function cell(c: Column, value: unknown, index: number): string {
   if (c.type === 'rowno') return String(index + 1);
   if (value == null || value === '') return '';
-  if (c.type === 'percent') return Number(value).toFixed(2);
+  if (c.type === 'percent') return formatPercent(value);
   return c.type === 'qty' || c.type === 'money' ? number.format(Number(value)) : String(value);
 }
 
