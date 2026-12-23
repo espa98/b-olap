@@ -208,7 +208,7 @@ function posList(screen: ScreenId): Report {
   return define(screen, z.object({ branch: code }), async (source, user, p) => {
     requireBranch(user, p.branch, { allowAll: true });
     if (p.branch === ALL_BRANCHES) return [];
-    return source.query(`select pos_no, name from posip where pos_no like :branchCode || '%' order by pos_no`, { branchCode: p.branch });
+    return source.query(`select pos_no, name, uni_no from posip where pos_no like :branchCode || '%' order by pos_no`, { branchCode: p.branch });
   });
 }
 

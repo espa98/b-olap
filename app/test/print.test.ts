@@ -29,3 +29,15 @@ test('인쇄: 원가(%)는 소계·누계 금액에서 다시 계산하고, 분�
   assert.equal(zero.subtotal.rate_price, 0);
   assert.equal(zero.subtotal.rate_cost, 0);
 });
+
+test('전표 정산서: 환불이면 환불 금액을, 거스름돈·교환권 발행은 제 값을 쓴다', async () => {
+  const { receiptInfo, receiptNo } = await import('../shared/receipt.ts');
+  assert.equal(receiptNo('U1', '202611280007'), 'U1-261128-0007');
+  const head = { branch: '지점', date: '2026-11-28', pos: '1번포스', uniNo: 'U1' };
+  const sale = { salecode: '202611280007', sale_money: 10000, dc_money: 9000, discount: 1000, cash_money: 10000, return_money: 1000, exchange_repay: 500, card_repay: 0 };
+  const text = receiptInfo(sale, head).flat().join('\n');
+  assert.match(text, /거스름돈 : 1,000 원/);
+  assert.match(text, /교환권 발행 : 500 원/);
+  const back = receiptInfo({ salecode: '202611280008', sale_money: -3000, dc_money: -3000, cash_repay: 3000 }, head).flat().join('\n');
+  assert.match(back, /환불금액 : 3,000 원/);
+});

@@ -140,8 +140,8 @@ export function sampleSetup(today = new Date()) {
 
     await run(`create table branch_branch (kind integer, kindname varchar)`);
     await insert('branch_branch', [[0, '전체'], [1, '샘플직영']]);
-    await run(`create table posip (pos_no varchar, name varchar)`);
-    await insert('posip', BRANCHES.flatMap(([b]) => [[`${b}11`, '1번포스'], [`${b}21`, '2번포스']]));
+    await run(`create table posip (pos_no varchar, name varchar, uni_no varchar)`);
+    await insert('posip', BRANCHES.flatMap(([b]) => [[`${b}11`, '1번포스', `U${b}1`], [`${b}21`, '2번포스', `U${b}2`]]));
 
     await run(`create table sale_cards (branchcode varchar, pos_no varchar, salecode varchar, acceptdate varchar, workflag varchar,
       inputcode varchar, inputname varchar, cardname varchar, salemoney1 integer, salemoney2 integer, salemoney3 integer)`);

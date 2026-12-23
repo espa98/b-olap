@@ -5,6 +5,8 @@ import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { BranchSelect, ConditionBar, dashed, defaultBranch, Field, GridBox, Modal, Period, StatusLine, todayIso, toYmd } from '../components/ui.tsx';
 import { ExcelButton } from '../components/ExcelButton.tsx';
+import { PrintButtons, type PrintDoc } from '../components/PrintView.tsx';
+import { receiptInfo } from '../../../shared/receipt.ts';
 
 type Props = { me: Me; active: boolean };
 type Search = { params: Record<string, string>; label: string; run: number };
@@ -19,6 +21,8 @@ interface Options {
   pos?: 'optional' | 'required';
   noTotals?: boolean;
   noExcel?: boolean;
+  /** 원본에서 인쇄되는 화면. 열은 화면과 같다 */
+  print?: { title: string; summary: PrintDoc['summary']; columns?: Column[] };
   /** 행을 열면 보이는 팝업(uBM553 → 시간대별 판매현황) */
   popup?: (row: Row, search: Search, close: () => void) => React.ReactNode;
 }
@@ -88,6 +92,21 @@ function SimpleScreen({ me, active, ...options }: Props & Options) {
       </GridBox>
       <StatusLine result={report.data} error={report.error} count={rows.length}>
         {options.popup && <button type="button" className="btn" disabled={!selected} onClick={() => setOpen(selected)}>상세현황</button>}
+        {options.print && (
+          <PrintButtons
+            doc={search && rows.length ? {
+              screen: options.screen,
+              title: options.print.title,
+              left: [`조회기간 : ${dashed(search.params.from)} ~ ${dashed(search.params.to)}`],
+              right: [me.branches.find((b) => b.code === search.params.branch)?.name ?? ''],
+              columns: options.print.columns ?? options.columns,
+              rows,
+              condition: search.label,
+              perPage: 24,
+              summary: options.print.summary,
+            } : null}
+          />
+        )}
         {!options.noExcel && (
           <ExcelButton screen={options.screen} rows={rows.length} condition={search?.label ?? ''} name={title} build={(x) => x.gridWorkbook(title, search!.label, options.columns, rows)} />
         )}
@@ -98,14 +117,35 @@ function SimpleScreen({ me, active, ...options }: Props & Options) {
 }
 
 /** 전표 목록(위)과 고른 전표의 상품(아래). uBM554 화면과 uBM553 팝업이 함께 쓴다 */
-function SaleBrowser({ screen, params, condition, children }: { screen: 'bm553' | 'bm554'; params: Record<string, string> | null; condition: string; children?: React.ReactNode }) {
+function SaleBrowser({ me, screen, params, condition }: { me: Me; screen: 'bm553' | 'bm554'; params: Record<string, string> | null; condition: string }) {
   const [picked, setPicked] = useState<Row>();
+  const positions = useReport('bm554/pos', screen === 'bm554' && params ? { branch: params.branch } : null);
   const path = screen === 'bm553' ? 'bm553/sales' : 'bm554';
   const sales = useReport(path, params);
   const rows = sales.data?.rows ?? [];
   const row = picked && rows.includes(picked) ? picked : rows[0];
   const items = useReport(`${screen}/items`, params && row ? { ...params, salecode: String(row.salecode) } : null);
   const itemRows = row ? (items.data?.rows ?? []) : [];
+  const pos = positions.data?.rows.find((r) => r.pos_no === params?.posNo);
+  const receipt: PrintDoc | null = params && row && itemRows.length
+    ? {
+        screen,
+        title: '개별 정산현황',
+        left: [],
+        right: [],
+        info: receiptInfo(row, {
+          branch: me.branches.find((b) => b.code === params.branch)?.name ?? params.branch,
+          date: dashed(params.from),
+          pos: String(pos?.name ?? params.posNo),
+          uniNo: pos?.uni_no,
+        }),
+        columns: POS_COLUMNS.bm554Items,
+        rows: itemRows,
+        condition: `${condition} / 전표: ${row.salecode}`,
+        perPage: 18,
+        summary: 'grand',
+      }
+    : null;
   const note = row && [
     `전표: ${row.salecode}`,
     `담당: ${row.emp_name ?? ''}`,
@@ -121,7 +161,7 @@ function SaleBrowser({ screen, params, condition, children }: { screen: 'bm553' 
       </GridBox>
       <StatusLine result={sales.data} error={sales.error ?? items.error} count={rows.length}>
         <ExcelButton screen={screen} rows={rows.length} condition={condition} name={SCREENS.bm554.title} build={(x) => x.gridWorkbook(SCREENS.bm554.title, condition, POS_COLUMNS.bm554, rows)} />
-        {children}
+        <PrintButtons doc={receipt} />
       </StatusLine>
     </>
   );
@@ -133,7 +173,7 @@ export function Bm554({ me, active }: Props) {
     <>
       <ConditionBar active={active} onSearch={onSearch}>{fields}</ConditionBar>
       <div key={search?.run ?? 0} className="flex min-h-0 flex-1 flex-col">
-        <SaleBrowser screen="bm554" params={search?.params ?? null} condition={search?.label ?? ''} />
+        <SaleBrowser me={me} screen="bm554" params={search?.params ?? null} condition={search?.label ?? ''} />
       </div>
     </>
   );
@@ -155,17 +195,28 @@ export const Bm553 = (props: Props) => (
       const label = `포스: ${pos} / 판매일자: ${dashed(search.params.from)}`;
       return (
         <Modal title={`시간대별 판매현황 — ${label}`} onClose={close}>
-          <SaleBrowser screen="bm553" params={branch === ALL_BRANCHES ? null : params} condition={label} />
+          <SaleBrowser me={props.me} screen="bm553" params={branch === ALL_BRANCHES ? null : params} condition={label} />
         </Modal>
       );
     }}
   />
 );
 export const Bm555 = (props: Props) => <SimpleScreen {...props} screen="bm555" columns={POS_COLUMNS.bm555} allowAll />;
-export const Bm556 = (props: Props) => <SimpleScreen {...props} screen="bm556" columns={POS_COLUMNS.bm556} allowAll noTotals />;
-export const Bm557 = (props: Props) => <SimpleScreen {...props} screen="bm557" columns={POS_COLUMNS.bm557} allowAll pos="optional" noTotals />;
-export const Bm558 = (props: Props) => <SimpleScreen {...props} screen="bm558" columns={POS_COLUMNS.bm558} allowAll pos="optional" />;
-export const Bm559 = (props: Props) => <SimpleScreen {...props} screen="bm559" columns={POS_COLUMNS.bm559} allowAll pos="optional" />;
+/** 임시판매 인쇄는 수량과 판매금액만 합친다(원본) */
+const print559 = POS_COLUMNS.bm559.map((c) => (c.field === 'dc_price' ? { ...c, total: undefined } : c));
+
+export const Bm556 = (props: Props) => (
+  <SimpleScreen {...props} screen="bm556" columns={POS_COLUMNS.bm556} allowAll noTotals print={{ title: '매 가 변 경 현 황', summary: 'none' }} />
+);
+export const Bm557 = (props: Props) => (
+  <SimpleScreen {...props} screen="bm557" columns={POS_COLUMNS.bm557} allowAll pos="optional" noTotals print={{ title: '판 매 취 소 현 황', summary: 'none' }} />
+);
+export const Bm558 = (props: Props) => (
+  <SimpleScreen {...props} screen="bm558" columns={POS_COLUMNS.bm558} allowAll pos="optional" print={{ title: '판 매 반 입 현 황', summary: 'running' }} />
+);
+export const Bm559 = (props: Props) => (
+  <SimpleScreen {...props} screen="bm559" columns={POS_COLUMNS.bm559} allowAll pos="optional" print={{ title: '임 시 판 매 현 황', summary: 'running', columns: print559 }} />
+);
 export const Bm572 = (props: Props) => <SimpleScreen {...props} screen="bm572" columns={POS_COLUMNS.bm572} noTotals />;
 export const Bm574 = (props: Props) => <SimpleScreen {...props} screen="bm574" columns={POS_COLUMNS.bm574} allowAll />;
 

@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { paginate } from '../../../shared/print.ts';
-import { formatPercent, type Column, type Row } from '../../../shared/screens.ts';
+import { formatPercent, totals, type Column, type Row } from '../../../shared/screens.ts';
 import { api } from '../api.ts';
 import type { ScreenId } from '../../../shared/screens.ts';
+import { Modal } from './ui.tsx';
 
 export interface PrintDoc {
   screen: ScreenId;
@@ -15,6 +16,12 @@ export interface PrintDoc {
   rows: Row[];
   /** 감사 로그에 남길 조건 */
   condition: string;
+  /** 한 쪽의 행 수(기본 23) */
+  perPage?: number;
+  /** 쪽 아래 합계: page=소계+누계(uBM651), running=누계(uBM558·559), grand=전체 합계(uBM554), none */
+  summary?: 'page' | 'running' | 'grand' | 'none';
+  /** 머리글의 항목 묶음(uBM554 전표 정보). 있으면 left·right 대신 쓴다 */
+  info?: string[][];
 }
 
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
@@ -40,22 +47,38 @@ function headerGroups(columns: Column[]) {
 
 /** 쪽마다 소계와 누계가 붙는 인쇄 문서 */
 export function PrintPages({ doc }: { doc: PrintDoc }) {
-  const pages = paginate(doc.columns, doc.rows);
+  const pages = paginate(doc.columns, doc.rows, doc.perPage);
   const groups = headerGroups(doc.columns);
-  const labelSpan = doc.columns.findIndex(isAmount);
+  const summary = doc.summary ?? 'page';
+  const firstTotal = doc.columns.findIndex((c) => c.total);
+  const labelSpan = firstTotal > 0 ? firstTotal : doc.columns.findIndex(isAmount);
+  const grand = totals(doc.columns, doc.rows);
+  const sums = (p: (typeof pages)[number]): [string, Row][] =>
+    summary === 'page' ? [['소계', p.subtotal], ['누계', p.cumulative]]
+    : summary === 'running' ? [['합계', p.cumulative]]
+    : summary === 'grand' ? [['합계', grand]]
+    : [];
   const printed = new Date().toLocaleDateString('ko-KR');
   return (
     <>
       {pages.map((p) => (
         <section key={p.page} className="print-sheet">
           <h1 className="print-title">{doc.title}</h1>
-          <div className="print-info">
-            <div>{doc.left.map((t) => <div key={t}>{t}</div>)}</div>
-            <div className="text-right">
-              {doc.right.map((t) => <div key={t}>{t}</div>)}
-              <div>출력일자 : {printed}</div>
+          {doc.info ? (
+            <div className="print-info">
+              {doc.info.map((column, i) => (
+                <div key={i}>{column.map((t) => <div key={t}>{t}</div>)}</div>
+              ))}
             </div>
-          </div>
+          ) : (
+            <div className="print-info">
+              <div>{doc.left.map((t) => <div key={t}>{t}</div>)}</div>
+              <div className="text-right">
+                {doc.right.map((t) => <div key={t}>{t}</div>)}
+                <div>출력일자 : {printed}</div>
+              </div>
+            </div>
+          )}
           <table className="print-table">
             <thead>
               <tr>
@@ -82,17 +105,14 @@ export function PrintPages({ doc }: { doc: PrintDoc }) {
                   ))}
                 </tr>
               ))}
-              {(['소계', '누계'] as const).map((label) => {
-                const t = label === '소계' ? p.subtotal : p.cumulative;
-                return (
-                  <tr key={label} className="print-sum">
-                    <td colSpan={labelSpan} className="mid">{label}</td>
-                    {doc.columns.slice(labelSpan).map((c) => (
-                      <td key={c.field} className={c.type === 'percent' ? 'mid' : 'num'}>{cell(c, t[c.field], 0)}</td>
-                    ))}
-                  </tr>
-                );
-              })}
+              {sums(p).map(([label, t]) => (
+                <tr key={label} className="print-sum">
+                  <td colSpan={labelSpan} className="mid">{label}</td>
+                  {doc.columns.slice(labelSpan).map((c) => (
+                    <td key={c.field} className={c.type === 'percent' ? 'mid' : 'num'}>{c.total ? cell(c, t[c.field], 0) : ''}</td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
           <div className="print-page-no">{p.page} / {pages.length}</div>
@@ -121,4 +141,40 @@ export function PrintJob({ doc, onDone }: { doc: PrintDoc; onDone: (error?: Erro
     };
   }, [doc, onDone]);
   return createPortal(<div className="print-root"><PrintPages doc={doc} /></div>, document.body);
+}
+
+/** 인쇄·미리보기 버튼과 그 창. `doc`이 null이면 누를 수 없다 */
+export function PrintButtons({ doc }: { doc: PrintDoc | null }) {
+  const [preview, setPreview] = useState<PrintDoc | null>(null);
+  const [job, setJob] = useState<PrintDoc | null>(null);
+  const [error, setError] = useState('');
+  const done = useCallback((e?: Error) => {
+    setJob(null);
+    setError(e?.message ?? '');
+  }, []);
+  const close = useCallback(() => setPreview(null), []);
+  const start = (d: PrintDoc | null) => {
+    if (!d) return;
+    setError('');
+    setPreview(null);
+    setJob(d);
+  };
+  return (
+    <>
+      {error && <span role="alert" className="self-center text-red-700">{error}</span>}
+      <button type="button" className="btn" disabled={!doc || !!job} onClick={() => start(doc)}>인쇄</button>
+      <button type="button" className="btn" disabled={!doc} onClick={() => setPreview(doc)}>미리보기</button>
+      {preview && (
+        <Modal title={`${preview.title} 미리보기`} onClose={close}>
+          <div className="preview-pages min-h-0 flex-1">
+            <PrintPages doc={preview} />
+          </div>
+          <div className="flex justify-end gap-2 border-t border-gray-300 px-3 py-2">
+            <button type="button" className="btn btn-primary" onClick={() => start(preview)}>인쇄</button>
+          </div>
+        </Modal>
+      )}
+      {job && <PrintJob doc={job} onDone={done} />}
+    </>
+  );
 }
