@@ -55,16 +55,13 @@ export function sampleSetup(today = new Date()) {
     await run(`create table main_biz (pubcode varchar, branchcode varchar, bizcode varchar)`);
     await insert('main_biz', pubs.slice(0, 10).map(([code], i) => [code, '201', bizzes[i % bizzes.length][0]]));
 
-    for (const level of [1, 2, 3]) {
-      const parents = Array.from({ length: level - 1 }, (_, i) => `oncate${i + 1}_code varchar, `).join('');
-      await run(`create table onlinecategory${level} (book_or_not varchar, ${parents}oncate${level}_code varchar, oncate${level}_name varchar)`);
-    }
+    await run(`create table onlinecategory1 (oncate_kind varchar, oncate1_code varchar, oncate1_name varchar)`);
+    await run(`create table onlinecategory2 (oncate_kind varchar, oncate1_code varchar, oncate2_code varchar, oncate2_name varchar)`);
     await insert('onlinecategory1', [['1', '01', '샘플문학'], ['1', '02', '샘플경제'], ['2', '01', '샘플클래식']]);
     await insert('onlinecategory2', [['1', '01', '01', '샘플소설'], ['1', '01', '02', '샘플시'], ['1', '02', '01', '샘플투자']]);
-    await insert('onlinecategory3', [['1', '01', '01', '01', '샘플장편'], ['1', '01', '01', '02', '샘플단편']]);
 
-    await run(`create table locate_base (locate_code varchar, locate_name varchar)`);
-    await insert('locate_base', [['A01', '샘플서가 A-1'], ['A02', '샘플서가 A-2'], ['B01', '샘플평대 B-1']]);
+    await run(`create table locate_base (branchcode varchar, locate_code varchar, stand_info varchar)`);
+    await insert('locate_base', [['201', 'A01', '샘플서가 A-1'], ['201', 'A02', '샘플서가 A-2'], ['201', 'B01', '샘플평대 B-1'], ['202', 'B01', '샘플평대 C-1']]);
 
     await run(`create table membermanage (mem_no varchar, name varchar, tel varchar, hp varchar, birth varchar)`);
     await insert(

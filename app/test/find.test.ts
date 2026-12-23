@@ -64,9 +64,9 @@ test('상품·출판사·분류·위치분류', async () => {
   assert.equal(pubs.filter((r: { bizname: string | null }) => r.bizname).length, 10, '주매입처가 없어도 출판사는 나온다');
   assert.equal((await find({ target: 'category', q: '샘플', kind: '1' })).body.rows.length, 2);
   assert.equal((await find({ target: 'category', q: '샘플', kind: '1', code1: '01' })).body.rows.length, 2);
-  assert.equal((await find({ target: 'category', q: '샘플', kind: '1', code1: '01', code2: '01' })).body.rows.length, 2);
   assert.equal((await find({ target: 'category', q: '샘플' })).status, 400);
-  assert.equal((await find({ target: 'locate', q: '평대' })).body.rows.length, 1);
+  const spots = (await find({ target: 'locate', q: '평대' })).body.rows;
+  assert.deepEqual(spots, [{ locate_code: 'B01', locate_name: '샘플평대 B-1' }], '내 지점의 위치만');
 });
 
 test('검색어 안전: 최소 글자, % _ 는 글자로, 따옴표, 결과 상한', async () => {
@@ -75,7 +75,7 @@ test('검색어 안전: 최소 글자, % _ 는 글자로, 따옴표, 결과 상�
   assert.equal((await find({ target: 'biz', q: '%' })).body.rows.length, 0);
   assert.equal((await find({ target: 'biz', q: '_' })).body.rows.length, 0);
   assert.equal((await find({ target: 'biz', q: "' or '1'='1" })).body.rows.length, 0);
-  await source.exec!("insert into locate_base select 'Z' || i, '상한시험' || i from range(501) t(i)");
+  await source.exec!("insert into locate_base select '201', 'Z' || i, '상한시험' || i from range(501) t(i)");
   const many = (await find({ target: 'locate', q: '상한시험' })).body;
   assert.deepEqual([many.rows.length, many.truncated], [500, true]);
 });

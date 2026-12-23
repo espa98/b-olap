@@ -18,7 +18,6 @@ export const findBody = z.object({
   /** 내용분류: 구분(book_or_not)과 상위 분류 코드 */
   kind: code.optional(),
   code1: code.optional(),
-  code2: code.optional(),
 });
 type Body = z.infer<typeof findBody>;
 
@@ -68,21 +67,23 @@ function statement(body: Body, user: User): { sql: string; params: Params } {
         params: { q, branchCode: user.branchCode },
       };
     case 'category': {
-      const { kind, code1, code2 } = body;
-      if (!kind || (code2 && !code1)) throw new HttpError(400, '분류 검색에는 구분과 상위 분류가 필요합니다');
-      const level = code2 ? 3 : code1 ? 2 : 1;
-      const parents = [...(code1 ? ['oncate1_code = :code1'] : []), ...(code2 ? ['oncate2_code = :code2'] : [])];
+      // 실제 분류는 2단계까지(uBM141_1)
+      const { kind, code1 } = body;
+      if (!kind) throw new HttpError(400, '분류 검색에는 구분이 필요합니다');
+      const level = code1 ? 2 : 1;
       return {
         sql: `select oncate${level}_code as code, oncate${level}_name as name from onlinecategory${level}
-              where ${['book_or_not = :kind', ...parents, contains(`oncate${level}_name`)].join(' and ')}
+              where ${['oncate_kind = :kind', ...(code1 ? ['oncate1_code = :code1'] : []), contains(`oncate${level}_name`)].join(' and ')}
               order by oncate${level}_code, oncate${level}_name`,
-        params: { q, kind, ...(code1 ? { code1 } : {}), ...(code2 ? { code2 } : {}) },
+        params: { q, kind, ...(code1 ? { code1 } : {}) },
       };
     }
     case 'locate':
+      // 위치는 지점마다 다르고 이름은 stand_info(uBM141_2)
       return {
-        sql: `select locate_code, locate_name from locate_base where ${contains('locate_name')} order by locate_name, locate_code`,
-        params: { q },
+        sql: `select locate_code, stand_info as locate_name from locate_base
+              where branchcode = :branchCode and ${contains('stand_info')} order by locate_code`,
+        params: { q, branchCode: user.branchCode },
       };
     case 'member':
       return {
