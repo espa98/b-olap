@@ -23,7 +23,7 @@ export function Bm661({ me, active }: { me: Me; active: boolean }) {
   const onSearch = () =>
     setSearch((s) => ({
       params: { branch, from: toYmd(from), to: toYmd(to), kind: kindParam(me.kinds.find((k) => k.kind === kind) ?? { kind, name: '' }) },
-      label: `지점: ${me.branches.find((b) => b.code === branch)?.name} / 판매일자: ${from} ~ ${to} / 지점 구분: ${me.kinds.find((k) => k.kind === kind)?.name ?? ''}`,
+      label: `지점: ${me.branches.find((b) => b.code === branch)?.name} / 판매일자: ${from} ~ ${to} / 상품 구분: ${me.kinds.find((k) => k.kind === kind)?.name ?? ''}`,
       run: (s?.run ?? 0) + 1,
     }));
   const open = (row = selected) => {
@@ -34,7 +34,7 @@ export function Bm661({ me, active }: { me: Me; active: boolean }) {
   return (
     <>
       <ConditionBar active={active} onSearch={onSearch}>
-        <Field label="지점 구분">
+        <Field label="상품 구분">
           <select className="field" value={kind} onChange={(e) => setKind(e.target.value)}>
             {me.kinds.map((k) => (
               <option key={k.kind} value={k.kind}>{k.name}</option>

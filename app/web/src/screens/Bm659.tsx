@@ -31,7 +31,7 @@ export function Bm659({ me, active }: { me: Me; active: boolean }) {
         <BranchSelect me={me} value={branch} onChange={setBranch} allowAll />
         <Period from={from} to={to} onFrom={setFrom} onTo={setTo} />
         <CodeField target="biz" value={biz} onChange={setBiz} />
-        <Field label="지점 구분">
+        <Field label="상품 구분">
           <select className="field" value={kind} onChange={(e) => setKind(e.target.value)}>
             {me.kinds.map((k) => (
               <option key={k.kind} value={k.kind}>{k.name}</option>

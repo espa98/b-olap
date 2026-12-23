@@ -17,13 +17,13 @@ type Props = { me: Me; active: boolean };
 const branchName = (me: Me, code: string) => me.branches.find((b) => b.code === code)?.name ?? '';
 const dashed = (ymd: string) => `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
 
-/** 지점 구분(상품 구분) 선택. `value`는 서버로 보내는 값('0'이면 전체) */
+/** 상품 구분(상품 구분) 선택. `value`는 서버로 보내는 값('0'이면 전체) */
 function useKind(me: Me) {
   const [kind, setKind] = useState(me.kinds[0]?.kind ?? '0');
   return {
     value: kindParam(me.kinds.find((k) => k.kind === kind) ?? { kind, name: '' }),
     field: (
-      <Field label="지점 구분">
+      <Field label="상품 구분">
         <select className="field" value={kind} onChange={(e) => setKind(e.target.value)}>
           {me.kinds.map((k) => <option key={k.kind} value={k.kind}>{k.name}</option>)}
         </select>
@@ -170,7 +170,7 @@ export function Bm154({ me, active }: Props) {
       fields={
         <>
           <BranchSelect me={me} value={branch} onChange={setBranch} allowAll />
-          <Field label="지점 구분">
+          <Field label="상품 구분">
             <select className="field" value={bookKind} onChange={(e) => { setBookKind(e.target.value); setCate1(undefined); setCate2('0'); }}>
               {kinds.map((k) => <option key={k.kind} value={k.kind}>{k.name}</option>)}
             </select>

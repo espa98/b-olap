@@ -36,7 +36,7 @@ function useKind(me: Me) {
   return {
     value: kindParam(me.kinds.find((k) => k.kind === kind) ?? { kind, name: '' }),
     field: (
-      <Field label="지점 구분">
+      <Field label="상품 구분">
         <select className="field" value={kind} onChange={(e) => setKind(e.target.value)}>
           {me.kinds.map((k) => <option key={k.kind} value={k.kind}>{k.name}</option>)}
         </select>

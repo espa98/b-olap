@@ -158,7 +158,7 @@ function TradeScreen({ me, active, screen }: Props & { screen: 'bm581' | 'bm598'
           </Field>
         )}
         <Period from={from} to={to} onFrom={setFrom} onTo={setTo} />
-        <Field label="지점 구분">
+        <Field label="상품 구분">
           <select className="field" value={kind} onChange={(e) => setKind(e.target.value)}>
             {me.kinds.map((k) => <option key={k.kind} value={k.kind}>{k.name}</option>)}
           </select>
