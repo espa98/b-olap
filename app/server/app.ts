@@ -18,7 +18,7 @@ const COOKIE = 'bolap_sid';
 const loginBody = z.object({ id: z.string().min(1).max(30), password: z.string().min(1).max(100) });
 /** 화면에서 일어나는 일(FR-AUD-01). 조회·로그인은 서버가 직접 남긴다 */
 const auditBody = z.object({
-  event: z.enum(['screen_open', 'excel']),
+  event: z.enum(['screen_open', 'excel', 'print']),
   screen: z.enum(Object.keys(SCREENS) as [ScreenId, ...ScreenId[]]),
   rows: z.number().int().min(0).optional(),
   condition: z.string().max(300).optional(),

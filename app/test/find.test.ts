@@ -102,10 +102,13 @@ test('팝업에서 고른 코드는 이름 대신 코드로 거른다', async ()
   assert.ok(goods.every((r: { bizcode: string }) => r.bizcode === '10001'));
 });
 
-test('감사 로그: 화면 열기, 엑셀, 로그아웃. 권한 없는 화면의 엑셀은 거부. 고치거나 지울 수 없다', async () => {
+test('감사 로그: 화면 열기, 엑셀, 인쇄, 로그아웃. 권한 없는 화면의 엑셀은 거부. 고치거나 지울 수 없다', async () => {
   assert.equal((await post('/api/audit', 'hq', { event: 'screen_open', screen: 'bm151' })).status, 200);
   assert.equal((await post('/api/audit', 'hq', { event: 'excel', screen: 'bm151', rows: 3, condition: '지점: 종로점' })).status, 200);
   assert.equal((await post('/api/audit', 'staff', { event: 'excel', screen: 'bm651' })).status, 403);
+  assert.equal((await post('/api/audit', 'hq', { event: 'print', screen: 'bm651', rows: 30 })).status, 200);
+  assert.equal((await post('/api/audit', 'staff', { event: 'print', screen: 'bm651' })).status, 403, '권한 없는 화면의 인쇄는 거부');
+  assert.equal(events('print').length, 1);
   assert.equal((await post('/api/audit', 'hq', { event: 'login', screen: 'bm151' })).status, 400, '로그인 기록은 꾸며 넣을 수 없다');
   assert.equal(events('screen_open').length, 1);
   assert.equal(events('excel').length, 1);
