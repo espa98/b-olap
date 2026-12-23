@@ -746,8 +746,8 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
     category: '분석관리',
     groups: [
       { title: '영업분석', screens: ['bm1011', 'bm1012', 'bm1013', 'bm1015', 'bm1014', 'bm1016', 'bm1023'] },
-      { title: '매출관리', screens: ['bm581', 'bm598', 'bm582', 'bm583', 'bm589', 'bm560', 'bm584', 'bm562', 'bm561', 'bm585', 'bm586', 'bm587', 'bm588', 'bm591', 'bm592', 'bm563', 'bm593', 'bm594', 'bm595', 'bm596', 'bm597'] },
-      { title: '회원관리', screens: ['bm191', 'bm192', 'bm193', 'bm194', 'bm195', 'bm196', 'bm197'] },
+      { title: '매출분석', screens: ['bm581', 'bm598', 'bm582', 'bm583', 'bm589', 'bm560', 'bm584', 'bm562', 'bm561', 'bm585', 'bm586', 'bm587', 'bm588', 'bm591', 'bm592', 'bm563', 'bm593', 'bm594', 'bm595', 'bm596', 'bm597'] },
+      { title: '회원분석', screens: ['bm191', 'bm192', 'bm193', 'bm194', 'bm195', 'bm196', 'bm197'] },
       { title: '실적관리', screens: ['bm992', 'bm994', 'bm995', 'bm998', 'bm996', 'bm997'] },
     ],
   },
