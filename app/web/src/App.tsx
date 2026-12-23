@@ -7,12 +7,14 @@ import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
 import { Bm661 } from './screens/Bm661.tsx';
 import { Bm552, Bm553, Bm554, Bm555, Bm556, Bm557, Bm558, Bm559, Bm572, Bm574, Bm575 } from './screens/pos.tsx';
+import { Bm551, Bm560, Bm561, Bm571, Bm573, Bm660 } from './screens/branch.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
 
 const PAGES = { bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661,
   bm552: Bm552, bm553: Bm553, bm554: Bm554, bm555: Bm555, bm556: Bm556, bm557: Bm557, bm558: Bm558, bm559: Bm559,
-  bm572: Bm572, bm574: Bm574, bm575: Bm575 };
+  bm572: Bm572, bm574: Bm574, bm575: Bm575,
+  bm551: Bm551, bm560: Bm560, bm561: Bm561, bm571: Bm571, bm573: Bm573, bm660: Bm660 };
 
 export function App() {
   const client = useQueryClient();
@@ -90,8 +92,8 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
           })}
         </nav>
         {me.source === 'sample' && <span className="rounded bg-orange-500 px-2">샘플 데이터</span>}
-        <span className="ml-auto">{me.name}</span>
-        <button type="button" className="cursor-pointer hover:underline" onClick={onLogout}>로그아웃</button>
+        <span className="ml-auto whitespace-nowrap">{me.name}</span>
+        <button type="button" className="cursor-pointer whitespace-nowrap hover:underline" onClick={onLogout}>로그아웃</button>
       </header>
       <div className="flex gap-1 border-b border-gray-300 bg-gray-100 px-2 pt-1">
         {tabs.map((id) => (

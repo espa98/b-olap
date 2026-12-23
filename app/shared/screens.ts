@@ -171,6 +171,58 @@ export const POS_COLUMNS = {
   bm575Cash: cardColumns(false),
 } satisfies Record<string, Column[]>;
 
+// ── 지점·일자가 열인 화면 (1단계 3번 묶음) ──
+type Named = { code: string; name: string };
+const itemColumn = c('item', '항목', 'text', 120);
+const countMoney = (code: string, name: string): Column[] => [
+  c(`c${code}`, '건수', 'qty', 70, { group: name }),
+  c(`m${code}`, '금액', 'money', 110, { group: name }),
+];
+/** uBM551은 합계가 끝, uBM571은 합계가 앞 */
+export const settlementColumns = (branches: Named[], totalFirst: boolean): Column[] => {
+  const total = countMoney('t', '합계').map((col) => ({ ...col, field: col.field === 'ct' ? 'ct' : 'mt' }));
+  const each = branches.flatMap((b) => countMoney(b.code, b.name));
+  return [itemColumn, ...(totalFirst ? [...total, ...each] : [...each, ...total])];
+};
+export const bookColumns = (branches: Named[]): Column[] => [
+  itemColumn,
+  ...[{ code: 't', name: '합계' }, ...branches].flatMap((b) => {
+    const [book, other] = b.code === 't' ? ['tb', 'tn'] : [`b${b.code}`, `n${b.code}`];
+    return [c(book, '도서', 'money', 110, { group: b.name }), c(other, '도서외', 'money', 100, { group: b.name })];
+  }),
+];
+export const hourColumns = (branches: Named[]): Column[] => [
+  c('hour', '시간대', 'text', 110),
+  ...branches.flatMap((b) => {
+    const pct = (m: string) => c(`${m}p${b.code}`, '(%)', 'percent', 80, { group: b.name, total: () => 100 });
+    const value = (m: string, header: string, type: ColumnType, width: number) => c(`${m}${b.code}`, header, type, width, { group: b.name, ...sum });
+    return [
+      value('cnt', '고객수', 'qty', 70), pct('cnt'), value('ea', '수량', 'qty', 70), pct('ea'),
+      value('list', '금액(정가)', 'money', 110), pct('list'), value('paid', '판매금액', 'money', 110), pct('paid'),
+      c(`per${b.code}`, '객단가', 'money', 80, {
+        group: b.name,
+        total: (t) => (Number(t[`cnt${b.code}`]) ? Math.round(Number(t[`paid${b.code}`]) / Number(t[`cnt${b.code}`])) : 0),
+      }),
+    ];
+  }),
+];
+export const categoryColumns = (branches: Named[]): Column[] => [
+  c('kindtext', '구분', 'code', 70),
+  c('catename', '대분류명', 'text', 150),
+  c('total', '판매금액', 'money', 120, { group: '합계', ...sum }),
+  c('totalp', '(%)', 'percent', 80, { group: '합계', total: () => 100 }),
+  ...branches.flatMap((b) => [
+    c(`m${b.code}`, '판매금액', 'money', 110, { group: b.name, ...sum }),
+    c(`p${b.code}`, '(%)', 'percent', 80, { group: b.name, total: () => 100 }),
+  ]),
+];
+export const dayColumns = (lastDay: number): Column[] => [
+  rowno, c('bizname', '매입처명', 'text', 140), c('pubname', '제작사명', 'text', 120), c('barcode', '바코드', 'code', 130),
+  c('goodsname', '상품명', 'text', 220), c('dc_price', '판매가', 'money', 80), c('buy_rate', '(%)', 'code', 55),
+  c('total', '합계', 'qty', 70, sum),
+  ...Array.from({ length: lastDay }, (_, i) => c(`d${String(i + 1).padStart(2, '0')}`, `${i + 1}일`, 'qty', 55, sum)),
+];
+
 /** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
 export const isAllKind = (k: { kind: string; name: string }) => k.kind === '0' || k.name.trim() === '전체';
 /** 서버로 보내는 구분 값. 서버는 '0'이면 구분 조건을 붙이지 않는다 */
@@ -225,7 +277,9 @@ export const SCREENS = {
   bm651: { progId: '4111', title: '매입처별 판매현황(II)' },
   bm654: { progId: '4112', title: '출판사별 판매현황(II)' },
   bm659: { progId: '4115', title: '상품별 판매현황' },
+  bm660: { progId: '4116', title: '상품별/일자별 판매현황' },
   bm661: { progId: '4117', title: '매입처별 집계현황' },
+  bm551: { progId: '4201', title: '매장별 정산현황' },
   bm552: { progId: '4202', title: '포스별 정산현황' },
   bm553: { progId: '4203', title: '시간대별 집계현황' },
   bm554: { progId: '4204', title: '시간대별 판매현황' },
@@ -234,12 +288,16 @@ export const SCREENS = {
   bm557: { progId: '4207', title: '판매취소현황' },
   bm558: { progId: '4208', title: '판매반입현황' },
   bm559: { progId: '4209', title: '임시판매현황' },
+  bm571: { progId: '4401', title: '매장별 정산현황(1)' },
   bm572: { progId: '4402', title: '포스별 정산현황' },
+  bm573: { progId: '4403', title: '매장별 정산현황(2)' },
   bm574: { progId: '4404', title: '시간대별 정산현황' },
   bm575: { progId: '4405', title: '포스별 신용거래현황' },
+  bm560: { progId: '4520', title: '지점별/시간대별 매출분석' },
+  bm561: { progId: '4521', title: '분류별/지점별 매출분석' },
 } as const;
 /** 메뉴 묶음: 프로그램 번호 앞 두 자리 */
-export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : '판매관리');
+export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : progId.startsWith('45') ? '분석관리' : '판매관리');
 export type ScreenId = keyof typeof SCREENS;
 export const ALL_BRANCHES = '200';
 

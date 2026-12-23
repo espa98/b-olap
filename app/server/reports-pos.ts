@@ -20,11 +20,11 @@ const oneSale = period({ branch: code, posNo: code, salecode: code });
 const POS_SLOT: Record<string, number> = { '11': 1, '21': 2, '12': 2, '31': 3, '41': 4, '51': 5 };
 
 /** [행 이름, 건수 필드, 금액(행 값 계산)] */
-type Item = [string, string | null, ((r: Row) => number) | null];
-const f = (name: string) => (r: Row) => n(r[name]);
+export type Item = [string, string | null, ((r: Row) => number) | null];
+export const f = (name: string) => (r: Row) => n(r[name]);
 const net = (a: string, b: string) => (r: Row) => n(r[a]) - n(r[b]);
 
-const HEAD: Item[] = [
+export const HEAD: Item[] = [
   ['매출금액', 'sale_count', f('sale_money')],
   ['할인금액', 'dc_count', f('discount_money')],
   ['실매출액', 'sale_count', f('dc_money')],
@@ -32,12 +32,12 @@ const HEAD: Item[] = [
   ['신용카드', 'card_count', f('card_net')],
   ['상품권', 'coupon_count', f('coupon_net')],
 ];
-const exchange = (suffix: '' | '2'): Item[] => [
+export const exchange = (suffix: '' | '2'): Item[] => [
   ['교환권', null, net(`exchange${suffix}_money`, `exchange${suffix}_repay`)],
   ['　회수', `exchange${suffix}_count`, f(`exchange${suffix}_money`)],
   ['　발행', `exchangerepay${suffix}_count`, f(`exchange${suffix}_repay`)],
 ];
-const mileage: Item[] = [
+export const mileage: Item[] = [
   ['적립금', null, net('mileage_money', 'mileage_repay')],
   ['　사용', 'mileage_count', f('mileage_money')],
   ['　환불', 'mileagerepay_count', f('mileage_repay')],
@@ -48,7 +48,7 @@ const ITEMS_552: Item[] = [
   ['모바일', 'coupon2_count', f('coupon2_net')],
   ['외상금액', 'credit_count', f('credit_money')],
 ];
-const ITEMS_572: Item[] = [
+export const ITEMS_572: Item[] = [
   ...HEAD,
   ['애경상품권', 'coupon4_count', f('coupon4_net')],
   ['롯데상품권', 'coupon5_count', f('coupon5_net')],
@@ -64,9 +64,10 @@ const ITEMS_572: Item[] = [
 const nonzero = (expr: string, as: string) => `count(case when ${expr} <> 0 then 1 end) as ${as}`;
 const minus = (name: string, as = `${name}_net`) => `sum(${name}_money - ${name}_repay) as ${as}`;
 
-function posSql(branch: string, is572: boolean) {
+/** 전표 합계 SQL. `key`로 묶고 `cond`로 거른다(포스별은 pos_no, 매장별은 branchcode) */
+export function settlementSql(key: string, cond: string, is572: boolean) {
   const columns = [
-    'pos_no', 'count(salecode) as sale_count', 'sum(sale_money) as sale_money', 'sum(dc_money) as dc_money',
+    key, 'count(salecode) as sale_count', 'sum(sale_money) as sale_money', 'sum(dc_money) as dc_money',
     nonzero('cash_money', 'cash_count'), 'sum(cash_money - cash_repay - return_money) as cash_net',
     nonzero(is572 ? 'card_money' : 'card_money + easypay_money', 'card_count'),
     is572 ? 'sum(card_money - card_repay) as card_net' : 'sum(card_money - card_repay + easypay_money - easypay_repay) as card_net',
@@ -87,8 +88,8 @@ function posSql(branch: string, is572: boolean) {
     nonzero('sale_money - dc_money', 'dc_count'), 'sum(sale_money - dc_money) as discount_money',
   ];
   return `select ${columns.join(', ')} from ${SALE} s
-    where ${where(branch)}sale_date between :fromDate and :toDate and cancel_flag = '0'
-    group by pos_no`;
+    where ${cond}sale_date between :fromDate and :toDate and cancel_flag = '0'
+    group by ${key}`;
 }
 
 export function pivotByPos(rows: Row[], items: Item[]): Row[] {
@@ -224,11 +225,11 @@ const cardRow = (r: Row, supply: number, vat: number): Row => ({
 export const POS_REPORTS: Record<string, Report> = {
   bm552: define('bm552', oneBranch, async (source, user, p) => {
     requireBranch(user, p.branch);
-    return pivotByPos(await source.query(posSql(p.branch, false), { ...base(p), branchCode: p.branch }), ITEMS_552);
+    return pivotByPos(await source.query(settlementSql('pos_no', where(p.branch), false), { ...base(p), branchCode: p.branch }), ITEMS_552);
   }),
   bm572: define('bm572', oneBranch, async (source, user, p) => {
     requireBranch(user, p.branch);
-    return pivotByPos(await source.query(posSql(p.branch, true), { ...base(p), branchCode: p.branch }), ITEMS_572);
+    return pivotByPos(await source.query(settlementSql('pos_no', where(p.branch), true), { ...base(p), branchCode: p.branch }), ITEMS_572);
   }),
   bm553: define('bm553', oneBranch, async (source, user, p) => {
     requireBranch(user, p.branch, { allowAll: true });
