@@ -1,0 +1,247 @@
+unit uBM552;
+
+interface
+
+uses
+  GUnit,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, LMDCustomStatusBar, LMDStatusBar,
+  Vcl.StdCtrls, LMDControl, LMDCustomControl, LMDCustomPanel, Data.DB,
+  LMDCustomBevelPanel, LMDSimplePanel, Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.Grids, AdvObj,
+  BaseGrid, AdvGrid, Vcl.Mask, Vcl.Buttons, LMDCustomButton, LMDButton,
+  Vcl.Menus, LMDThemedComboBox, LMDCustomComboBox, LMDComboBox;
+
+type
+  TBM552 = class(TForm)
+    TopPanel: TLMDSimplePanel;
+    MainPanel: TLMDSimplePanel;
+    LMDStatusBar1: TLMDStatusBar;
+    Label5: TLabel;
+    Label23: TLabel;
+    Label26: TLabel;
+    BottomPanel: TPanel;
+    btnClose: TLMDButton;
+    Label1: TLabel;
+    Label52: TLabel;
+    btnFind: TLMDButton;
+    Label54: TLabel;
+    Label3: TLabel;
+    grdMain: TAdvStringGrid;
+    dtpRegDate: TDateTimePicker;
+    cmbbxBranch: TComboBox;
+    procedure FormCreate(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure btnCloseClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure btnFindClick(Sender: TObject);
+    procedure grdMainGetAlignment(Sender: TObject; ARow, ACol: Integer;
+      var HAlign: TAlignment; var VAlign: TVAlignment);
+    procedure edtFindPubNameKeyPress(Sender: TObject; var Key: Char);
+    procedure grdMainIsFixedCell(Sender: TObject; ARow, ACol: Integer;
+      var IsFixed: Boolean);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  BM552: TBM552;
+  SQLText : string;
+
+implementation
+
+{$R *.dfm}
+
+uses uMainForm, GUnit_3, GUnit_4, uDataUnit;
+
+procedure TBM552.btnCloseClick(Sender: TObject);
+begin
+  Close;
+end;
+
+procedure TBM552.btnFindClick(Sender: TObject);
+var
+  i, j, k : integer;
+  xRegDate : string;
+begin
+  xRegDate := FormatDateTime('yyyymmdd', dtpRegDate.Date);
+
+  Screen.Cursor := crSQLWait;
+
+  for i := 1 to grdMain.ColCount-1 do begin
+    for j := 2 to grdMain.RowCount-1 do grdMain.Floats[i, j] := 0;
+  end;
+
+  SQLText := 'select pos_no, sum(sale_count) as sale_count, '
+           + '  sum(sale_money) as sale_money, sum(dc_money) as dc_money, '
+           + '  sum(cash_count) as cash_count, sum(cash_money) as cash_money, '
+           + '  sum(card_count) as card_count, sum(card_money) as card_money, '
+           + '  sum(coupon_count) as coupon_count, sum(coupon_money) as coupon_money, '
+           + '  sum(exchange_count) as exchange_count, sum(exchangerepay_count) as exchangerepay_count, '
+           + '  sum(exchange_money) As exchange_money, sum(exchange_repay) As exchange_repay, '
+           + '  sum(mileage_count) as mileage_count, sum(mileagerepay_count) as mileagerepay_count, '
+           + '  sum(mileage_money) As mileage_money, sum(mileage_repay) As mileage_repay, '
+           + '  sum(coupon1_count) as coupon1_count, sum(coupon1_money) as coupon1_money, '
+           + '  sum(coupon2_count) as coupon2_count, sum(coupon2_money) as coupon2_money, '
+           + '  sum(credit_count) as credit_count, sum(credit_money) As credit_money, '
+           + '  sum(dc_count) As dc_count, sum(discount_money) As discount_money '
+           + 'from (select pos_no, count(salecode) as sale_count, '
+           + '         sum(sale_money) As sale_money, sum(dc_money) as dc_money, '
+           + '         count(decode(cash_money,0,null,cash_money)) as cash_count, '
+           + '         sum(cash_money - cash_repay - return_money) as cash_money, '
+           + '         count(decode(card_money + easypay_money,0,null,card_money)) as card_count, '
+           + '         sum(card_money - card_repay + easypay_money - easypay_repay) As card_money, '
+           + '         count(decode(coupon_money,0,null,coupon_money)) as coupon_count, '
+           + '         sum(coupon_money - coupon_repay) As coupon_money, '
+           + '         count(decode(exchange_money,0,null,exchange_money)) as exchange_count, '
+           + '         count(decode(exchange_repay,0,null,exchange_repay)) as exchangerepay_count, '
+           + '         sum(exchange_money) As exchange_money, sum(exchange_repay) as exchange_repay, '
+           + '         count(decode(mileage_money,0,null,mileage_money)) as mileage_count, '
+           + '         count(decode(mileage_repay,0,null,mileage_repay)) as mileagerepay_count, '
+           + '         sum(mileage_money) As mileage_money, sum(mileage_repay) as mileage_repay, '
+           + '         count(decode(coupon1_money,0,null,coupon1_money)) as coupon1_count, '
+           + '         sum(coupon1_money - coupon1_repay) As coupon1_money, '
+           + '         count(decode(coupon2_money,0,null,coupon2_money)) as coupon2_count, '
+           + '         sum(coupon2_money - coupon2_repay) As coupon2_money, '
+           + '         count(decode(credit_money,0,null,credit_money)) as credit_count, '
+           + '         sum(credit_money) As credit_money, '
+           + '         count(decode(sale_money-dc_money,0,null,sale_money-dc_money)) As dc_count, '
+           + '         sum(sale_money - dc_money) As discount_money '
+           + '      from (select * from sale union all select * from tsale) '
+           + '      where branchcode = ''' + IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) + ''' '
+           + '        and cancel_flag = ''0'' '
+           + '        and sale_date = ''' + xRegDate + ''' '
+           + '      group by pos_no) '
+           + 'group by pos_no ';
+  with dm1.OraQuery1, grdMain do begin
+    Close;
+    SQL.Clear;
+    SQL.Text := SQLText;
+    Open;
+    BeginUpdate;
+    for i := 1 to RecordCount do begin
+      Case StrToInt(Copy(FieldByName('pos_no').AsString,4,2)) of
+        11 : K := 2;
+        21 : K := 4;
+        12 : K := 4;
+        31 : K := 6;
+        41 : K := 8;
+        51 : K := 10;
+      end;
+      Floats[K, 2] := Floats[K, 2] + FieldByName('sale_money').AsCurrency;
+      Floats[K, 3] := Floats[K, 3] + FieldByName('discount_money').AsCurrency;
+      Floats[K, 4] := Floats[K, 4] + FieldByName('dc_money').AsCurrency;
+      Floats[K, 5] := Floats[K, 5] + FieldByName('cash_money').AsCurrency;
+      Floats[K, 6] := Floats[K, 6] + FieldByName('card_money').AsCurrency;
+      Floats[K, 7] := Floats[K, 7] + FieldByName('coupon_money').AsCurrency;
+      Floats[K, 9] := Floats[K, 9] + FieldByName('exchange_money').AsCurrency;
+      Floats[K,10] := Floats[K,10] + FieldByName('exchange_repay').AsCurrency;
+      Floats[K, 8] := Floats[K, 9] - Floats[K,10];
+      Floats[K,12] := Floats[K,12] + FieldByName('mileage_money').AsCurrency;
+      Floats[K,13] := Floats[K,13] + FieldByName('mileage_repay').AsCurrency;
+      Floats[K,11] := Floats[K,12] - Floats[K,13];
+      Floats[K,14] := Floats[K,14] + FieldByName('coupon1_money').AsCurrency;
+      Floats[K,15] := Floats[K,15] + FieldByName('coupon2_money').AsCurrency;
+      Floats[K,16] := Floats[K,16] + FieldByName('credit_money').AsCurrency;
+
+      Floats[K-1, 2] := Floats[K-1, 2] + FieldByName('sale_count').AsCurrency;
+      Floats[K-1, 3] := Floats[K-1, 3] + FieldByName('dc_count').AsCurrency;
+      Floats[K-1, 4] := Floats[K-1, 4] + FieldByName('sale_count').AsCurrency;
+      Floats[K-1, 5] := Floats[K-1, 5] + FieldByName('cash_count').AsCurrency;
+      Floats[K-1, 6] := Floats[K-1, 6] + FieldByName('card_count').AsCurrency;
+      Floats[K-1, 7] := Floats[K-1, 7] + FieldByName('coupon_count').AsCurrency;
+      Floats[K-1, 8] := 0;
+      Floats[K-1, 9] := Floats[K-1, 9] + FieldByName('exchange_count').AsCurrency;
+      Floats[K-1,10] := Floats[K-1,10] + FieldByName('exchangerepay_count').AsCurrency;
+      Floats[K-1,11] := 0;
+      Floats[K-1,12] := Floats[K-1,12] + FieldByName('mileage_count').AsCurrency;
+      Floats[K-1,13] := Floats[K-1,13] + FieldByName('mileagerepay_count').AsCurrency;
+      Floats[K-1,14] := Floats[K-1,14] + FieldByName('coupon1_count').AsCurrency;
+      Floats[K-1,15] := Floats[K-1,15] + FieldByName('coupon2_count').AsCurrency;
+      Floats[K-1,16] := Floats[K-1,16] + FieldByName('credit_count').AsCurrency;
+      Next;
+    end;
+    EndUpdate;
+  end;
+
+  //--Summary
+  with grdMain do begin
+    BeginUpdate;
+    for i := 2 to 16 do Floats[11,i] := Floats[1,i] + Floats[3,i] + Floats[5,i] + Floats[7,i] + Floats[9,i];
+    for i := 2 to 16 do Floats[12,i] := Floats[2,i] + Floats[4,i] + Floats[6,i] + Floats[8,i] + Floats[10,i];
+    EndUpdate;
+  end;
+  grdMain.Row := 2;
+  grdMain.SetFocus;
+  Screen.Cursor := crDefault;
+end;
+
+procedure TBM552.edtFindPubNameKeyPress(Sender: TObject; var Key: Char);
+begin
+  if Key = #13 then begin
+    Key := #0;
+    SelectNext(Sender as TWinControl, True, True);
+  end;
+end;
+
+procedure TBM552.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  Action := caFree;
+end;
+
+procedure TBM552.FormCreate(Sender: TObject);
+var
+  i, nIndex : integer;
+begin
+  with grdMain do begin
+    MergeCells(0, 0, 1, 2);
+    for i := 1 to 14 do begin
+      if i mod 2 = 1 then MergeCells(i, 0, 2, 1);
+    end;
+    for i := 1 to 14 do begin
+      if i mod 2 = 1 then Cells[i, 1] := '건수';
+      if i mod 2 = 0 then Cells[i, 1] := '금액';
+    end;
+  end;
+
+  nIndex := 0;
+  cmbbxBranch.Clear;
+  for i := 0 to Length(MainForm.AccessBranch)-1 do begin
+    cmbbxBranch.Items.AddObject(MainForm.AccessNickname[i], TObject(MainForm.AccessBranch[i].ToInteger));
+    //--cmbbxBranch.Items.AddObject(MainForm.AccessNickname[i], TObject(MainForm.AccessBranch[i]));
+    if MainForm.AccessBranch[i] = MainForm.UserBranchCode then nIndex := i;
+  end;
+  cmbbxBranch.ItemIndex := nIndex;
+end;
+
+procedure TBM552.FormKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  case Key of
+    VK_F5 : btnFindClick(Self);
+  end;
+end;
+
+procedure TBM552.FormShow(Sender: TObject);
+begin
+  dtpRegDate.Date := Now();
+  cmbbxBranch.SetFocus;
+end;
+
+procedure TBM552.grdMainGetAlignment(Sender: TObject; ARow, ACol: Integer;
+  var HAlign: TAlignment; var VAlign: TVAlignment);
+begin
+  VAlign := vtaCenter;
+  if ARow in [0, 1] then HAlign := taCenter;
+  if (ARow > 1) and (ACol in [1..14]) then HAlign := taRightJustify;
+end;
+
+procedure TBM552.grdMainIsFixedCell(Sender: TObject; ARow, ACol: Integer;
+  var IsFixed: Boolean);
+begin
+  if ARow = 4 then IsFixed := True;
+end;
+
+end.

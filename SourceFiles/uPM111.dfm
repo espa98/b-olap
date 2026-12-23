@@ -1,0 +1,131 @@
+object PM111: TPM111
+  Left = 0
+  Top = 0
+  Caption = #51456#48708#44552#46321#47197' (PM111)'
+  ClientHeight = 148
+  ClientWidth = 318
+  Color = clBtnFace
+  Font.Charset = ANSI_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = #44404#47548
+  Font.Style = []
+  OldCreateOrder = False
+  Position = poDesktopCenter
+  OnActivate = FormActivate
+  OnClose = FormClose
+  PixelsPerInch = 96
+  TextHeight = 12
+  object CashAcceptPanel: TLMDSimplePanel
+    Left = 0
+    Top = 0
+    Width = 318
+    Height = 148
+    Hint = ''
+    Align = alClient
+    Bevel.BorderColor = clAppWorkSpace
+    Bevel.BorderWidth = 5
+    Bevel.Mode = bmCustom
+    TabOrder = 0
+    object Label42: TLabel
+      Left = 5
+      Top = 5
+      Width = 308
+      Height = 20
+      Align = alTop
+      Alignment = taCenter
+      AutoSize = False
+      Caption = #51456' '#48708' '#44552' '#46321' '#47197
+      Color = 8224125
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+      ExplicitLeft = -103
+      ExplicitTop = 9
+      ExplicitWidth = 518
+    end
+    object Panel13: TPanel
+      Left = 5
+      Top = 118
+      Width = 308
+      Height = 25
+      Align = alBottom
+      BevelOuter = bvNone
+      Color = 9211020
+      ParentBackground = False
+      TabOrder = 0
+      object btnReadyMoneyRegist: TButton
+        Left = 200
+        Top = 0
+        Width = 100
+        Height = 25
+        Caption = #54869#51064
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -12
+        Font.Name = #44404#47548
+        Font.Style = [fsBold]
+        ParentFont = False
+        TabOrder = 0
+        OnClick = btnReadyMoneyRegistClick
+      end
+    end
+    object Panel14: TPanel
+      Left = 5
+      Top = 25
+      Width = 308
+      Height = 93
+      Align = alClient
+      BevelOuter = bvNone
+      BorderWidth = 3
+      Color = clSilver
+      ParentBackground = False
+      TabOrder = 1
+      object Label45: TLabel
+        Left = 36
+        Top = 37
+        Width = 85
+        Height = 21
+        Alignment = taCenter
+        AutoSize = False
+        Caption = #51456' '#48708' '#44552
+        Color = 7566195
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clWhite
+        Font.Height = -12
+        Font.Name = #44404#47548
+        Font.Style = [fsBold]
+        ParentColor = False
+        ParentFont = False
+        Transparent = False
+        Layout = tlCenter
+      end
+      object edtReadyMoney: TEdit
+        Left = 122
+        Top = 37
+        Width = 147
+        Height = 21
+        Alignment = taRightJustify
+        Ctl3D = False
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -15
+        Font.Name = #44404#47548
+        Font.Style = [fsBold]
+        ImeName = 'Microsoft IME 2010'
+        NumbersOnly = True
+        ParentCtl3D = False
+        ParentFont = False
+        TabOrder = 0
+        OnExit = edtReadyMoneyExit
+        OnKeyPress = edtReadyMoneyKeyPress
+      end
+    end
+  end
+end

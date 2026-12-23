@@ -1,0 +1,82 @@
+import { themeQuartz, type ColDef, type ColGroupDef } from 'ag-grid-community';
+import { AgGridReact } from 'ag-grid-react';
+import { useEffect, useMemo, useRef } from 'react';
+import { totals, type Column, type Row } from '../../../shared/screens.ts';
+
+const theme = themeQuartz.withParams({ fontSize: 12, rowHeight: 28, headerHeight: 28, columnBorder: true });
+const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
+
+function toColDef(c: Column): ColDef<Row> {
+  const base: ColDef<Row> = { headerName: c.header, field: c.field, width: c.width, colId: c.field };
+  if (c.type === 'rowno') {
+    return { ...base, sortable: false, cellClass: 'mid', valueGetter: (p) => (p.node?.rowPinned ? '' : (p.node?.rowIndex ?? 0) + 1) };
+  }
+  if (c.type === 'qty' || c.type === 'money') {
+    return { ...base, cellClass: 'num', valueFormatter: (p) => (p.value == null ? '' : number.format(p.value)) };
+  }
+  if (c.type === 'percent') return { ...base, cellClass: 'mid', valueFormatter: (p) => (p.value == null ? '' : Number(p.value).toFixed(2)) };
+  return c.type === 'code' ? { ...base, cellClass: 'mid' } : base;
+}
+
+/** 같은 group이 이어지는 열을 2단 머리글로 묶는다 */
+function toColumnDefs(columns: Column[]): (ColDef<Row> | ColGroupDef<Row>)[] {
+  const out: (ColDef<Row> | ColGroupDef<Row>)[] = [];
+  for (const c of columns) {
+    const last = out.at(-1);
+    if (!c.group) out.push(toColDef(c));
+    else if (last && 'children' in last && last.headerName === c.group) last.children.push(toColDef(c));
+    else out.push({ headerName: c.group, children: [toColDef(c)] });
+  }
+  return out;
+}
+
+export function DataGrid(props: {
+  columns: Column[];
+  rows: Row[];
+  loading?: boolean;
+  selected?: Row;
+  onSelect?: (row: Row) => void;
+  onOpen?: (row: Row) => void;
+  noTotals?: boolean;
+  /** 결과가 오면 첫 행에 포커스(키보드로 고르기) */
+  focusFirst?: boolean;
+}) {
+  const grid = useRef<AgGridReact<Row>>(null);
+  const selected = useRef(props.selected);
+  selected.current = props.selected;
+  const columnDefs = useMemo(() => toColumnDefs(props.columns), [props.columns]);
+  const footer = useMemo(
+    () => (props.rows.length && !props.noTotals ? [totals(props.columns, props.rows)] : []),
+    [props.columns, props.rows, props.noTotals],
+  );
+  const rowClassRules = useMemo(() => ({ 'row-selected': (p: { data?: Row }) => !!p.data && p.data === selected.current }), []);
+  useEffect(() => void grid.current?.api?.redrawRows(), [props.selected]);
+
+  return (
+    <AgGridReact<Row>
+      ref={grid}
+      theme={theme}
+      columnDefs={columnDefs}
+      rowData={props.rows}
+      pinnedBottomRowData={footer}
+      loading={props.loading}
+      defaultColDef={{ sortable: true, resizable: true, suppressMovable: true }}
+      rowClassRules={rowClassRules}
+      overlayNoRowsTemplate="조회 결과가 없습니다"
+      onRowDataUpdated={(e) => {
+        if (props.focusFirst && props.rows.length) e.api.setFocusedCell(0, props.columns[0].field);
+      }}
+      onRowClicked={(e) => !e.node.rowPinned && e.data && props.onSelect?.(e.data)}
+      onCellFocused={(e) => {
+        if (e.rowPinned || e.rowIndex == null) return;
+        const data = e.api.getDisplayedRowAtIndex(e.rowIndex)?.data;
+        if (data && data !== selected.current) props.onSelect?.(data);
+      }}
+      onRowDoubleClicked={(e) => !e.node.rowPinned && e.data && props.onOpen?.(e.data)}
+      onCellKeyDown={(e) => {
+        const key = (e.event as KeyboardEvent | undefined)?.key;
+        if (key === 'Enter' && e.data) props.onOpen?.(e.data);
+      }}
+    />
+  );
+}

@@ -1,0 +1,75 @@
+object BM4151_1: TBM4151_1
+  Left = 0
+  Top = 0
+  Caption = #52636#44256#51068#51088
+  ClientHeight = 47
+  ClientWidth = 321
+  Color = clBtnFace
+  Font.Charset = ANSI_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = #44404#47548
+  Font.Style = []
+  OldCreateOrder = False
+  Position = poDesktopCenter
+  OnClose = FormClose
+  PixelsPerInch = 96
+  TextHeight = 12
+  object TopPanel: TLMDSimplePanel
+    Left = 0
+    Top = 0
+    Width = 321
+    Height = 47
+    Hint = ''
+    Align = alClient
+    Bevel.BorderColor = clAppWorkSpace
+    Bevel.BorderWidth = 1
+    Bevel.Mode = bmCustom
+    Color = 8224125
+    TabOrder = 0
+    object lblCaption: TLabel
+      Left = 24
+      Top = 11
+      Width = 90
+      Height = 21
+      Alignment = taCenter
+      AutoSize = False
+      Caption = #52636#44256#51068#51088
+      Color = 6570793
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+    end
+    object dtpCompleteDate: TDateTimePicker
+      Left = 118
+      Top = 11
+      Width = 101
+      Height = 20
+      Date = 41688.000000000000000000
+      Time = 0.638091053238895300
+      ImeName = 'Microsoft IME 2010'
+      TabOrder = 0
+    end
+    object btnConfirm: TBitBtn
+      Left = 225
+      Top = 9
+      Width = 75
+      Height = 25
+      Caption = #54869#51064
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ModalResult = 1
+      ParentFont = False
+      TabOrder = 1
+    end
+  end
+end

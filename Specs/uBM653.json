@@ -1,0 +1,334 @@
+{
+  "unit": "uBM653",
+  "title": "매입처별 도서현황",
+  "progId": "4111",
+  "size": {
+    "width": 1690,
+    "height": 700
+  },
+  "conditions": [
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명",
+      "default": "Text=PublicBizName"
+    },
+    {
+      "control": "edtFindBizCode",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicBizCode"
+    },
+    {
+      "control": "edtFromDate",
+      "type": "text",
+      "label": "판매일자",
+      "default": "Text=PublicFromDate"
+    },
+    {
+      "control": "edtToDate",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicToDate"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail2",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i-1)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 314,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 115,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 77,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 60,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "field": "buydiv_text"
+        },
+        {
+          "index": 6,
+          "title": "(%)",
+          "width": 39,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 7,
+          "title": "판매가",
+          "width": 65,
+          "align": "right",
+          "field": "dc_price"
+        },
+        {
+          "index": 8,
+          "title": "판  매  현  황>종로점",
+          "width": 67,
+          "align": "right",
+          "field": "sale_ea201",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "판  매  현  황>울산점",
+          "width": 62,
+          "align": "right",
+          "field": "sale_ea202",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "판  매  현  황>청라점",
+          "width": 62,
+          "align": "right",
+          "field": "sale_ea203",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "판  매  현  황>용인점",
+          "width": 67,
+          "align": "right",
+          "field": "sale_ea204",
+          "footer": [
+            {
+              "expr": "ColumnSum(11,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "판  매  현  황>미사점",
+          "width": 72,
+          "align": "right",
+          "field": "sale_ea206",
+          "footer": [
+            {
+              "expr": "ColumnSum(12,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "판  매  현  황>다산점",
+          "width": 76,
+          "align": "right",
+          "field": "sale_ea207",
+          "footer": [
+            {
+              "expr": "ColumnSum(13,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "판  매  현  황>달성점",
+          "width": 70,
+          "align": "right",
+          "field": "sale_ea208",
+          "footer": [
+            {
+              "expr": "ColumnSum(14,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "판  매  현  황>강남점",
+          "width": 70,
+          "align": "right",
+          "field": "sale_ea209",
+          "footer": [
+            {
+              "expr": "ColumnSum(15,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "판  매  현  황>구로점",
+          "width": 80,
+          "align": "right",
+          "field": "sale_ea210",
+          "footer": [
+            {
+              "expr": "ColumnSum(16,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "판  매  현  황>일산점",
+          "width": 77,
+          "align": "right",
+          "field": "sale_ea211",
+          "footer": [
+            {
+              "expr": "ColumnSum(17,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "title": "판  매  현  황>라온점",
+          "width": 68,
+          "align": "right",
+          "field": "sale_ea404",
+          "footer": [
+            {
+              "expr": "ColumnSum(18,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "title": "판  매  현  황>나주점",
+          "width": 67,
+          "align": "right",
+          "field": "sale_ea405",
+          "footer": [
+            {
+              "expr": "ColumnSum(19,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "title": "바코드",
+          "width": 101,
+          "align": "left",
+          "field": "barcode"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.barcode, g.name as goodsname, p.name as pubname, g.writer, g.price, s.goodscode, s.buydiv_flag,   decode(s.buydiv_flag, '1', '위탁', '현매') as buydiv_text, s.buy_rate, s.dc_price,   s.sale_ea201, s.sale_ea202, s.sale_ea203, s.sale_ea204, s.sale_ea206, s.sale_ea207,   s.sale_ea208, s.sale_ea209, s.sale_ea210, s.sale_ea211, s.sale_ea404, s.sale_ea405 from goods g, pub p,   (select goodscode, buydiv_flag, buy_rate, dc_price,      nvl(sum(decode(branchcode,'201', ea)),0) as sale_ea201,      nvl(sum(decode(branchcode,'202', ea)),0) as sale_ea202,      nvl(sum(decode(branchcode,'203', ea)),0) as sale_ea203,      nvl(sum(decode(branchcode,'204', ea)),0) as sale_ea204,      nvl(sum(decode(branchcode,'206', ea)),0) as sale_ea206,      nvl(sum(decode(branchcode,'207', ea)),0) as sale_ea207,      nvl(sum(decode(branchcode,'208', ea)),0) as sale_ea208,      nvl(sum(decode(branchcode,'209', ea)),0) as sale_ea209,      nvl(sum(decode(branchcode,'210', ea)),0) as sale_ea210,      nvl(sum(decode(branchcode,'211', ea)),0) as sale_ea211,      nvl(sum(decode(branchcode,'404', ea)),0) as sale_ea404,      nvl(sum(decode(branchcode,'405', ea)),0) as sale_ea405    from (select * from salede union all select * from tsalede)    where sale_date between :fromDate and :toDate      and salediv_flag in ('1', '2')      and bizcode = :bizCode    group by branchcode, goodscode, buydiv_flag, buy_rate, dc_price) s where g.goodscode = s.goodscode   and g.pubcode = p.pubcode order by goodsname, pubname, g.writer, g.price, s.buydiv_flag, s.buy_rate "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "bizCode",
+          "source": "edtFindBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.barcode, g.name as goodsname, p.name as pubname, g.writer, g.price, s.goodscode, s.buydiv_flag,   case when s.buydiv_flag = '1' then '위탁' else '현매' end as buydiv_text, s.buy_rate, s.dc_price,   s.sale_ea201, s.sale_ea202, s.sale_ea203, s.sale_ea204, s.sale_ea206, s.sale_ea207,   s.sale_ea208, s.sale_ea209, s.sale_ea210, s.sale_ea211, s.sale_ea404, s.sale_ea405 from goods g, pub p,   (select goodscode, buydiv_flag, buy_rate, dc_price,      coalesce(sum(case when branchcode = '201' then ea end),0) as sale_ea201,      coalesce(sum(case when branchcode = '202' then ea end),0) as sale_ea202,      coalesce(sum(case when branchcode = '203' then ea end),0) as sale_ea203,      coalesce(sum(case when branchcode = '204' then ea end),0) as sale_ea204,      coalesce(sum(case when branchcode = '206' then ea end),0) as sale_ea206,      coalesce(sum(case when branchcode = '207' then ea end),0) as sale_ea207,      coalesce(sum(case when branchcode = '208' then ea end),0) as sale_ea208,      coalesce(sum(case when branchcode = '209' then ea end),0) as sale_ea209,      coalesce(sum(case when branchcode = '210' then ea end),0) as sale_ea210,      coalesce(sum(case when branchcode = '211' then ea end),0) as sale_ea211,      coalesce(sum(case when branchcode = '404' then ea end),0) as sale_ea404,      coalesce(sum(case when branchcode = '405' then ea end),0) as sale_ea405    from (select * from salede union all select * from tsalede)    where sale_date between :fromDate and :toDate      and salediv_flag in ('1', '2')      and bizcode = :bizCode    group by branchcode, goodscode, buydiv_flag, buy_rate, dc_price) s where g.goodscode = s.goodscode   and g.pubcode = p.pubcode order by goodsname, pubname, g.writer, g.price, s.buydiv_flag, s.buy_rate "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "goods",
+        "pub",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdDetail2"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail2"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report653"
+    ]
+  },
+  "warnings": [
+    "q1: 지점 코드가 SQL에 고정되어 있음"
+  ]
+}

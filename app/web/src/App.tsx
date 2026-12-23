@@ -1,0 +1,109 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState, type FormEvent } from 'react';
+import { SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
+import { api, ApiError } from './api.ts';
+import { Bm151 } from './screens/Bm151.tsx';
+import { Bm651 } from './screens/Bm651.tsx';
+import { Bm659 } from './screens/Bm659.tsx';
+
+const PAGES = { bm151: Bm151, bm651: Bm651, bm659: Bm659 };
+
+export function App() {
+  const client = useQueryClient();
+  const me = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('me') });
+
+  useEffect(() => {
+    const onLogout = () => client.resetQueries();
+    window.addEventListener('bolap:logout', onLogout);
+    return () => window.removeEventListener('bolap:logout', onLogout);
+  }, [client]);
+
+  if (me.isPending) return <p className="p-6">불러오는 중…</p>;
+  if (me.error) {
+    if (me.error instanceof ApiError && me.error.status === 401) return <Login onDone={() => client.resetQueries()} />;
+    return <p className="p-6 text-red-700" role="alert">{me.error.message}</p>;
+  }
+  return <Frame key={me.data.name} me={me.data} onLogout={() => api('logout', { body: {} }).then(() => client.resetQueries())} />;
+}
+
+function Login({ onDone }: { onDone: () => void }) {
+  const [id, setId] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await api('login', { body: { id, password } });
+      onDone();
+    } catch (error) {
+      setMessage((error as Error).message);
+    }
+  };
+  return (
+    <main className="flex h-full items-center justify-center bg-gray-100">
+      <form onSubmit={submit} className="flex w-80 flex-col gap-3 rounded border border-gray-300 bg-white p-6">
+        <h1 className="text-center text-xl font-bold">B-OLAP</h1>
+        <p className="text-center text-gray-600">종로서적 영업관리 조회 시스템</p>
+        <input className="field" placeholder="아이디" aria-label="아이디" autoFocus required value={id} onChange={(e) => setId(e.target.value)} />
+        <input className="field" type="password" placeholder="비밀번호" aria-label="비밀번호" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <button type="submit" className="btn btn-primary">로그인</button>
+        <p role="alert" className="min-h-5 text-red-700">{message}</p>
+        <p className="text-xs text-gray-500">비밀번호 변경은 기존 프로그램(직원관리)에서 하세요.</p>
+      </form>
+    </main>
+  );
+}
+
+function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
+  const [tabs, setTabs] = useState<ScreenId[]>([]);
+  const [current, setCurrent] = useState<ScreenId>();
+  const open = (id: ScreenId) => {
+    if (!tabs.includes(id)) api('audit', { body: { event: 'screen_open', screen: id } }).catch(() => {});
+    setTabs((t) => (t.includes(id) ? t : [...t, id]));
+    setCurrent(id);
+  };
+  const close = (id: ScreenId) => {
+    const rest = tabs.filter((t) => t !== id);
+    setTabs(rest);
+    if (current === id) setCurrent(rest.at(-1));
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center gap-4 bg-blue-900 px-3 py-2 text-white">
+        <strong>B-OLAP</strong>
+        <nav className="flex gap-3">
+          <span className="text-blue-200">판매관리</span>
+          {me.menu.map((id) => (
+            <button key={id} type="button" className="cursor-pointer hover:underline" onClick={() => open(id)}>
+              {SCREENS[id].title}
+            </button>
+          ))}
+        </nav>
+        {me.source === 'sample' && <span className="rounded bg-orange-500 px-2">샘플 데이터</span>}
+        <span className="ml-auto">{me.name}</span>
+        <button type="button" className="cursor-pointer hover:underline" onClick={onLogout}>로그아웃</button>
+      </header>
+      <div className="flex gap-1 border-b border-gray-300 bg-gray-100 px-2 pt-1">
+        {tabs.map((id) => (
+          <div key={id} className={`flex items-center gap-2 rounded-t border border-b-0 border-gray-300 px-3 py-1 ${id === current ? 'bg-white font-bold' : 'bg-gray-200'}`}>
+            <button type="button" className="cursor-pointer" onClick={() => setCurrent(id)}>{SCREENS[id].title}</button>
+            <button type="button" className="cursor-pointer" aria-label={`${SCREENS[id].title} 닫기`} onClick={() => close(id)}>×</button>
+          </div>
+        ))}
+      </div>
+      {tabs.length === 0 && <p className="flex-1 p-6 text-gray-600">{me.menu.length ? '메뉴에서 화면을 선택하세요.' : '접근할 수 있는 화면이 없습니다.'}</p>}
+      {tabs.map((id) => {
+        const Page = PAGES[id];
+        return (
+          <main key={id} className={id === current ? 'flex min-h-0 flex-1 flex-col' : 'hidden'} aria-label={SCREENS[id].title}>
+            <Page me={me} active={id === current} />
+          </main>
+        );
+      })}
+      <footer className="border-t border-gray-300 px-3 py-1 text-gray-600">
+        지점: {me.branches.find((b) => b.code === me.branchCode)?.name ?? me.branchCode} · 사용자: {me.name} · {new Date().toLocaleDateString('ko-KR')}
+      </footer>
+    </div>
+  );
+}

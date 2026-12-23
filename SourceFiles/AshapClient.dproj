@@ -1,0 +1,2012 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{10290BB8-BAA8-41F2-B869-94A19E72BB36}</ProjectGuid>
+        <ProjectVersion>18.5</ProjectVersion>
+        <FrameworkType>VCL</FrameworkType>
+        <MainSource>AshapClient.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Debug</Config>
+        <Platform Condition="'$(Platform)'==''">Win32</Platform>
+        <TargetedPlatforms>1</TargetedPlatforms>
+        <AppType>Application</AppType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+        <Base_Win32>true</Base_Win32>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+        <Base_Win64>true</Base_Win64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win32)'!=''">
+        <Cfg_1_Win32>true</Cfg_1_Win32>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <DCC_UsePackage>bindcompfmx;fmx;rtl;dbrtl;IndySystem;DbxClientDriver;bindcomp;inetdb;DBXInterBaseDriver;DataSnapCommon;DataSnapClient;DataSnapServer;DataSnapProviderClient;xmlrtl;ibxpress;DbxCommonDriver;IndyProtocols;DBXMySQLDriver;dbxcds;bindengine;soaprtl;DBXOracleDriver;dsnap;DBXInformixDriver;IndyCore;fmxase;CloudService;DBXFirebirdDriver;inet;fmxobj;inetdbxpress;DBXSybaseASADriver;fmxdae;dbexpress;DataSnapIndy10ServerTransport;IPIndyImpl;$(DCC_UsePackage)</DCC_UsePackage>
+        <Icon_MainIcon>$(BDS)\bin\delphi_PROJECTICON.ico</Icon_MainIcon>
+        <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;$(DCC_Namespace)</DCC_Namespace>
+        <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
+        <DCC_ExeOutput>.\$(Platform)\$(Config)</DCC_ExeOutput>
+        <DCC_E>false</DCC_E>
+        <DCC_N>false</DCC_N>
+        <DCC_S>false</DCC_S>
+        <DCC_F>false</DCC_F>
+        <DCC_K>false</DCC_K>
+        <SanitizedProjectName>AshapClient</SanitizedProjectName>
+        <Custom_Styles>Windows10|VCLSTYLE|$(BDSCOMMONDIR)\Styles\Windows10.vsf;&quot;Windows10 Blue Whale|VCLSTYLE|$(BDSCOMMONDIR)\Styles\Styles for Rad Studio 10.3.1\GetItStyles\Windows10BlueWhale.vsf&quot;;&quot;Windows10 Clear Day|VCLSTYLE|$(BDSCOMMONDIR)\Styles\Styles for Rad Studio 10.3.1\GetItStyles\Windows10ClearDay.vsf&quot;</Custom_Styles>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win32)'!=''">
+        <DCC_UsePackage>lmdrtcore;vcldbx;frx16;TeeDB;DBGridPackdXE2;Rave100VCL;vclib;Tee;inetdbbde;DBXOdbcDriver;svnui;DBXSybaseASEDriver;vclimg;frxDB16;intrawebdb_120_160;fmi;fs16;TeeUI;FMXTee;vclactnband;vcldb;vcldsnap;bindcompvcl;GridPackdXE2;GridPackDEdXE2;vclie;vcltouch;Intraweb_120_160;DBXDb2Driver;websnap;vclribbon;frxe16;VclSmp;fsDB16;vcl;DataSnapConnectors;GridPackXlsdXE2;CodeSiteExpressPkg;DBXMSSQLDriver;FmxTeeUI;dsnapcon;lmdrtplugin;vclx;DBGridPackDEdXE2;webdsnap;svn;lmdrtrtlx;bdertl;lmdrtl;adortl;odacvcl260;odac260;$(DCC_UsePackage)</DCC_UsePackage>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
+        <VerInfo_Keys>CompanyName=;FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductVersion=1.0.0.0;Comments=;ProgramID=com.embarcadero.$(MSBuildProjectName);FileDescription=$(MSBuildProjectName);ProductName=$(MSBuildProjectName)</VerInfo_Keys>
+        <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
+        <UWP_DelphiLogo44>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_44.png</UWP_DelphiLogo44>
+        <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win64)'!=''">
+        <DCC_UsePackage>lmdrtcore;TeeDB;vclib;Tee;DBXOdbcDriver;DBXSybaseASEDriver;vclimg;TeeUI;vclactnband;vcldb;vcldsnap;bindcompvcl;vclie;vcltouch;DBXDb2Driver;websnap;VclSmp;vcl;DataSnapConnectors;DBXMSSQLDriver;dsnapcon;lmdrtplugin;vclx;webdsnap;lmdrtrtlx;lmdrtl;adortl;$(DCC_UsePackage)</DCC_UsePackage>
+        <UWP_DelphiLogo44>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_44.png</UWP_DelphiLogo44>
+        <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_Optimize>false</DCC_Optimize>
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+        <DCC_DebugInfoInExe>true</DCC_DebugInfoInExe>
+        <DCC_RemoteDebug>true</DCC_RemoteDebug>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <Icon_MainIcon>jnb_icon.ico</Icon_MainIcon>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <DCC_RemoteDebug>false</DCC_RemoteDebug>
+        <BT_BuildType>Debug</BT_BuildType>
+        <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2)'!=''">
+        <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+        <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
+        <DCC_DebugInformation>0</DCC_DebugInformation>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="uMainForm.pas">
+            <Form>MainForm</Form>
+        </DCCReference>
+        <DCCReference Include="uLoding.pas">
+            <Form>LodingForm</Form>
+        </DCCReference>
+        <DCCReference Include="uBM110.pas">
+            <Form>BM110</Form>
+        </DCCReference>
+        <DCCReference Include="GUnit.pas"/>
+        <DCCReference Include="GUnit_0.pas"/>
+        <DCCReference Include="Gunit_1.pas"/>
+        <DCCReference Include="GUnit_3.pas"/>
+        <DCCReference Include="GUnit_4.pas"/>
+        <DCCReference Include="uPostFind.pas">
+            <Form>PostFind</Form>
+        </DCCReference>
+        <DCCReference Include="uBM130.pas">
+            <Form>BM130</Form>
+        </DCCReference>
+        <DCCReference Include="uBM130_1.pas">
+            <Form>BM130_1</Form>
+        </DCCReference>
+        <DCCReference Include="uTransFind.pas">
+            <Form>TransFind</Form>
+        </DCCReference>
+        <DCCReference Include="uBM130_2.pas">
+            <Form>BM130_2</Form>
+        </DCCReference>
+        <DCCReference Include="uBM131.pas">
+            <Form>BM131</Form>
+        </DCCReference>
+        <DCCReference Include="uBM131_1.pas">
+            <Form>BM131_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM132.pas">
+            <Form>BM132</Form>
+        </DCCReference>
+        <DCCReference Include="uBizFind1.pas">
+            <Form>BizFind1</Form>
+        </DCCReference>
+        <DCCReference Include="uBizFind2.pas">
+            <Form>BizFind2</Form>
+        </DCCReference>
+        <DCCReference Include="uPubFind1.pas">
+            <Form>PubFind1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM133.pas">
+            <Form>BM133</Form>
+        </DCCReference>
+        <DCCReference Include="uBM141.pas">
+            <Form>BM141</Form>
+        </DCCReference>
+        <DCCReference Include="uBM120.pas">
+            <Form>BM120</Form>
+        </DCCReference>
+        <DCCReference Include="uBM181.pas">
+            <Form>BM181</Form>
+        </DCCReference>
+        <DCCReference Include="uBM141_1.pas">
+            <Form>BM141_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM141_2.pas">
+            <Form>BM141_2</Form>
+        </DCCReference>
+        <DCCReference Include="uBM142.pas">
+            <Form>BM142</Form>
+        </DCCReference>
+        <DCCReference Include="uBM143.pas">
+            <Form>BM143</Form>
+        </DCCReference>
+        <DCCReference Include="uDataUnit.pas">
+            <Form>DM1</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="uOncateFind1.pas">
+            <Form>OncateFind1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM150.pas">
+            <Form>BM150</Form>
+        </DCCReference>
+        <DCCReference Include="uBM150_1.pas">
+            <Form>BM150_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM160.pas">
+            <Form>BM160</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM161.pas">
+            <Form>BM161</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM162.pas">
+            <Form>BM162</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM163.pas">
+            <Form>BM163</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM165.pas">
+            <Form>BM165</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM164.pas">
+            <Form>BM164</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM166.pas">
+            <Form>BM166</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM167.pas">
+            <Form>BM167</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="GUnit_2.pas"/>
+        <DCCReference Include="uBM171.pas">
+            <Form>BM171</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM172.pas">
+            <Form>BM172</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM174.pas">
+            <Form>BM174</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM173.pas">
+            <Form>BM173</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM210.pas">
+            <Form>BM210</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM210_1.pas">
+            <Form>BM210_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM210_2.pas">
+            <Form>BM210_2</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM210_3.pas">
+            <Form>BM210_3</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM210_4.pas">
+            <Form>BM210_4</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM220.pas">
+            <Form>BM220</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM251.pas">
+            <Form>BM251</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM252.pas">
+            <Form>BM252</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM253.pas">
+            <Form>BM253</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM254.pas">
+            <Form>BM254</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM255.pas">
+            <Form>BM255</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM256.pas">
+            <Form>BM256</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM257.pas">
+            <Form>BM257</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM258.pas">
+            <Form>BM258</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM310.pas">
+            <Form>BM310</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM320.pas">
+            <Form>BM320</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM330.pas">
+            <Form>BM330</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM340.pas">
+            <Form>BM340</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM410.pas">
+            <Form>BM410</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM411.pas">
+            <Form>BM411</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM412.pas">
+            <Form>BM412</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM413.pas">
+            <Form>BM413</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM415.pas">
+            <Form>BM415</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM416.pas">
+            <Form>BM416</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM417.pas">
+            <Form>BM417</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM418.pas">
+            <Form>BM418</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM351.pas">
+            <Form>BM351</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM352.pas">
+            <Form>BM352</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM353.pas">
+            <Form>BM353</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM354.pas">
+            <Form>BM354</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM355.pas">
+            <Form>BM355</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM356.pas">
+            <Form>BM356</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM357.pas">
+            <Form>BM357</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM358.pas">
+            <Form>BM358</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM151.pas">
+            <Form>BM151</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM152.pas">
+            <Form>BM152</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM153.pas">
+            <Form>BM153</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM154.pas">
+            <Form>BM154</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM155.pas">
+            <Form>BM155</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM551.pas">
+            <Form>BM551</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM552.pas">
+            <Form>BM552</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM553.pas">
+            <Form>BM553</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM554.pas">
+            <Form>BM554</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM555.pas">
+            <Form>BM555</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM556.pas">
+            <Form>BM556</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM557.pas">
+            <Form>BM557</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM558.pas">
+            <Form>BM558</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM559.pas">
+            <Form>BM559</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM571.pas">
+            <Form>BM571</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM572.pas">
+            <Form>BM572</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM573.pas">
+            <Form>BM573</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM574.pas">
+            <Form>BM574</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM581.pas">
+            <Form>BM581</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM582.pas">
+            <Form>BM582</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM583.pas">
+            <Form>BM583</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM584.pas">
+            <Form>BM584</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM585.pas">
+            <Form>BM585</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM586.pas">
+            <Form>BM586</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM587.pas">
+            <Form>BM587</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM588.pas">
+            <Form>BM588</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM595.pas">
+            <Form>BM595</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM596.pas">
+            <Form>BM596</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM597.pas">
+            <Form>BM597</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM751.pas">
+            <Form>BM751</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM752.pas">
+            <Form>BM752</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM701.pas">
+            <Form>BM701</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM702.pas">
+            <Form>BM702</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM703.pas">
+            <Form>BM703</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM711.pas">
+            <Form>BM711</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM712.pas">
+            <Form>BM712</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM713.pas">
+            <Form>BM713</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM714.pas">
+            <Form>BM714</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM715.pas">
+            <Form>BM715</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM705.pas">
+            <Form>BM705</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM706.pas">
+            <Form>BM706</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM707.pas">
+            <Form>BM707</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM708.pas">
+            <Form>BM708</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM709.pas">
+            <Form>BM709</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM710.pas">
+            <Form>BM710</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM753.pas">
+            <Form>BM753</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM754.pas">
+            <Form>BM754</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM755.pas">
+            <Form>BM755</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM756.pas">
+            <Form>BM756</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM757.pas">
+            <Form>BM757</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM758.pas">
+            <Form>BM758</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM759.pas">
+            <Form>BM759</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM851.pas">
+            <Form>BM851</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM852.pas">
+            <Form>BM852</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM853.pas">
+            <Form>BM853</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM854.pas">
+            <Form>BM854</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM810.pas">
+            <Form>BM810</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM811.pas">
+            <Form>BM811</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM820.pas">
+            <Form>BM820</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM821.pas">
+            <Form>BM821</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM830.pas">
+            <Form>BM830</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM951.pas">
+            <Form>BM951</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM952.pas">
+            <Form>BM952</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM953.pas">
+            <Form>BM953</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM954.pas">
+            <Form>BM954</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM955.pas">
+            <Form>BM955</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM956.pas">
+            <Form>BM956</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM971.pas">
+            <Form>BM971</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM972.pas">
+            <Form>BM972</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM973.pas">
+            <Form>BM973</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM974.pas">
+            <Form>BM974</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uGoodsFind1.pas">
+            <Form>GoodsFind1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM191.pas">
+            <Form>BM191</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uMemberFind1.pas">
+            <Form>MemberFind1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM192.pas">
+            <Form>BM192</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM193.pas">
+            <Form>BM193</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM194.pas">
+            <Form>BM194</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM195.pas">
+            <Form>BM195</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM451.pas">
+            <Form>BM451</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM452.pas">
+            <Form>BM452</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM455.pas">
+            <Form>BM455</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM456.pas">
+            <Form>BM456</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM457.pas">
+            <Form>BM457</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM458.pas">
+            <Form>BM458</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM459.pas">
+            <Form>BM459</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM460.pas">
+            <Form>BM460</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM461.pas">
+            <Form>BM461</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM453.pas">
+            <Form>BM453</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM454.pas">
+            <Form>BM454</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM981.pas">
+            <Form>BM981</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM982.pas">
+            <Form>BM982</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM983.pas">
+            <Form>BM983</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM984.pas">
+            <Form>BM984</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM985.pas">
+            <Form>BM985</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM986.pas">
+            <Form>BM986</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM987.pas">
+            <Form>BM987</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM991.pas">
+            <Form>BM991</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM992.pas">
+            <Form>BM992</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM168.pas">
+            <Form>BM168</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM910.pas">
+            <Form>BM910</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM911.pas">
+            <Form>BM911</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM912.pas">
+            <Form>BM912</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM931.pas">
+            <Form>BM931</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM921.pas">
+            <Form>BM921</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM922.pas">
+            <Form>BM922</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM923.pas">
+            <Form>BM923</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM211.pas">
+            <Form>BM211</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM212.pas">
+            <Form>BM212</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM221.pas">
+            <Form>BM221</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM212_1.pas">
+            <Form>BM212_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM143_1.pas">
+            <Form>BM143_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM213.pas">
+            <Form>BM213</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM147.pas">
+            <Form>BM147</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM153_1.pas">
+            <Form>BM153_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM531.pas">
+            <Form>BM531</Form>
+        </DCCReference>
+        <DCCReference Include="uBM532.pas">
+            <Form>BM532</Form>
+        </DCCReference>
+        <DCCReference Include="uBM533.pas">
+            <Form>BM533</Form>
+        </DCCReference>
+        <DCCReference Include="uBM148.pas">
+            <Form>BM148</Form>
+        </DCCReference>
+        <DCCReference Include="uGoodsFind2.pas">
+            <Form>GoodsFind2</Form>
+        </DCCReference>
+        <DCCReference Include="uLocateFind1.pas">
+            <Form>LocateFind1</Form>
+        </DCCReference>
+        <DCCReference Include="uOncateFind2.pas">
+            <Form>OncateFind2</Form>
+        </DCCReference>
+        <DCCReference Include="uOncateFind3.pas">
+            <Form>OncateFind3</Form>
+        </DCCReference>
+        <DCCReference Include="uGoodsDetail.pas">
+            <Form>GoodsDetail</Form>
+        </DCCReference>
+        <DCCReference Include="uBM135.pas">
+            <Form>BM135</Form>
+        </DCCReference>
+        <DCCReference Include="uBM611.pas">
+            <Form>BM611</Form>
+        </DCCReference>
+        <DCCReference Include="uBM612.pas">
+            <Form>BM612</Form>
+        </DCCReference>
+        <DCCReference Include="uBM145.pas">
+            <Form>BM145</Form>
+        </DCCReference>
+        <DCCReference Include="uBM149.pas">
+            <Form>BM149</Form>
+        </DCCReference>
+        <DCCReference Include="uBM144.pas">
+            <Form>BM144</Form>
+        </DCCReference>
+        <DCCReference Include="uBM146.pas">
+            <Form>BM146</Form>
+        </DCCReference>
+        <DCCReference Include="uBM291.pas">
+            <Form>BM291</Form>
+        </DCCReference>
+        <DCCReference Include="uBM292.pas">
+            <Form>BM292</Form>
+        </DCCReference>
+        <DCCReference Include="uBM293.pas">
+            <Form>BM293</Form>
+        </DCCReference>
+        <DCCReference Include="uBM294.pas">
+            <Form>BM294</Form>
+        </DCCReference>
+        <DCCReference Include="uBM295.pas">
+            <Form>BM295</Form>
+        </DCCReference>
+        <DCCReference Include="uBM296.pas">
+            <Form>BM296</Form>
+        </DCCReference>
+        <DCCReference Include="uBM297.pas">
+            <Form>BM297</Form>
+        </DCCReference>
+        <DCCReference Include="uBM298.pas">
+            <Form>BM298</Form>
+        </DCCReference>
+        <DCCReference Include="uBM253_1.pas">
+            <Form>BM253_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM253_2.pas">
+            <Form>BM253_2</Form>
+        </DCCReference>
+        <DCCReference Include="uBM310_1.pas">
+            <Form>BM310_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM340_1.pas">
+            <Form>BM340_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM391.pas">
+            <Form>BM391</Form>
+        </DCCReference>
+        <DCCReference Include="uBM392.pas">
+            <Form>BM392</Form>
+        </DCCReference>
+        <DCCReference Include="uBM393.pas">
+            <Form>BM393</Form>
+        </DCCReference>
+        <DCCReference Include="uBM394.pas">
+            <Form>BM394</Form>
+        </DCCReference>
+        <DCCReference Include="uBM395.pas">
+            <Form>BM395</Form>
+        </DCCReference>
+        <DCCReference Include="uBM396.pas">
+            <Form>BM396</Form>
+        </DCCReference>
+        <DCCReference Include="uBM397.pas">
+            <Form>BM397</Form>
+        </DCCReference>
+        <DCCReference Include="uBM398.pas">
+            <Form>BM398</Form>
+        </DCCReference>
+        <DCCReference Include="uBM353_1.pas">
+            <Form>BM353_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM353_2.pas">
+            <Form>BM353_2</Form>
+        </DCCReference>
+        <DCCReference Include="uBM359.pas">
+            <Form>BM359</Form>
+        </DCCReference>
+        <DCCReference Include="uBM651.pas">
+            <Form>BM651</Form>
+        </DCCReference>
+        <DCCReference Include="uBM652.pas">
+            <Form>BM652</Form>
+        </DCCReference>
+        <DCCReference Include="uBM653.pas">
+            <Form>BM653</Form>
+        </DCCReference>
+        <DCCReference Include="uBM654.pas">
+            <Form>BM654</Form>
+        </DCCReference>
+        <DCCReference Include="uBM655.pas">
+            <Form>BM655</Form>
+        </DCCReference>
+        <DCCReference Include="uBM656.pas">
+            <Form>BM656</Form>
+        </DCCReference>
+        <DCCReference Include="uBM193_1.pas">
+            <Form>BM193_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM196.pas">
+            <Form>BM196</Form>
+        </DCCReference>
+        <DCCReference Include="uBM197.pas">
+            <Form>BM197</Form>
+        </DCCReference>
+        <DCCReference Include="uBM753_1.pas">
+            <Form>BM753_1</Form>
+        </DCCReference>
+        <DCCReference Include="uBM410_1.pas">
+            <Form>BM410_1</Form>
+        </DCCReference>
+        <DCCReference Include="uGoodsFind3.pas">
+            <Form>GoodsFind3</Form>
+        </DCCReference>
+        <DCCReference Include="uBM414.pas">
+            <Form>BM414</Form>
+        </DCCReference>
+        <DCCReference Include="uBM419.pas">
+            <Form>BM419</Form>
+        </DCCReference>
+        <DCCReference Include="uBM420.pas">
+            <Form>BM420</Form>
+        </DCCReference>
+        <DCCReference Include="uBM421.pas">
+            <Form>BM421</Form>
+        </DCCReference>
+        <DCCReference Include="uBM423.pas">
+            <Form>BM423</Form>
+        </DCCReference>
+        <DCCReference Include="uBM424.pas">
+            <Form>BM424</Form>
+        </DCCReference>
+        <DCCReference Include="uBM425.pas">
+            <Form>BM425</Form>
+        </DCCReference>
+        <DCCReference Include="uPM110.pas">
+            <Form>PM110</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uPM111.pas">
+            <Form>PM111</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uPM112.pas">
+            <Form>PM112</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uPM113.pas">
+            <Form>PM113</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM210_5.pas">
+            <Form>BM210_5</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM220_1.pas">
+            <Form>BM220_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM143_0.pas">
+            <Form>BM143_0</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1011.pas">
+            <Form>BM1022</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM130_3.pas">
+            <Form>BM130_3</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM7111.pas">
+            <Form>BM7111</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM7113.pas">
+            <Form>BM7113</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM7112.pas">
+            <Form>BM7112</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM7114.pas">
+            <Form>BM7114</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM957.pas">
+            <Form>BM957</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM134.pas">
+            <Form>BM134</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM657.pas">
+            <Form>BM657</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM658.pas">
+            <Form>BM658</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBizFind3.pas">
+            <Form>BizFind3</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM414_1.pas">
+            <Form>BM414_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1012.pas">
+            <Form>BM1012</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM415_1.pas">
+            <Form>BM415_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM589.pas">
+            <Form>BM589</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM450.pas">
+            <Form>BM450</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM952_1.pas">
+            <Form>BM952_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM953_1.pas">
+            <Form>BM953_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM659.pas">
+            <Form>BM659</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM660.pas">
+            <Form>BM660</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM661_1.pas">
+            <Form>BM661_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM535.pas">
+            <Form>BM535</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM993.pas">
+            <Form>BM993</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM994.pas">
+            <Form>BM994</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM995.pas">
+            <Form>BM995</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM996.pas">
+            <Form>BM996</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM997.pas">
+            <Form>BM997</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM9951.pas">
+            <Form>BM9951</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM9952.pas">
+            <Form>BM9952</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM591.pas">
+            <Form>BM591</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM592.pas">
+            <Form>BM592</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM760.pas">
+            <Form>BM760</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM575.pas">
+            <Form>BM575</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM772.pas">
+            <Form>BM772</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM773.pas">
+            <Form>BM773</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM774.pas">
+            <Form>BM774</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM774_1.pas">
+            <Form>BM774_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM774_2.pas">
+            <Form>BM774_2</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM774_3.pas">
+            <Form>BM774_3</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM774_4.pas">
+            <Form>BM774_4</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM774_5.pas">
+            <Form>BM774_5</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM761.pas">
+            <Form>BM761</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4151.pas">
+            <Form>BM4151</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4151_1.pas">
+            <Form>BM4151_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4161.pas">
+            <Form>BM4161</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4171.pas">
+            <Form>BM4171</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4181.pas">
+            <Form>BM4181</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4501.pas">
+            <Form>BM4501</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4191.pas">
+            <Form>BM4191</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4201.pas">
+            <Form>BM4201</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4211.pas">
+            <Form>BM4211</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4231.pas">
+            <Form>BM4231</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4241.pas">
+            <Form>BM4241</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4251.pas">
+            <Form>BM4251</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4511.pas">
+            <Form>BM4511</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4521.pas">
+            <Form>BM4521</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4531.pas">
+            <Form>BM4531</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4541.pas">
+            <Form>BM4541</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4551.pas">
+            <Form>BM4551</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4561.pas">
+            <Form>BM4561</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4571.pas">
+            <Form>BM4571</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4581.pas">
+            <Form>BM4581</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4591.pas">
+            <Form>BM4591</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4601.pas">
+            <Form>BM4601</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM4611.pas">
+            <Form>BM4611</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM998.pas">
+            <Form>BM998</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM593.pas">
+            <Form>BM593</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM594.pas">
+            <Form>BM594</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1013.pas">
+            <Form>BM1013</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1014.pas">
+            <Form>BM1014</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1015.pas">
+            <Form>BM1015</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1016.pas">
+            <Form>BM1016</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM999.pas">
+            <Form>BM999</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM9910.pas">
+            <Form>BM9910</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM9911.pas">
+            <Form>BM9911</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM420_1.pas">
+            <Form>BM420_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM169.pas">
+            <Form>BM169</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM311.pas">
+            <Form>BM311</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM210_6.pas">
+            <Form>BM210_6</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM598.pas">
+            <Form>BM598</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM481.pas">
+            <Form>BM481</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM662.pas">
+            <Form>BM662</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM584_1.pas">
+            <Form>BM584_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM584_2.pas">
+            <Form>BM584_2</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM957_1.pas">
+            <Form>BM957_1</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM957_2.pas">
+            <Form>BM957_2</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM560.pas">
+            <Form>BM560</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM9912.pas">
+            <Form>BM9912</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM561.pas">
+            <Form>BM561</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM198.pas">
+            <Form>BM198</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM489.pas">
+            <Form>BM489</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM485.pas">
+            <Form>BM485</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM486.pas">
+            <Form>BM486</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM487.pas">
+            <Form>BM487</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM488.pas">
+            <Form>BM488</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM562.pas">
+            <Form>BM562</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM121.pas">
+            <Form>BM121</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM123.pas">
+            <Form>BM123</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM122.pas">
+            <Form>BM122</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM977.pas">
+            <Form>BM977</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM978.pas">
+            <Form>BM978</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM563.pas">
+            <Form>BM563</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1020.pas">
+            <Form>BM1020</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1019.pas">
+            <Form>BM1019</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1018.pas">
+            <Form>BM1018</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1017.pas">
+            <Form>BM1017</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1021.pas">
+            <Form>BM1021</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="uBM1023.pas">
+            <Form>BM1023</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <RcItem Include="Images\MainImage.bmp">
+            <ResourceType>BITMAP</ResourceType>
+            <ResourceId>Bitmap_1</ResourceId>
+        </RcItem>
+        <BuildConfiguration Include="Release">
+            <Key>Cfg_2</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Delphi.Personality>
+                <VersionInfo>
+                    <VersionInfo Name="IncludeVerInfo">False</VersionInfo>
+                    <VersionInfo Name="AutoIncBuild">False</VersionInfo>
+                    <VersionInfo Name="MajorVer">1</VersionInfo>
+                    <VersionInfo Name="MinorVer">0</VersionInfo>
+                    <VersionInfo Name="Release">0</VersionInfo>
+                    <VersionInfo Name="Build">0</VersionInfo>
+                    <VersionInfo Name="Debug">False</VersionInfo>
+                    <VersionInfo Name="PreRelease">False</VersionInfo>
+                    <VersionInfo Name="Special">False</VersionInfo>
+                    <VersionInfo Name="Private">False</VersionInfo>
+                    <VersionInfo Name="DLL">False</VersionInfo>
+                    <VersionInfo Name="Locale">1042</VersionInfo>
+                    <VersionInfo Name="CodePage">949</VersionInfo>
+                </VersionInfo>
+                <VersionInfoKeys>
+                    <VersionInfoKeys Name="CompanyName"/>
+                    <VersionInfoKeys Name="FileDescription"/>
+                    <VersionInfoKeys Name="FileVersion">1.0.0.0</VersionInfoKeys>
+                    <VersionInfoKeys Name="InternalName"/>
+                    <VersionInfoKeys Name="LegalCopyright"/>
+                    <VersionInfoKeys Name="LegalTrademarks"/>
+                    <VersionInfoKeys Name="OriginalFilename"/>
+                    <VersionInfoKeys Name="ProductName"/>
+                    <VersionInfoKeys Name="ProductVersion">1.0.0.0</VersionInfoKeys>
+                    <VersionInfoKeys Name="Comments"/>
+                </VersionInfoKeys>
+                <Source>
+                    <Source Name="MainSource">AshapClient.dpr</Source>
+                </Source>
+                <Excluded_Packages>
+                    <Excluded_Packages Name="$(BDSBIN)\dcloffice2k260.bpl">Microsoft Office 2000 Sample Automation Server Wrapper Components</Excluded_Packages>
+                    <Excluded_Packages Name="C:\Users\Public\Documents\Embarcadero\Studio\20.0\Bpl\dcldxRichEditControlRS26.bpl">ExpressRichEdit Control by Developer Express Inc.</Excluded_Packages>
+                    <Excluded_Packages Name="C:\Users\Public\Documents\Embarcadero\Studio\20.0\Bpl\Package2.bpl">(untitled)</Excluded_Packages>
+                    <Excluded_Packages Name="$(BDSBIN)\DataExplorerDBXPluginEnt260.bpl">DBExpress Enterprise Data Explorer Integration</Excluded_Packages>
+                    <Excluded_Packages Name="$(BDSBIN)\bcboffice2k260.bpl">Embarcadero C++Builder Office 2000 Servers Package</Excluded_Packages>
+                    <Excluded_Packages Name="$(BDSBIN)\bcbofficexp260.bpl">Embarcadero C++Builder Office XP Servers Package</Excluded_Packages>
+                    <Excluded_Packages Name="C:\USERS\PUBLIC\DOCUMENTS\EMBARCADERO\STUDIO\20.0\bpl\dcllmdspell260.bpl">LMD 2022 - Common SpellPack Components</Excluded_Packages>
+                    <Excluded_Packages Name="C:\USERS\PUBLIC\DOCUMENTS\EMBARCADERO\STUDIO\20.0\bpl\dcllmdchart260.bpl">LMD 2019 - LMD-Tools ChartPack Components</Excluded_Packages>
+                    <Excluded_Packages Name="C:\USERS\PUBLIC\DOCUMENTS\EMBARCADERO\STUDIO\20.0\bpl\dcllmdchartdb260.bpl">LMD 2019 - LMD-Tools ChartPack Database Components</Excluded_Packages>
+                </Excluded_Packages>
+            </Delphi.Personality>
+            <Deployment Version="3">
+                <DeployFile LocalName="Win32\Debug\AshapClient.exe" Configuration="Debug" Class="ProjectOutput">
+                    <Platform Name="Win32">
+                        <RemoteName>AshapClient.exe</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Images\MainImage.bmp" Configuration="Debug" Class="ProjectFile">
+                    <Platform Name="Win32">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployClass Name="AdditionalDebugSymbols">
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidClassesDexFile">
+                    <Platform Name="Android">
+                        <RemoteDir>classes</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidFileProvider">
+                    <Platform Name="Android">
+                        <RemoteDir>res\xml</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidGDBServer">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidLibnativeArmeabiFile">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\armeabi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidLibnativeMipsFile">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\mips</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidServiceOutput">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashImageDef">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashStyles">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashStylesV21">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_DefaultAppIcon">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon144">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon36">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-ldpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon48">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-mdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon72">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-hdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon96">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage426">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-small</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage470">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-normal</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage640">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-large</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage960">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xlarge</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DebugSymbols">
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DependencyFramework">
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.framework</Extensions>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.framework</Extensions>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DependencyModule">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                        <Extensions>.dll;.bpl</Extensions>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Required="true" Name="DependencyPackage">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                        <Extensions>.bpl</Extensions>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="File">
+                    <Platform Name="Android">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice32">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\Resources\StartUp\</RemoteDir>
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\Resources\StartUp\</RemoteDir>
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_Launch1024">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_Launch1536">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_Launch2048">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_Launch768">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Launch320">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Launch640">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Launch640x1136">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectAndroidManifest">
+                    <Platform Name="Android">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSDeviceDebug">
+                    <Platform Name="iOSDevice32">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSDeviceResourceRules">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSEntitlements">
+                    <Platform Name="iOSDevice32">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSInfoPList">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSResource">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXDebug">
+                    <Platform Name="OSX64">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXEntitlements">
+                    <Platform Name="OSX32">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXInfoPList">
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXResource">
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\Resources</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\Resources</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Required="true" Name="ProjectOutput">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Linux64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectUWPManifest">
+                    <Platform Name="Win32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win64">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="UWP_DelphiLogo150">
+                    <Platform Name="Win32">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win64">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="UWP_DelphiLogo44">
+                    <Platform Name="Win32">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win64">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <ProjectRoot Platform="iOSDevice64" Name="$(PROJECTNAME).app"/>
+                <ProjectRoot Platform="Win64" Name="$(PROJECTNAME)"/>
+                <ProjectRoot Platform="iOSDevice32" Name="$(PROJECTNAME).app"/>
+                <ProjectRoot Platform="Linux64" Name="$(PROJECTNAME)"/>
+                <ProjectRoot Platform="Win32" Name="$(PROJECTNAME)"/>
+                <ProjectRoot Platform="OSX32" Name="$(PROJECTNAME).app"/>
+                <ProjectRoot Platform="Android" Name="$(PROJECTNAME)"/>
+                <ProjectRoot Platform="OSX64" Name="$(PROJECTNAME).app"/>
+                <ProjectRoot Platform="iOSSimulator" Name="$(PROJECTNAME).app"/>
+            </Deployment>
+            <Platforms>
+                <Platform value="Win32">True</Platform>
+                <Platform value="Win64">False</Platform>
+            </Platforms>
+            <DataSnapProxyLookup/>
+        </BorlandProject>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <Import Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')" Project="$(BDS)\Bin\CodeGear.Delphi.Targets"/>
+    <Import Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')" Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj"/>
+    <Import Project="$(MSBuildProjectName).deployproj" Condition="Exists('$(MSBuildProjectName).deployproj')"/>
+</Project>

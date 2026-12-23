@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<TfrxReport Version="4.13.2" DotMatrixReport="False" IniFile="\Software\Fast Reports" PreviewOptions.Buttons="4095" PreviewOptions.Zoom="1" PrintOptions.Printer="Default" PrintOptions.PrintOnSheet="0" ReportOptions.CreateDate="41792.6561868519" ReportOptions.Description.Text="" ReportOptions.LastChange="41893.43787875" ScriptLanguage="PascalScript" ScriptText.Text="begin&#13;&#10;&#13;&#10;end." PropData="044C656674038C0003546F700328010844617461736574730101063020446174615365743D22537472696E6744533539352220446174615365744E616D653D22537472696E674453353935220000095661726961626C65730100055374796C650100">
+  <TfrxDataPage Name="Data" Height="1000" Left="0" Top="0" Width="1000"/>
+  <TfrxReportPage Name="Page1" Orientation="poLandscape" PaperWidth="297" PaperHeight="210" PaperSize="9" LeftMargin="10" RightMargin="10" TopMargin="10" BottomMargin="10" ColumnWidth="0" ColumnPositions.Text="" HGuides.Text="" VGuides.Text="">
+    <TfrxPageHeader Name="PageHeader1" Height="149.66929134" Left="0" Top="18.89765" Width="1046.92981">
+      <TfrxShapeView Name="Shape19" Left="758.94488189" Top="126.10235" Width="40.81888543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape18" Left="653.87401575" Top="126.10235" Width="105.07089543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape16" Left="613.08661417" Top="126.10235" Width="40.81888543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape4" Left="466.8503937" Top="126.10235" Width="40.81888543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape1" Left="362.15748031" Top="126.10235" Width="105.07089543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape26" Left="653.87401575" Top="102.04724409" Width="292.157480314961" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape29" Left="302" Top="102.04724409" Width="351.874015748032" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape22" Left="56.96850394" Top="102.09448819" Width="244.91337362" Height="47.62204724" ShowHint="False"/>
+      <TfrxShapeView Name="Shape23" Left="0.37795276" Top="102.09448819" Width="56.69290118" Height="47.62204724" ShowHint="False"/>
+      <TfrxMemoView Name="Memo1" Left="1.77953" Top="0.77953" Width="1044.11023622" Height="26.45671" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-21" Font.Name="Arial" Font.Style="1" HAlign="haCenter" ParentFont="False" Text="베스트 거래현황 - 매입처별"/>
+      <TfrxMemoView Name="Memo38" Left="0.55906" Top="76.92125984" Width="438.33117" Height="18.89765" ShowHint="False" Text="[kind2]"/>
+      <TfrxMemoView Name="Memo40" Left="771.80365" Top="53.01180492" Width="272.12616" Height="18.89765" ShowHint="False" HAlign="haRight" Text="[branch]"/>
+      <TfrxMemoView Name="Memo41" Left="771.80365" Top="76.92125984" Width="272.12616" Height="18.89765" ShowHint="False" HAlign="haRight" Text="[PDate]"/>
+      <TfrxMemoView Name="Memo11" Left="3.26771654" Top="118.82677165" Width="50.26770189" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="No"/>
+      <TfrxMemoView Name="Memo12" Left="59.99212598" Top="118.82677165" Width="237.35431362" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="매입처명"/>
+      <TfrxMemoView Name="Memo17" Left="471.00787402" Top="130.77165354" Width="32.59052921" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="(%)"/>
+      <TfrxMemoView Name="Memo18" Left="364.93700787" Top="130.77165354" Width="98.26774827" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="매출금액"/>
+      <TfrxMemoView Name="Memo19" Left="617.48818898" Top="130.77165354" Width="32.59052921" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="(%)"/>
+      <TfrxMemoView Name="Memo21" Left="658.03149606" Top="130.77165354" Width="97.51183543" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="매출금액"/>
+      <TfrxShapeView Name="Shape15" Left="946" Top="102.04724409" Width="100.53544528" Height="23.81102362" ShowHint="False"/>
+      <TfrxMemoView Name="Memo23" Left="762.96850394" Top="130.77165354" Width="32.59052921" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="(%)"/>
+      <TfrxShapeView Name="Shape10" Left="508.01574803" Top="126.10235" Width="105.07089543" Height="23.81102362" ShowHint="False"/>
+      <TfrxMemoView Name="Memo4" Left="511.17322835" Top="130.77165354" Width="98.26774827" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="실매출액"/>
+      <TfrxMemoView Name="Memo10" Left="306" Top="106.10235" Width="343.9371763" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="조회기간"/>
+      <TfrxMemoView Name="Memo13" Left="658.03149606" Top="106.10235" Width="283.4646963" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="대비기간"/>
+      <TfrxMemoView Name="Memo14" Left="951" Top="106.10235" Width="90.7086663" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="증감"/>
+      <TfrxShapeView Name="Shape24" Left="800" Top="126.10235" Width="105.07089543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape25" Left="905" Top="126.10235" Width="40.81888543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape27" Left="946" Top="126.10235" Width="48.37794543" Height="23.81102362" ShowHint="False"/>
+      <TfrxShapeView Name="Shape28" Left="994" Top="126.10235" Width="52.91338583" Height="23.81102362" ShowHint="False"/>
+      <TfrxMemoView Name="Memo27" Left="804" Top="130.77165354" Width="96.84253921" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="실매출액"/>
+      <TfrxMemoView Name="Memo28" Left="909" Top="130.77165354" Width="32.59052921" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="(%)"/>
+      <TfrxMemoView Name="Memo29" Left="950" Top="130.77165354" Width="40.14958921" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="매출"/>
+      <TfrxMemoView Name="Memo30" Left="998" Top="130.77165354" Width="43.92911921" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="실매출"/>
+      <TfrxMemoView Name="Memo2" Left="0.55906" Top="53.01180492" Width="438.33117" Height="18.89765" ShowHint="False" Text="[kind1]"/>
+      <TfrxMemoView Name="Memo46" Left="0.55906" Top="30.10235" Width="438.33117" Height="18.89765" ShowHint="False" Text="[kind0]"/>
+      <TfrxShapeView Name="Shape21" Left="302" Top="126.10235" Width="59.71653543" Height="23.81102362" ShowHint="False"/>
+      <TfrxMemoView Name="Memo6" Left="305" Top="130.77165354" Width="52.91338827" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="수량"/>
+    </TfrxPageHeader>
+    <TfrxMasterData Name="MasterData1" Height="22.67718" Left="0" Top="230.55133" Width="1046.92981" ColumnWidth="0" ColumnGap="0" DataSet="StringDS595" DataSetName="StringDS595" RowCount="0">
+      <TfrxShapeView Name="Shape9" Left="758.94488189" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape8" Left="653.87401575" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape7" Left="613.08661417" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape6" Left="508.01574803" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape5" Left="466.8503937" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape14" Left="362.15748031" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape3" Left="56.96850394" Top="0.37795276" Width="244.91337362" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape2" Left="0.37795276" Top="0.37795276" Width="56.69290118" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape30" Left="800" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape32" Left="905" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape34" Left="946" Top="0.37795276" Width="48.37794543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape35" Left="994" Top="0.37795276" Width="52.91338583" Height="22.67716535" ShowHint="False"/>
+      <TfrxMemoView Name="Memo3" Left="3.26771654" Top="3.44867" Width="50.26770189" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[no]"/>
+      <TfrxMemoView Name="Memo5" Left="59.99212598" Top="3.44867" Width="237.35431362" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" ParentFont="False" Text="[name]"/>
+      <TfrxMemoView Name="Memo7" Left="364.93700787" Top="3.44867" Width="98.26774827" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[m1]"/>
+      <TfrxMemoView Name="Memo8" Left="471.00787402" Top="3.44867" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[p1]"/>
+      <TfrxMemoView Name="Memo9" Left="511.17322835" Top="3.44867" Width="98.26774827" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[m2]"/>
+      <TfrxMemoView Name="Memo15" Left="617.48818898" Top="3.44867" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[p2]"/>
+      <TfrxMemoView Name="Memo16" Left="658.03149606" Top="3.44867" Width="97.51183543" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[m3]"/>
+      <TfrxMemoView Name="Memo20" Left="762.96850394" Top="3.44867" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[p3]"/>
+      <TfrxMemoView Name="Memo22" Left="804" Top="3.44867" Width="96.84253921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[m4]"/>
+      <TfrxMemoView Name="Memo24" Left="909" Top="3.44867" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[p4]"/>
+      <TfrxMemoView Name="Memo25" Left="950" Top="3.44867" Width="40.14958921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[b1]"/>
+      <TfrxMemoView Name="Memo31" Left="998" Top="3.44867" Width="43.92911921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[b2]"/>
+      <TfrxShapeView Name="Shape36" Left="302" Top="0.37795276" Width="59.71653543" Height="22.67716535" ShowHint="False"/>
+      <TfrxMemoView Name="Memo39" Left="305" Top="3.44867" Width="52.91338827" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[ea]"/>
+    </TfrxMasterData>
+    <TfrxPageFooter Name="PageFooter1" Height="46.2047" Left="0" Top="313.70099" Width="1046.92981">
+      <TfrxSysMemoView Name="SysMemo1" Left="936.8825" Top="27" Width="105.82684" Height="15.11812" ShowHint="False" HAlign="haRight" Text="Page : [PAGE#] of [TOTALPAGES#]"/>
+      <TfrxShapeView Name="Shape17" Left="0.37795276" Top="0.37795276" Width="301.98425197" Height="22.67716535" ShowHint="False"/>
+      <TfrxMemoView Name="Memo26" Left="3" Top="4.53543307" Width="295.66153449" Height="15.11812" ShowHint="False" HAlign="haCenter" Text="합          계"/>
+      <TfrxShapeView Name="Shape31" Left="362.15748031" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape33" Left="466.8503937" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape11" Left="508.01574803" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape12" Left="613.08661417" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape13" Left="653.87401575" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape20" Left="758.94488189" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape38" Left="800" Top="0.37795276" Width="105.07089543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape39" Left="905" Top="0.37795276" Width="40.81888543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape40" Left="946" Top="0.37795276" Width="48.37794543" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape41" Left="994" Top="0.37795276" Width="52.91338583" Height="22.67716535" ShowHint="False"/>
+      <TfrxMemoView Name="Memo32" Left="364.93700787" Top="4.53543307" Width="98.26774827" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[sm1]"/>
+      <TfrxMemoView Name="Memo33" Left="471.00787402" Top="4.53543307" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[sp1]"/>
+      <TfrxMemoView Name="Memo34" Left="511.17322835" Top="4.53543307" Width="98.26774827" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[sm2]"/>
+      <TfrxMemoView Name="Memo35" Left="617.48818898" Top="4.53543307" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[sp2]"/>
+      <TfrxMemoView Name="Memo36" Left="658.03149606" Top="4.53543307" Width="97.51183543" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[sm3]"/>
+      <TfrxMemoView Name="Memo37" Left="762.96850394" Top="4.53543307" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[sp3]"/>
+      <TfrxMemoView Name="Memo42" Left="804" Top="4.53543307" Width="96.84253921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[sm4]"/>
+      <TfrxMemoView Name="Memo43" Left="909" Top="4.53543307" Width="32.59052921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[sp4]"/>
+      <TfrxMemoView Name="Memo44" Left="950" Top="4.53543307" Width="40.14958921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[sb1]"/>
+      <TfrxShapeView Name="Shape37" Left="302" Top="0.37795276" Width="59.71653543" Height="22.67716535" ShowHint="False"/>
+      <TfrxMemoView Name="Memo47" Left="305" Top="3.29901" Width="52.91338827" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haRight" ParentFont="False" Text="[sea]"/>
+      <TfrxMemoView Name="Memo45" Left="998" Top="4.53543307" Width="43.92911921" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[sb2]"/>
+    </TfrxPageFooter>
+  </TfrxReportPage>
+</TfrxReport>

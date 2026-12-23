@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<TfrxReport Version="4.13.2" DotMatrixReport="False" IniFile="\Software\Fast Reports" PreviewOptions.Buttons="4095" PreviewOptions.Zoom="1" PrintOptions.Printer="Default" PrintOptions.PrintOnSheet="0" ReportOptions.CreateDate="41837.5182781597" ReportOptions.Description.Text="" ReportOptions.LastChange="41837.5381478357" ScriptLanguage="PascalScript" ScriptText.Text="begin&#13;&#10;&#13;&#10;end." PropData="044C65667403B80103546F7003D8000844617461736574730101063420446174615365743D22537472696E6744533134365F312220446174615365744E616D653D22537472696E6744533134365F31220000095661726961626C65730100055374796C650100">
+  <TfrxDataPage Name="Data" Height="1000" Left="0" Top="0" Width="1000"/>
+  <TfrxReportPage Name="Page1" PaperWidth="210" PaperHeight="297" PaperSize="9" LeftMargin="7" RightMargin="7" TopMargin="14" BottomMargin="12" Columns="5" ColumnWidth="39.2" ColumnPositions.Text="0&#13;&#10;39.20&#13;&#10;78.40&#13;&#10;117.60&#13;&#10;156.80" HGuides.Text="" VGuides.Text="">
+    <TfrxMasterData Name="MasterData1" Height="78.67718" Left="0" Top="18.89765" Width="148.157576" ColumnWidth="0" ColumnGap="0" DataSet="StringDS146_1" DataSetName="StringDS146_1" RowCount="0">
+      <TfrxMemoView Name="Memo1" Left="2" Top="0.10235" Width="144.37013" Height="18.89765" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-13" Font.Name="Arial" Font.Style="1" HAlign="haCenter" ParentFont="False" WordWrap="False" Text="[name2]"/>
+      <TfrxMemoView Name="Memo3" Left="2" Top="19.10235" Width="144.37013" Height="18.89765" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-12" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[price2]"/>
+      <TfrxBarCodeView Name="BarCode2" Left="20.61417567" Top="41.10235" Width="103" Height="22.67716535" ShowHint="False" BarType="bcCodeEAN13" HAlign="haCenter" Rotation="0" ShowText="False" Text="12345678" WideBarRatio="2" Zoom="1" Font.Charset="1" Font.Color="0" Font.Height="-12" Font.Name="Arial" Font.Style="0"/>
+      <TfrxMemoView Name="Memo4" Left="2" Top="62.10235" Width="144.37013" Height="15.11812" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-11" Font.Name="Arial" Font.Style="0" HAlign="haCenter" ParentFont="False" Text="[codetext2]"/>
+    </TfrxMasterData>
+  </TfrxReportPage>
+</TfrxReport>

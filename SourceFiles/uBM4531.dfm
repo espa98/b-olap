@@ -1,0 +1,674 @@
+object BM4531: TBM4531
+  Left = 0
+  Top = 0
+  BorderStyle = bsDialog
+  Caption = #52636#44256#51068#48372' (BM4531.T.6353)'
+  ClientHeight = 593
+  ClientWidth = 1519
+  Color = clBtnFace
+  Font.Charset = ANSI_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = #44404#47548
+  Font.Style = []
+  FormStyle = fsMDIChild
+  OldCreateOrder = False
+  Position = poMainFormCenter
+  Visible = True
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnKeyDown = FormKeyDown
+  OnShow = FormShow
+  PixelsPerInch = 96
+  TextHeight = 12
+  object Label5: TLabel
+    Left = 0
+    Top = 0
+    Width = 1519
+    Height = 3
+    Align = alTop
+    AutoSize = False
+    Color = 6570793
+    ParentColor = False
+    Transparent = False
+    ExplicitLeft = 24
+    ExplicitWidth = 918
+  end
+  object Label3: TLabel
+    Left = 0
+    Top = 48
+    Width = 1519
+    Height = 3
+    Align = alTop
+    AutoSize = False
+    Color = 6570793
+    ParentColor = False
+    Transparent = False
+    ExplicitLeft = 6
+    ExplicitTop = 7
+    ExplicitWidth = 948
+  end
+  object Splitter1: TSplitter
+    Left = 720
+    Top = 51
+    Width = 1
+    Height = 509
+    ExplicitLeft = 472
+    ExplicitHeight = 512
+  end
+  object Label10: TLabel
+    Left = 0
+    Top = 560
+    Width = 1519
+    Height = 3
+    Align = alBottom
+    AutoSize = False
+    Color = 6570793
+    ParentColor = False
+    Transparent = False
+    ExplicitTop = 52
+    ExplicitWidth = 1278
+  end
+  object LMDSimplePanel1: TLMDSimplePanel
+    Left = 0
+    Top = 3
+    Width = 1519
+    Height = 45
+    Hint = ''
+    Align = alTop
+    Bevel.Mode = bmCustom
+    Color = 8224125
+    TabOrder = 0
+    object Label35: TLabel
+      Left = 432
+      Top = 16
+      Width = 10
+      Height = 12
+      Caption = '~'
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object Label9: TLabel
+      Left = 253
+      Top = 12
+      Width = 75
+      Height = 21
+      Alignment = taCenter
+      AutoSize = False
+      Caption = #51312#54924#51068#51088
+      Color = 6570793
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+    end
+    object dtpFromDate: TDateTimePicker
+      Left = 330
+      Top = 12
+      Width = 100
+      Height = 20
+      Date = 41619.000000000000000000
+      Time = 0.676018530102737700
+      ImeName = 'Microsoft IME 2010'
+      TabOrder = 1
+      OnKeyPress = dtpFromDateKeyPress
+    end
+    object dtpToDate: TDateTimePicker
+      Left = 444
+      Top = 12
+      Width = 100
+      Height = 20
+      Date = 41619.000000000000000000
+      Time = 0.676018530102737700
+      ImeName = 'Microsoft IME 2010'
+      TabOrder = 2
+      OnKeyPress = dtpFromDateKeyPress
+    end
+    object btnFind: TLMDButton
+      Left = 12
+      Top = 5
+      Width = 87
+      Height = 35
+      Hint = ''
+      Caption = #44160#49353'(F5)'
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentFont = False
+      TabOrder = 3
+      OnClick = btnFindClick
+      ButtonStyle = ubsFlat
+      Color = 5131854
+      ParentColor = False
+    end
+    object cmbbxBranch: TComboBox
+      Left = 104
+      Top = 12
+      Width = 145
+      Height = 20
+      ImeName = 'Microsoft IME 2010'
+      TabOrder = 0
+    end
+  end
+  object DetailPanel: TPanel
+    Left = 721
+    Top = 51
+    Width = 798
+    Height = 509
+    Align = alClient
+    BevelOuter = bvNone
+    BevelWidth = 3
+    BorderWidth = 3
+    Color = clSilver
+    ParentBackground = False
+    TabOrder = 1
+    object Label4: TLabel
+      Left = 3
+      Top = 3
+      Width = 792
+      Height = 18
+      Align = alTop
+      AutoSize = False
+      Caption = '  '#9655' '#49345#49464#47785#47197
+      Color = 9211020
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+      ExplicitTop = 6
+      ExplicitWidth = 435
+    end
+    object Label1: TLabel
+      Left = 3
+      Top = 23
+      Width = 792
+      Height = 2
+      Align = alTop
+      AutoSize = False
+      Color = clSilver
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+      ExplicitTop = 321
+      ExplicitWidth = 816
+    end
+    object Label8: TLabel
+      Left = 3
+      Top = 21
+      Width = 792
+      Height = 2
+      Align = alTop
+      AutoSize = False
+      Color = clSilver
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+      ExplicitWidth = 816
+    end
+    object grdDetail: TAdvStringGrid
+      Left = 3
+      Top = 25
+      Width = 792
+      Height = 481
+      Cursor = crDefault
+      Align = alClient
+      ColCount = 10
+      Ctl3D = False
+      DrawingStyle = gdsClassic
+      FixedColor = clSilver
+      FixedCols = 0
+      RowCount = 3
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clBlack
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = []
+      Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goColSizing, goRowSelect]
+      ParentCtl3D = False
+      ParentFont = False
+      ScrollBars = ssBoth
+      TabOrder = 0
+      HoverRowCells = [hcNormal, hcSelected]
+      OnGetAlignment = grdDetailGetAlignment
+      ActiveCellFont.Charset = DEFAULT_CHARSET
+      ActiveCellFont.Color = clWindowText
+      ActiveCellFont.Height = -11
+      ActiveCellFont.Name = 'Tahoma'
+      ActiveCellFont.Style = [fsBold]
+      ColumnHeaders.Strings = (
+        'No'
+        #47588#52636#52376#47749
+        #52636#44256#49688#47049
+        #52636#44256#44552#50529
+        #48152#51077#49688#47049
+        #48152#51077#44552#50529
+        #49892#47588#52636#50529
+        #49688#44552#44148#49688
+        #49688#44552#50529
+        #51109#48512#51312#51221)
+      ControlLook.FixedGradientHoverFrom = 13619409
+      ControlLook.FixedGradientHoverTo = 12502728
+      ControlLook.FixedGradientHoverMirrorFrom = 12502728
+      ControlLook.FixedGradientHoverMirrorTo = 11254975
+      ControlLook.FixedGradientHoverBorder = 12033927
+      ControlLook.FixedGradientDownFrom = 8816520
+      ControlLook.FixedGradientDownTo = 7568510
+      ControlLook.FixedGradientDownMirrorFrom = 7568510
+      ControlLook.FixedGradientDownMirrorTo = 6452086
+      ControlLook.FixedGradientDownBorder = 14991773
+      ControlLook.DropDownHeader.Font.Charset = DEFAULT_CHARSET
+      ControlLook.DropDownHeader.Font.Color = clWindowText
+      ControlLook.DropDownHeader.Font.Height = -11
+      ControlLook.DropDownHeader.Font.Name = 'Tahoma'
+      ControlLook.DropDownHeader.Font.Style = []
+      ControlLook.DropDownHeader.Visible = True
+      ControlLook.DropDownHeader.Buttons = <>
+      ControlLook.DropDownFooter.Font.Charset = DEFAULT_CHARSET
+      ControlLook.DropDownFooter.Font.Color = clWindowText
+      ControlLook.DropDownFooter.Font.Height = -11
+      ControlLook.DropDownFooter.Font.Name = 'Tahoma'
+      ControlLook.DropDownFooter.Font.Style = []
+      ControlLook.DropDownFooter.Visible = True
+      ControlLook.DropDownFooter.Buttons = <>
+      ControlLook.NoDisabledButtonLook = True
+      Filter = <>
+      FilterDropDown.Font.Charset = DEFAULT_CHARSET
+      FilterDropDown.Font.Color = clWindowText
+      FilterDropDown.Font.Height = -11
+      FilterDropDown.Font.Name = 'Tahoma'
+      FilterDropDown.Font.Style = []
+      FilterDropDown.TextChecked = 'Checked'
+      FilterDropDown.TextUnChecked = 'Unchecked'
+      FilterDropDownClear = '(All)'
+      FilterEdit.TypeNames.Strings = (
+        'Starts with'
+        'Ends with'
+        'Contains'
+        'Not contains'
+        'Equal'
+        'Not equal'
+        'Clear')
+      FixedFooters = 1
+      FixedColWidth = 32
+      FixedRowHeight = 22
+      FixedFont.Charset = ANSI_CHARSET
+      FixedFont.Color = clWindowText
+      FixedFont.Height = -12
+      FixedFont.Name = #44404#47548
+      FixedFont.Style = [fsBold]
+      Flat = True
+      FloatFormat = '%.0n'
+      FloatingFooter.Color = clSilver
+      FloatingFooter.Visible = True
+      HoverButtons.Buttons = <>
+      HoverButtons.Position = hbLeftFromColumnLeft
+      HTMLSettings.ImageFolder = 'images'
+      HTMLSettings.ImageBaseName = 'img'
+      Look = glSoft
+      PrintSettings.DateFormat = 'dd/mm/yyyy'
+      PrintSettings.Font.Charset = DEFAULT_CHARSET
+      PrintSettings.Font.Color = clWindowText
+      PrintSettings.Font.Height = -11
+      PrintSettings.Font.Name = 'Tahoma'
+      PrintSettings.Font.Style = []
+      PrintSettings.FixedFont.Charset = DEFAULT_CHARSET
+      PrintSettings.FixedFont.Color = clWindowText
+      PrintSettings.FixedFont.Height = -11
+      PrintSettings.FixedFont.Name = 'Tahoma'
+      PrintSettings.FixedFont.Style = []
+      PrintSettings.HeaderFont.Charset = DEFAULT_CHARSET
+      PrintSettings.HeaderFont.Color = clWindowText
+      PrintSettings.HeaderFont.Height = -11
+      PrintSettings.HeaderFont.Name = 'Tahoma'
+      PrintSettings.HeaderFont.Style = []
+      PrintSettings.FooterFont.Charset = DEFAULT_CHARSET
+      PrintSettings.FooterFont.Color = clWindowText
+      PrintSettings.FooterFont.Height = -11
+      PrintSettings.FooterFont.Name = 'Tahoma'
+      PrintSettings.FooterFont.Style = []
+      PrintSettings.PageNumSep = '/'
+      SearchFooter.AutoSearch = False
+      SearchFooter.Color = clBtnFace
+      SearchFooter.FindNextCaption = #45796#51020'(&N)'
+      SearchFooter.FindPrevCaption = #51060#51204'(&P)'
+      SearchFooter.Font.Charset = ANSI_CHARSET
+      SearchFooter.Font.Color = clWindowText
+      SearchFooter.Font.Height = -12
+      SearchFooter.Font.Name = #44404#47548
+      SearchFooter.Font.Style = []
+      SearchFooter.HighLightCaption = 'Highlight'
+      SearchFooter.HintClose = 'Close'
+      SearchFooter.HintFindNext = 'Find next occurrence'
+      SearchFooter.HintFindPrev = 'Find previous occurrence'
+      SearchFooter.HintHighlight = 'Highlight occurrences'
+      SearchFooter.MatchCaseCaption = 'Match case'
+      SearchFooter.ResultFormat = '(%d of %d)'
+      SearchFooter.SearchColumn = 1
+      SearchFooter.ShowHighLight = False
+      SearchFooter.ShowMatchCase = False
+      SelectionColor = clHighlight
+      SelectionTextColor = clHighlightText
+      ShowDesignHelper = False
+      SortSettings.DefaultFormat = ssAutomatic
+      SortSettings.Column = 1
+      VAlignment = vtaCenter
+      Version = '8.2.4.1'
+      WordWrap = False
+      ColWidths = (
+        32
+        142
+        60
+        85
+        60
+        77
+        95
+        60
+        88
+        68)
+      RowHeights = (
+        22
+        22
+        22)
+    end
+  end
+  object Panel4: TPanel
+    Left = 0
+    Top = 563
+    Width = 1519
+    Height = 30
+    Align = alBottom
+    BevelOuter = bvNone
+    Color = 9211020
+    ParentBackground = False
+    TabOrder = 2
+    object btnClose: TLMDButton
+      Left = 10
+      Top = 2
+      Width = 90
+      Height = 24
+      Hint = ''
+      Caption = #45803#44592
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentFont = False
+      TabOrder = 0
+      OnClick = btnCloseClick
+      ButtonStyle = ubsFlat
+      Color = 5131854
+      ParentColor = False
+    end
+  end
+  object MainPanel: TPanel
+    Left = 0
+    Top = 51
+    Width = 720
+    Height = 509
+    Align = alLeft
+    BevelOuter = bvNone
+    BevelWidth = 3
+    BorderWidth = 3
+    Color = clSilver
+    ParentBackground = False
+    TabOrder = 3
+    object Label2: TLabel
+      Left = 3
+      Top = 3
+      Width = 714
+      Height = 18
+      Align = alTop
+      AutoSize = False
+      Caption = '  '#9655' '#44160#49353#47785#47197
+      Color = 9211020
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+      ExplicitTop = 6
+      ExplicitWidth = 435
+    end
+    object Label6: TLabel
+      Left = 3
+      Top = 23
+      Width = 714
+      Height = 2
+      Align = alTop
+      AutoSize = False
+      Color = clSilver
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+      ExplicitTop = 321
+      ExplicitWidth = 816
+    end
+    object Label7: TLabel
+      Left = 3
+      Top = 21
+      Width = 714
+      Height = 2
+      Align = alTop
+      AutoSize = False
+      Color = clSilver
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clWhite
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+      Layout = tlCenter
+      ExplicitWidth = 816
+    end
+    object grdMain: TAdvStringGrid
+      Left = 3
+      Top = 25
+      Width = 714
+      Height = 481
+      Cursor = crDefault
+      Align = alClient
+      ColCount = 11
+      Ctl3D = False
+      DrawingStyle = gdsClassic
+      FixedColor = clSilver
+      FixedCols = 0
+      RowCount = 3
+      Font.Charset = ANSI_CHARSET
+      Font.Color = clBlack
+      Font.Height = -12
+      Font.Name = #44404#47548
+      Font.Style = []
+      Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goColSizing, goRowSelect]
+      ParentCtl3D = False
+      ParentFont = False
+      ScrollBars = ssBoth
+      TabOrder = 0
+      HoverRowCells = [hcNormal, hcSelected]
+      OnGetAlignment = grdMainGetAlignment
+      OnRowChanging = grdMainRowChanging
+      ActiveCellFont.Charset = DEFAULT_CHARSET
+      ActiveCellFont.Color = clWindowText
+      ActiveCellFont.Height = -11
+      ActiveCellFont.Name = 'Tahoma'
+      ActiveCellFont.Style = [fsBold]
+      ColumnHeaders.Strings = (
+        #51068#51088
+        #52636#44256#44148#49688
+        #52636#44256#44552#50529
+        #48152#51077#44148#49688
+        #48152#51077#44552#50529
+        #49892#47588#52636#50529
+        #49688#44552#44148#49688
+        #49688#44552#50529
+        #51109#48512#51312#51221
+        '')
+      ColumnSize.Stretch = True
+      ColumnSize.StretchColumn = 8
+      ControlLook.FixedGradientHoverFrom = 13619409
+      ControlLook.FixedGradientHoverTo = 12502728
+      ControlLook.FixedGradientHoverMirrorFrom = 12502728
+      ControlLook.FixedGradientHoverMirrorTo = 11254975
+      ControlLook.FixedGradientHoverBorder = 12033927
+      ControlLook.FixedGradientDownFrom = 8816520
+      ControlLook.FixedGradientDownTo = 7568510
+      ControlLook.FixedGradientDownMirrorFrom = 7568510
+      ControlLook.FixedGradientDownMirrorTo = 6452086
+      ControlLook.FixedGradientDownBorder = 14991773
+      ControlLook.DropDownHeader.Font.Charset = DEFAULT_CHARSET
+      ControlLook.DropDownHeader.Font.Color = clWindowText
+      ControlLook.DropDownHeader.Font.Height = -11
+      ControlLook.DropDownHeader.Font.Name = 'Tahoma'
+      ControlLook.DropDownHeader.Font.Style = []
+      ControlLook.DropDownHeader.Visible = True
+      ControlLook.DropDownHeader.Buttons = <>
+      ControlLook.DropDownFooter.Font.Charset = DEFAULT_CHARSET
+      ControlLook.DropDownFooter.Font.Color = clWindowText
+      ControlLook.DropDownFooter.Font.Height = -11
+      ControlLook.DropDownFooter.Font.Name = 'Tahoma'
+      ControlLook.DropDownFooter.Font.Style = []
+      ControlLook.DropDownFooter.Visible = True
+      ControlLook.DropDownFooter.Buttons = <>
+      ControlLook.NoDisabledButtonLook = True
+      Filter = <>
+      FilterDropDown.Font.Charset = DEFAULT_CHARSET
+      FilterDropDown.Font.Color = clWindowText
+      FilterDropDown.Font.Height = -11
+      FilterDropDown.Font.Name = 'Tahoma'
+      FilterDropDown.Font.Style = []
+      FilterDropDown.TextChecked = 'Checked'
+      FilterDropDown.TextUnChecked = 'Unchecked'
+      FilterDropDownClear = '(All)'
+      FilterEdit.TypeNames.Strings = (
+        'Starts with'
+        'Ends with'
+        'Contains'
+        'Not contains'
+        'Equal'
+        'Not equal'
+        'Clear')
+      FixedFooters = 1
+      FixedColWidth = 70
+      FixedRowHeight = 22
+      FixedFont.Charset = ANSI_CHARSET
+      FixedFont.Color = clWindowText
+      FixedFont.Height = -12
+      FixedFont.Name = #44404#47548
+      FixedFont.Style = [fsBold]
+      Flat = True
+      FloatFormat = '%.0n'
+      FloatingFooter.Color = clSilver
+      FloatingFooter.Visible = True
+      HoverButtons.Buttons = <>
+      HoverButtons.Position = hbLeftFromColumnLeft
+      HTMLSettings.ImageFolder = 'images'
+      HTMLSettings.ImageBaseName = 'img'
+      Look = glSoft
+      PrintSettings.DateFormat = 'dd/mm/yyyy'
+      PrintSettings.Font.Charset = DEFAULT_CHARSET
+      PrintSettings.Font.Color = clWindowText
+      PrintSettings.Font.Height = -11
+      PrintSettings.Font.Name = 'Tahoma'
+      PrintSettings.Font.Style = []
+      PrintSettings.FixedFont.Charset = DEFAULT_CHARSET
+      PrintSettings.FixedFont.Color = clWindowText
+      PrintSettings.FixedFont.Height = -11
+      PrintSettings.FixedFont.Name = 'Tahoma'
+      PrintSettings.FixedFont.Style = []
+      PrintSettings.HeaderFont.Charset = DEFAULT_CHARSET
+      PrintSettings.HeaderFont.Color = clWindowText
+      PrintSettings.HeaderFont.Height = -11
+      PrintSettings.HeaderFont.Name = 'Tahoma'
+      PrintSettings.HeaderFont.Style = []
+      PrintSettings.FooterFont.Charset = DEFAULT_CHARSET
+      PrintSettings.FooterFont.Color = clWindowText
+      PrintSettings.FooterFont.Height = -11
+      PrintSettings.FooterFont.Name = 'Tahoma'
+      PrintSettings.FooterFont.Style = []
+      PrintSettings.PageNumSep = '/'
+      SearchFooter.AutoSearch = False
+      SearchFooter.Color = clBtnFace
+      SearchFooter.FindNextCaption = #45796#51020'(&N)'
+      SearchFooter.FindPrevCaption = #51060#51204'(&P)'
+      SearchFooter.Font.Charset = ANSI_CHARSET
+      SearchFooter.Font.Color = clWindowText
+      SearchFooter.Font.Height = -12
+      SearchFooter.Font.Name = #44404#47548
+      SearchFooter.Font.Style = []
+      SearchFooter.HighLightCaption = 'Highlight'
+      SearchFooter.HintClose = 'Close'
+      SearchFooter.HintFindNext = 'Find next occurrence'
+      SearchFooter.HintFindPrev = 'Find previous occurrence'
+      SearchFooter.HintHighlight = 'Highlight occurrences'
+      SearchFooter.MatchCaseCaption = 'Match case'
+      SearchFooter.ResultFormat = '(%d of %d)'
+      SearchFooter.SearchColumn = 1
+      SearchFooter.ShowHighLight = False
+      SearchFooter.ShowMatchCase = False
+      SelectionColor = clHighlight
+      SelectionTextColor = clHighlightText
+      ShowDesignHelper = False
+      SortSettings.DefaultFormat = ssAutomatic
+      SortSettings.Column = 1
+      VAlignment = vtaCenter
+      Version = '8.2.4.1'
+      WordWrap = False
+      ColWidths = (
+        70
+        60
+        97
+        60
+        90
+        97
+        60
+        90
+        64
+        64
+        64)
+      RowHeights = (
+        22
+        22
+        22)
+    end
+  end
+end

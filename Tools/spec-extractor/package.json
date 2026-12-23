@@ -1,0 +1,10 @@
+{
+  "name": "bolap-spec-extractor",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "extract": "node src/cli.ts",
+    "test": "node --test test/spec.test.ts"
+  }
+}

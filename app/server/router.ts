@@ -1,0 +1,29 @@
+// 조회 라우팅(계획서 6.4): 기간이 저장소 기준일 이전에서 끝나면 DuckDB, 그 뒤가 들어가면 업무 DB
+import type { ScreenId } from '../shared/screens.ts';
+import type { DataSource } from './db/source.ts';
+import type { Warehouse } from './etl/warehouse.ts';
+
+/** 화면별 설정. 현재고·주문처럼 당일 상태가 필요한 화면은 false */
+export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean }> = {
+  bm151: { duckdb: true },
+  bm651: { duckdb: true },
+  bm659: { duckdb: true },
+};
+
+export async function route(
+  screen: ScreenId,
+  params: { to: string },
+  live: DataSource,
+  warehouse: Warehouse | undefined,
+  log: { warn(obj: unknown, message: string): void },
+): Promise<{ source: DataSource; asOf?: string }> {
+  if (!SCREEN_ROUTING[screen].duckdb || !warehouse) return { source: live };
+  try {
+    const stored = await warehouse.current();
+    // 적재가 실패해 기준일이 오래되면 그만큼 업무 DB로 가는 조회가 늘어난다
+    if (stored && params.to <= stored.asOf) return stored;
+  } catch (error) {
+    log.warn(error, '저장소를 열 수 없어 업무 DB에서 조회합니다');
+  }
+  return { source: live };
+}

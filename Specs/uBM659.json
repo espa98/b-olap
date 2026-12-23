@@ -1,0 +1,234 @@
+{
+  "unit": "uBM659",
+  "title": "상품별 판매 현황",
+  "progId": "4115",
+  "size": {
+    "width": 1272,
+    "height": 681
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "조회지점",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "판매일자",
+      "default": "today"
+    },
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=4",
+      "optionsFrom": "q2"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "바코드",
+          "width": 148,
+          "align": "center",
+          "field": "barcode",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "상품명",
+          "width": 395,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 3,
+          "title": "매입처명",
+          "width": 184,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 4,
+          "title": "제작사명",
+          "width": 147,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 5,
+          "title": "판매가",
+          "width": 85,
+          "align": "right",
+          "field": "dc_price"
+        },
+        {
+          "index": 6,
+          "title": "(%)",
+          "width": 56,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 7,
+          "title": "판매수량",
+          "width": 75,
+          "align": "right",
+          "field": "sale_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "판매금액",
+          "width": 135,
+          "align": "right",
+          "field": "sale_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.name as goodsname,  p.name as pubname, g.pubcode, b.name as bizname,   s.bizcode, s.dc_price, s.buy_rate,  sum(s.ea) as sale_ea, sum(s.sale_money) as sale_money from (select * from salede union all select * from tsalede) s, goods g, pub p, biz b where s.salediv_flag in ('1','2')   and s.goodscode = g.goodscode   and g.pubcode = p.pubcode   and s.bizcode = b.bizcode   and s.branchcode = :branchCode   and s.sale_date between :fromDate and :toDate   and b.name like '%' || :bizName || '%'   and g.book_or_not = :kind   and g.book_or_not <> '1' group by g.goodscode, g.barcode, g.name, p.name, g.pubcode, b.name, s.bizcode, s.dc_price, s.buy_rate order by goodsname,  pubname, bizname, s.dc_price, s.buy_rate "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "bizName",
+          "source": "edtFindBizName.Text"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.name as goodsname,  p.name as pubname, g.pubcode, b.name as bizname,   s.bizcode, s.dc_price, s.buy_rate,  sum(s.ea) as sale_ea, sum(s.sale_money) as sale_money from (select * from salede union all select * from tsalede) s, goods g, pub p, biz b where s.salediv_flag in ('1','2')   and s.goodscode = g.goodscode   and g.pubcode = p.pubcode   and s.bizcode = b.bizcode   and s.branchcode = :branchCode   and s.sale_date between :fromDate and :toDate   and b.name like '%' || :bizName || '%'   and g.book_or_not = :kind   and g.book_or_not <> '1' group by g.goodscode, g.barcode, g.name, p.name, g.pubcode, b.name, s.bizcode, s.dc_price, s.buy_rate order by goodsname,  pubname, bizname, s.dc_price, s.buy_rate "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "biz",
+        "goods",
+        "pub",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdDetail"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

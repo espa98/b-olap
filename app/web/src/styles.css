@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+html, body, #root { height: 100%; }
+body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; color: #111827; }
+
+.field { height: 30px; border: 1px solid #d1d5db; border-radius: 4px; padding: 0 8px; background: #fff; }
+.btn { height: 32px; border: 1px solid #d1d5db; border-radius: 4px; padding: 0 12px; background: #fff; cursor: pointer; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-primary { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+
+.ag-row.row-selected { background-color: #dbeafe; }
+.ag-row-pinned { font-weight: 700; background-color: #f3f4f6; }
+.ag-cell.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ag-cell.mid { text-align: center; }

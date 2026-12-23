@@ -1,0 +1,23 @@
+# Delphi build output
+*.dcu
+*.exe
+*.identcache
+*.dproj.local
+*.stat
+Win32/
+Win64/
+__history/
+__recovery/
+*.~*
+
+# Node
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+Thumbs.db
+.DS_Store

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<TfrxReport Version="4.13.2" DotMatrixReport="False" IniFile="\Software\Fast Reports" PreviewOptions.Buttons="4095" PreviewOptions.Zoom="1" PrintOptions.Printer="Default" PrintOptions.PrintOnSheet="0" ReportOptions.CreateDate="41792.6561868519" ReportOptions.Description.Text="" ReportOptions.LastChange="41829.5310139468" ScriptLanguage="PascalScript" ScriptText.Text="begin&#13;&#10;&#13;&#10;end." PropData="044C656674022C03546F70030C020844617461736574730101063020446174615365743D22537472696E6744533533312220446174615365744E616D653D22537472696E674453353331220000095661726961626C65730100055374796C650100">
+  <TfrxDataPage Name="Data" Height="1000" Left="0" Top="0" Width="1000"/>
+  <TfrxReportPage Name="Page1" Orientation="poLandscape" PaperWidth="297" PaperHeight="210" PaperSize="9" LeftMargin="10" RightMargin="10" TopMargin="10" BottomMargin="10" ColumnWidth="0" ColumnPositions.Text="" HGuides.Text="" VGuides.Text="">
+    <TfrxPageHeader Name="PageHeader1" Height="124.72449" Left="0" Top="18.89765" Width="1046.92981">
+      <TfrxShapeView Name="Shape26" Left="935.055118110236" Top="102.10235" Width="113.385826771654" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape29" Left="610.015748031496" Top="102.10235" Width="56.6929133858268" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape32" Left="515.905511811024" Top="102.10235" Width="94.488188976378" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape21" Left="385.889763779528" Top="102.09448819" Width="129.637795275591" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape22" Left="41.9527559055118" Top="102.09448819" Width="343.937007874016" Height="22.67716535" ShowHint="False"/>
+      <TfrxShapeView Name="Shape23" Left="0.377952755905512" Top="102.09448819" Width="41.9527559055118" Height="22.67716535" ShowHint="False"/>
+      <TfrxMemoView Name="Memo1" Left="1.77953" Top="2.77953" Width="1043.15028" Height="30.23624" ShowHint="False" Font.Charset="1" Font.Color="0" Font.Height="-19" Font.Name="Arial" Font.Style="1" HAlign="haCenter" ParentFont="False" Text="베스트셀러현황 - 전체"/>
+      <TfrxMemoView Name="Memo38" Left="0.55906" Top="69.92125984" Width="487.55937" Height="18.89765" ShowHint="False" Text="[date1]"/>
+      <TfrxMemoView Name="Memo40" Left="776.80365" Top="45.35436" Width="268.34663" Height="18.89765" ShowHint="False" HAlign="haRight" Text="[branch]"/>
+      <TfrxMemoView Name="Memo41" Left="776.80365" Top="70.03154" Width="268.34663" Height="18.89765" ShowHint="False" HAlign="haRight" Text="[pdate]"/>
+      <TfrxShapeView Name="Shape10" Left="667.086614173228" Top="102.10235" Width="60.4724409448819" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape11" Left="727.937007874016" Top="102.04724409" Width="98.2677165354331" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape12" Left="826.204724409449" Top="102.04724409" Width="109.228346456693" Height="22.67718" ShowHint="False"/>
+      <TfrxMemoView Name="Memo11" Left="3.02362205" Top="103.93700787" Width="35.1496063" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="순위"/>
+      <TfrxMemoView Name="Memo12" Left="44.97637795" Top="103.93700787" Width="336.37795276" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="도  서  명"/>
+      <TfrxMemoView Name="Memo13" Left="388.91338583" Top="103.93700787" Width="120.94488189" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="출판사명"/>
+      <TfrxMemoView Name="Memo14" Left="518.92913386" Top="103.93700787" Width="86.92913386" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="저자명"/>
+      <TfrxMemoView Name="Memo15" Left="614.17322835" Top="103.93700787" Width="50.26771654" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="정가"/>
+      <TfrxMemoView Name="Memo16" Left="673.13385827" Top="103.93700787" Width="52.15748031" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="수량"/>
+      <TfrxMemoView Name="Memo17" Left="730.96062992" Top="103.93700787" Width="90.70866142" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="대분류명"/>
+      <TfrxMemoView Name="Memo18" Left="828.8503937" Top="103.93700787" Width="102.04724409" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="중분류명"/>
+      <TfrxMemoView Name="Memo19" Left="938.07874016" Top="103.93700787" Width="105.82677165" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="소분류명"/>
+      <TfrxMemoView Name="Memo20" Left="1" Top="45.35433071" Width="478.48825" Height="18.89765" ShowHint="False" Text="[prank]"/>
+    </TfrxPageHeader>
+    <TfrxMasterData Name="MasterData1" Height="22.67718" Left="0" Top="204.09462" Width="1046.92981" ColumnWidth="0" ColumnGap="0" DataSet="StringDS531" DataSetName="StringDS531" RowCount="0">
+      <TfrxMemoView Name="Memo2" Left="3.02362204724409" Top="1.88976378" Width="35.1496062992126" Height="18.89765" ShowHint="False" HAlign="haCenter" Text="[rank]"/>
+      <TfrxMemoView Name="Memo3" Left="44.9763779527559" Top="1.88976378" Width="336.377952755906" Height="18.89765" ShowHint="False" Text="[goodsname]"/>
+      <TfrxMemoView Name="Memo4" Left="388.913385826772" Top="1.88976378" Width="120.944881889764" Height="18.89765" ShowHint="False" Text="[pubname]"/>
+      <TfrxMemoView Name="Memo5" Left="518.929133858268" Top="1.88976378" Width="86.9291338582677" Height="18.89765" ShowHint="False" Text="[writer]"/>
+      <TfrxMemoView Name="Memo6" Left="614.173228346457" Top="1.88976378" Width="50.2677165354331" Height="18.89765" ShowHint="False" HAlign="haRight" Text="[price]"/>
+      <TfrxMemoView Name="Memo7" Left="673.133858267717" Top="1.88976378" Width="52.1574803149606" Height="18.89765" ShowHint="False" HAlign="haRight" Text="[sale_ea]"/>
+      <TfrxMemoView Name="Memo8" Left="730.96062992126" Top="1.88976378" Width="90.7086614173228" Height="18.89765" ShowHint="False" Text="[oncate1_name]"/>
+      <TfrxMemoView Name="Memo10" Left="938.07874015748" Top="1.88976378" Width="105.826771653543" Height="18.89765" ShowHint="False" Text="[oncate3_name]"/>
+      <TfrxMemoView Name="Memo9" Left="828.850393700787" Top="1.88976378" Width="102.047244094488" Height="18.89765" ShowHint="False" Text="[oncate2_name]"/>
+      <TfrxShapeView Name="Shape3" Left="41.95275591" Top="0.44867" Width="343.93700787" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape8" Left="727.93700787" Top="0.44867" Width="98.26771654" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape7" Left="667.08661417" Top="0.44867" Width="60.47244094" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape6" Left="610.01574803" Top="0.44867" Width="56.69291339" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape5" Left="515.90551181" Top="0.44867" Width="94.48818898" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape4" Left="385.88976378" Top="0.44867" Width="129.63779528" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape2" Left="0.37795276" Top="0.44867" Width="41.95275591" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape1" Left="935.05511811" Top="0.62191543" Width="113.38582677" Height="22.67718" ShowHint="False"/>
+      <TfrxShapeView Name="Shape9" Left="826.20472441" Top="0.44867" Width="109.22834646" Height="22.67718" ShowHint="False"/>
+    </TfrxMasterData>
+    <TfrxPageFooter Name="PageFooter1" Height="22.67718" Left="0" Top="287.24428" Width="1046.92981">
+      <TfrxSysMemoView Name="SysMemo1" Left="944.8825" Top="0" Width="94.48825" Height="18.89765" ShowHint="False" HAlign="haRight" Text="Page : [PAGE#] of [TOTALPAGES#]"/>
+    </TfrxPageFooter>
+  </TfrxReportPage>
+</TfrxReport>

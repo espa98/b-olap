@@ -1,0 +1,3043 @@
+{
+  "screens": [
+    {
+      "group": "기본관리",
+      "progId": "1009",
+      "menu": "매입거래처현황",
+      "unit": "uBM135",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1009"
+    },
+    {
+      "group": "회원관리",
+      "progId": "1253",
+      "menu": "회원현황",
+      "unit": "uBM611",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1253"
+    },
+    {
+      "group": "도서관리",
+      "progId": "1203",
+      "menu": "도서검색",
+      "unit": "uBM142",
+      "level": "상",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "4/7",
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1203"
+    },
+    {
+      "group": "도서관리",
+      "progId": "4531",
+      "menu": "베스트셀러 - 전체",
+      "unit": "uBM531",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4531"
+    },
+    {
+      "group": "도서관리",
+      "progId": "4532",
+      "menu": "베스트셀러 - 분류별",
+      "unit": "uBM532",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4532"
+    },
+    {
+      "group": "도서관리",
+      "progId": "4533",
+      "menu": "베스트셀러 - 독자",
+      "unit": "uBM533",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4533"
+    },
+    {
+      "group": "도서관리",
+      "progId": "1202",
+      "menu": "도서검색(ii) (숨김)",
+      "unit": "uBM146",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1202"
+    },
+    {
+      "group": "주문관리",
+      "progId": "1267",
+      "menu": "주문예정현황",
+      "unit": "uBM166",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "2/3",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1267"
+    },
+    {
+      "group": "주문관리",
+      "progId": "1268",
+      "menu": "전송실패현황",
+      "unit": "uBM167",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "dateFunc": "",
+        "longParam": "",
+        "noConditions": ""
+      },
+      "progIdMatch": true,
+      "found": "1268"
+    },
+    {
+      "group": "주문관리",
+      "progId": "1269",
+      "menu": "주문현황",
+      "unit": "uBM168",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1269"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6011",
+      "menu": "매입처별 매입현황",
+      "unit": "uBM251",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6011"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6091",
+      "menu": "매입처별 매입현황(II)",
+      "unit": "uBM291",
+      "level": "상",
+      "popups": [
+        "uBM292",
+        "uBM294"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6091"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6012",
+      "menu": "출판사별 매입현황",
+      "unit": "uBM252",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6012"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6095",
+      "menu": "출판사별 매입현황(II)",
+      "unit": "uBM295",
+      "level": "상",
+      "popups": [
+        "uBM296",
+        "uBM298"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6095"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6013",
+      "menu": "분류별 매입현황",
+      "unit": "uBM253",
+      "level": "상",
+      "popups": [
+        "uBM253_1"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6013"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6014",
+      "menu": "도서별 매입현황",
+      "unit": "uBM254",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6014"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6015",
+      "menu": "전표별 매입현황",
+      "unit": "uBM255",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6015"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6016",
+      "menu": "매입일보",
+      "unit": "uBM256",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6016"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6017",
+      "menu": "매입월보",
+      "unit": "uBM257",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6017"
+    },
+    {
+      "group": "매입관리",
+      "progId": "6018",
+      "menu": "매입평균현황",
+      "unit": "uBM258",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/3",
+        "missingCols": "3열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6018"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6111",
+      "menu": "매입처별 반품현황",
+      "unit": "uBM351",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6111"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6191",
+      "menu": "매입처별 반품현황(II)",
+      "unit": "uBM391",
+      "level": "상",
+      "popups": [
+        "uBM392",
+        "uBM394"
+      ],
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6191"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6112",
+      "menu": "출판사별 반품현황",
+      "unit": "uBM352",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6112"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6195",
+      "menu": "출판사별 반품현황(II)",
+      "unit": "uBM395",
+      "level": "상",
+      "popups": [
+        "uBM396",
+        "uBM398"
+      ],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "6195"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6113",
+      "menu": "분류별 반품현황",
+      "unit": "uBM353",
+      "level": "상",
+      "popups": [
+        "uBM353_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "6113"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6114",
+      "menu": "도서별 반품현황",
+      "unit": "uBM354",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6114"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6115",
+      "menu": "전표별 반품현황",
+      "unit": "uBM355",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6115"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6116",
+      "menu": "반품일보",
+      "unit": "uBM356",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6116"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6117",
+      "menu": "반품월보",
+      "unit": "uBM357",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6117"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6118",
+      "menu": "반품평균현황",
+      "unit": "uBM358",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/3",
+        "missingCols": "3열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6118"
+    },
+    {
+      "group": "반품관리",
+      "progId": "6119",
+      "menu": "장기미판매현황",
+      "unit": "uBM359",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6119"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4101",
+      "menu": "매입처별 판매현황",
+      "unit": "uBM151",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "4101"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4111",
+      "menu": "매입처별 판매현황(II)",
+      "unit": "uBM651",
+      "level": "상",
+      "popups": [
+        "uBM652",
+        "uBM653"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4111"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4102",
+      "menu": "출판사별 판매현황",
+      "unit": "uBM152",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4102"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4112",
+      "menu": "출판사별 판매현황(II)",
+      "unit": "uBM654",
+      "level": "상",
+      "popups": [
+        "uBM655",
+        "uBM656"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4112"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4103",
+      "menu": "분류별 판매현황",
+      "unit": "uBM153",
+      "level": "중",
+      "popups": [
+        "uBM153_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "4103"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4104",
+      "menu": "분류별 상세현황",
+      "unit": "uBM154",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4104"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4105",
+      "menu": "도서별 판매현황",
+      "unit": "uBM155",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "4105"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4115",
+      "menu": "상품별 판매현황",
+      "unit": "uBM659",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4115"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4116",
+      "menu": "일자별 판매현황",
+      "unit": "uBM660",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "dynamicCols": ""
+      },
+      "progIdMatch": true,
+      "found": "4116"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4117",
+      "menu": "매입처별 집계현황",
+      "unit": "uBM661",
+      "level": "중",
+      "popups": [
+        "uBM661_1"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4117"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4201",
+      "menu": "매장별 정산현황",
+      "unit": "uBM551",
+      "level": "하",
+      "popups": [],
+      "severity": "막힘",
+      "issues": {
+        "noValues": "",
+        "missingCols": "4열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4201"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4202",
+      "menu": "포스별 정산현황",
+      "unit": "uBM552",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "5열",
+        "emptyTitles": "1열"
+      },
+      "progIdMatch": true,
+      "found": "4202"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4203",
+      "menu": "시간대별 집계현황",
+      "unit": "uBM553",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4203"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4204",
+      "menu": "시간대별 판매현황",
+      "unit": "uBM554",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/3",
+        "outerJoin": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4204"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4205",
+      "menu": "일자별 집계현황",
+      "unit": "uBM555",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4205"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4206",
+      "menu": "매가변경현황",
+      "unit": "uBM556",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "4206"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4207",
+      "menu": "판매취소현황",
+      "unit": "uBM557",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4207"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4208",
+      "menu": "판매반입현황",
+      "unit": "uBM558",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4208"
+    },
+    {
+      "group": "판매관리",
+      "progId": "4209",
+      "menu": "임시판매현황",
+      "unit": "uBM559",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "dateFunc": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4209"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6201",
+      "menu": "견적현황",
+      "unit": "uBM410",
+      "level": "상",
+      "popups": [
+        "uBM410_1",
+        "uBM412",
+        "uBM413"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "2곳",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6201"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6206",
+      "menu": "납품대기현황",
+      "unit": "uBM415",
+      "level": "상",
+      "popups": [
+        "uBM410_1",
+        "uBM415_1",
+        "uBM417",
+        "uBM418"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "unlinked": "2/4",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6206"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6250",
+      "menu": "납품완료현황",
+      "unit": "uBM450",
+      "level": "상",
+      "popups": [
+        "uBM410_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6250"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6210",
+      "menu": "반입현황",
+      "unit": "uBM419",
+      "level": "상",
+      "popups": [
+        "uBM410_1",
+        "uBM421"
+      ],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6210"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6213",
+      "menu": "수금현황",
+      "unit": "uBM423",
+      "level": "중",
+      "popups": [
+        "uBM425"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "unlinked": "2/3",
+        "dateFunc": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6213"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6251",
+      "menu": "기간별 매출현황",
+      "unit": "uBM451",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "6251"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6252",
+      "menu": "매출처별 거래원장",
+      "unit": "uBM452",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "1곳",
+        "loopSql": "",
+        "missingCols": "1열",
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "6252"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6253",
+      "menu": "매출일보",
+      "unit": "uBM453",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6253"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6254",
+      "menu": "매출월보",
+      "unit": "uBM454",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6254"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6255",
+      "menu": "매입처별 매출현황",
+      "unit": "uBM455",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6255"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6256",
+      "menu": "매출처별 매출현황",
+      "unit": "uBM456",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6256"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6257",
+      "menu": "출판사별 매출현황",
+      "unit": "uBM457",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6257"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6258",
+      "menu": "상품별 매출현황",
+      "unit": "uBM458",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "6258"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6259",
+      "menu": "매출집계현황",
+      "unit": "uBM459",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6259"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6260",
+      "menu": "매출처/월별 잔액현황",
+      "unit": "uBM460",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6260"
+    },
+    {
+      "group": "특판관리",
+      "progId": "6261",
+      "menu": "외상매출현황",
+      "unit": "uBM461",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6261"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7113",
+      "menu": "지불확정금액현황",
+      "unit": "uBM713",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "7113"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7153",
+      "menu": "지불예정조회",
+      "unit": "uBM7113",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7153"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7501",
+      "menu": "매입거래원장",
+      "unit": "uBM751",
+      "level": "상",
+      "popups": [
+        "uBM292",
+        "uBM392",
+        "uBM753_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "7501"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7510",
+      "menu": "매입거래원장(상세)",
+      "unit": "uBM760",
+      "level": "상",
+      "popups": [
+        "uBM293",
+        "uBM393",
+        "uBM753_1"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "3곳",
+        "loopSql": "",
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "7510"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7502",
+      "menu": "통합거래원장",
+      "unit": "uBM752",
+      "level": "상",
+      "popups": [
+        "uBM292",
+        "uBM392",
+        "uBM753_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "7502"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7106",
+      "menu": "장부대조현황",
+      "unit": "uBM706",
+      "level": "중",
+      "popups": [
+        "uBM707"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "unlinked": "2/3",
+        "runtimeTitle": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7106"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7109",
+      "menu": "장부조정현황",
+      "unit": "uBM709",
+      "level": "중",
+      "popups": [
+        "uBM710"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "unlinked": "2/3",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7109"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7505",
+      "menu": "지불일보",
+      "unit": "uBM755",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7505"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7506",
+      "menu": "지불월보",
+      "unit": "uBM756",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7506"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7503",
+      "menu": "매입처별 지불현황",
+      "unit": "uBM753",
+      "level": "중",
+      "popups": [
+        "uBM707"
+      ],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7503"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7507",
+      "menu": "매입대비 지불현황",
+      "unit": "uBM757",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/3",
+        "missingCols": "3열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7507"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7511",
+      "menu": "매출대비 지불현황",
+      "unit": "uBM761",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/3",
+        "missingCols": "3열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7511"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7508",
+      "menu": "매입처별 잔액현황",
+      "unit": "uBM758",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "7508"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7509",
+      "menu": "거래집계현황",
+      "unit": "uBM759",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7509"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7702",
+      "menu": "매입처별 잔액 추이현황",
+      "unit": "uBM772",
+      "level": "상",
+      "popups": [
+        "uBM292",
+        "uBM392",
+        "uBM753_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7702"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7703",
+      "menu": "일자별 잔액 추이현황",
+      "unit": "uBM773",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7703"
+    },
+    {
+      "group": "지불관리",
+      "progId": "7704",
+      "menu": "월별 잔액 추이현황",
+      "unit": "uBM774",
+      "level": "상",
+      "popups": [
+        "uBM774_1",
+        "uBM774_2",
+        "uBM774_3",
+        "uBM774_4",
+        "uBM774_5"
+      ],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "7704"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9501",
+      "menu": "도서별 재고현황",
+      "unit": "uBM951",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9501"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9502",
+      "menu": "매입처별 재고현황",
+      "unit": "uBM952",
+      "level": "중",
+      "popups": [
+        "uBM952_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "9502"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9503",
+      "menu": "출판사별 재고현황",
+      "unit": "uBM953",
+      "level": "상",
+      "popups": [
+        "uBM953_1"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "9503"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9507",
+      "menu": "분류별 재고현황",
+      "unit": "uBM957",
+      "level": "상",
+      "popups": [
+        "uBM957_1",
+        "uBM957_2"
+      ],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "9507"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9504",
+      "menu": "매입처별 재고시제현황",
+      "unit": "uBM954",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/3",
+        "missingCols": "2열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9504"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9505",
+      "menu": "출판사별 재고시제현황",
+      "unit": "uBM955",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/3",
+        "missingCols": "10열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9505"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9506",
+      "menu": "주매입처 재고시제현황",
+      "unit": "uBM956",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "emptyTitles": "1열",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9506"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9023",
+      "menu": "재고조사 현황",
+      "unit": "uBM923",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9023"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9031",
+      "menu": "재고조정현황",
+      "unit": "uBM931",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "9031"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9701",
+      "menu": "상품별 재고추이현황",
+      "unit": "uBM971",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "9701"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9702",
+      "menu": "매입처별 재고추이현황",
+      "unit": "uBM972",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "2열",
+        "emptyTitles": "9열"
+      },
+      "progIdMatch": true,
+      "found": "9702"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9703",
+      "menu": "일자별 재고추이현황",
+      "unit": "uBM973",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "2열",
+        "emptyTitles": "8열"
+      },
+      "progIdMatch": true,
+      "found": "9703"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9704",
+      "menu": "월별 재고추이현황",
+      "unit": "uBM974",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "2열",
+        "emptyTitles": "8열"
+      },
+      "progIdMatch": true,
+      "found": "9704"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9711",
+      "menu": "도서별 재로스현황",
+      "unit": "uBM977",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "9711"
+    },
+    {
+      "group": "재고관리",
+      "progId": "9712",
+      "menu": "매입처별 로스현황",
+      "unit": "uBM978",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "9712"
+    },
+    {
+      "group": "정산관리",
+      "progId": "4401",
+      "menu": "매장별 정산현황(1)",
+      "unit": "uBM571",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/4",
+        "missingCols": "2열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4401"
+    },
+    {
+      "group": "정산관리",
+      "progId": "4403",
+      "menu": "매장별 정산현황(2)",
+      "unit": "uBM573",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "1/5",
+        "missingCols": "2열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4403"
+    },
+    {
+      "group": "정산관리",
+      "progId": "4402",
+      "menu": "포스별 정산현황",
+      "unit": "uBM572",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "5열",
+        "emptyTitles": "1열"
+      },
+      "progIdMatch": true,
+      "found": "4402"
+    },
+    {
+      "group": "정산관리",
+      "progId": "4404",
+      "menu": "시간대별 정산현황",
+      "unit": "uBM574",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4404"
+    },
+    {
+      "group": "정산관리",
+      "progId": "4405",
+      "menu": "포스별 신용거래현황",
+      "unit": "uBM575",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4405"
+    },
+    {
+      "group": "예금관리",
+      "progId": "6286",
+      "menu": "계좌별 - 입금현황",
+      "unit": "uBM486",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6286"
+    },
+    {
+      "group": "예금관리",
+      "progId": "6287",
+      "menu": "적요별 - 입금현황",
+      "unit": "uBM487",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6287"
+    },
+    {
+      "group": "예금관리",
+      "progId": "6288",
+      "menu": "분류별 - 입금현황",
+      "unit": "uBM488",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6288"
+    },
+    {
+      "group": "분석관리",
+      "progId": "6601",
+      "menu": "기간별 결재방법별 현황",
+      "unit": "uBM1011",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6601"
+    },
+    {
+      "group": "분석관리",
+      "progId": "6602",
+      "menu": "기간별 상품분류별 현황",
+      "unit": "uBM1012",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6602"
+    },
+    {
+      "group": "분석관리",
+      "progId": "6603",
+      "menu": "결재방법/영업분석 - 일자별",
+      "unit": "uBM1013",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6603"
+    },
+    {
+      "group": "분석관리",
+      "progId": "6605",
+      "menu": "결재방법/영업분석 - 월별",
+      "unit": "uBM1015",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6605"
+    },
+    {
+      "group": "분석관리",
+      "progId": "6604",
+      "menu": "상품분류/영업분석 - 일자별",
+      "unit": "uBM1014",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6604"
+    },
+    {
+      "group": "분석관리",
+      "progId": "6606",
+      "menu": "상품분류/영업분석 - 월별",
+      "unit": "uBM1016",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6606"
+    },
+    {
+      "group": "분석관리",
+      "progId": "6613",
+      "menu": "대분류/영업분석 - 기간별",
+      "unit": "uBM1023",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "1곳",
+        "loopSql": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6613"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4501",
+      "menu": "지점별/매입처별 매출분석현황",
+      "unit": "uBM581",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4501"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4518",
+      "menu": "매입처별/지점별 매출분석현황",
+      "unit": "uBM598",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "emptyTitles": "1열",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4518"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4502",
+      "menu": "출판사별 매출분석현황",
+      "unit": "uBM582",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "2곳",
+        "dynamicSql": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4502"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4503",
+      "menu": "기간별 매출분석현황",
+      "unit": "uBM583",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "3곳",
+        "dynamicSql": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4503"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4509",
+      "menu": "지점별 매출분석현황",
+      "unit": "uBM589",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "1곳",
+        "loopSql": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4509"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4520",
+      "menu": "지점별/시간대별 매출분석현황",
+      "unit": "uBM560",
+      "level": "중",
+      "popups": [],
+      "severity": "막힘",
+      "issues": {
+        "noValues": "",
+        "missingCols": "9열",
+        "dynamicCols": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4520"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4504",
+      "menu": "분류별 매출분석현황",
+      "unit": "uBM584",
+      "level": "상",
+      "popups": [
+        "uBM584_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "emptyTitles": "2열",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4504"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4522",
+      "menu": "분류별 매출대비분석현황",
+      "unit": "uBM562",
+      "level": "중",
+      "popups": [
+        "uBM153_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "4522"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4521",
+      "menu": "분류별/지점별 매출분석현황",
+      "unit": "uBM561",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "1곳",
+        "loopSql": "",
+        "unlinked": "1/3",
+        "missingCols": "3열",
+        "dynamicCols": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4521"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4505",
+      "menu": "위치분류별 매출분석현황",
+      "unit": "uBM585",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4505"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4506",
+      "menu": "요일별 매출분석현황",
+      "unit": "uBM586",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "2열",
+        "emptyTitles": "9열",
+        "runtimeTitle": "",
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "4506"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4507",
+      "menu": "시간대별 매출분석현황",
+      "unit": "uBM587",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "4507"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4508",
+      "menu": "금액별 매출분석현황",
+      "unit": "uBM588",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "2열",
+        "emptyTitles": "9열",
+        "runtimeTitle": "",
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "4508"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4511",
+      "menu": "과세/면세 매입처별 현황",
+      "unit": "uBM591",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4511"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4512",
+      "menu": "과세/면세 일자별 현황",
+      "unit": "uBM592",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "3곳",
+        "dynamicSql": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4512"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4536",
+      "menu": "과세/면세 월별 현황",
+      "unit": "uBM563",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "3곳",
+        "dynamicSql": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4536"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4513",
+      "menu": "특판매출 분석현황",
+      "unit": "uBM593",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "1열",
+        "emptyTitles": "1열",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4513"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4514",
+      "menu": "매출처별 분석현황",
+      "unit": "uBM594",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "4514"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4515",
+      "menu": "베스트거래현황-매입처별",
+      "unit": "uBM595",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4515"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4516",
+      "menu": "베스트거래현황-출판사별",
+      "unit": "uBM596",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "4516"
+    },
+    {
+      "group": "분석관리",
+      "progId": "4517",
+      "menu": "베스트거래현황-반품현황",
+      "unit": "uBM597",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "4517"
+    },
+    {
+      "group": "분석관리",
+      "progId": "1091",
+      "menu": "회원별 판매현황",
+      "unit": "uBM191",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1091"
+    },
+    {
+      "group": "분석관리",
+      "progId": "1092",
+      "menu": "기간별 회원현황",
+      "unit": "uBM192",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "1092"
+    },
+    {
+      "group": "분석관리",
+      "progId": "1093",
+      "menu": "일별 회원현황",
+      "unit": "uBM193",
+      "level": "상",
+      "popups": [
+        "uBM193_1"
+      ],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "1093"
+    },
+    {
+      "group": "분석관리",
+      "progId": "1094",
+      "menu": "월별 회원현황",
+      "unit": "uBM194",
+      "level": "중",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "1094"
+    },
+    {
+      "group": "분석관리",
+      "progId": "1095",
+      "menu": "회원 적립현황",
+      "unit": "uBM195",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "1095"
+    },
+    {
+      "group": "분석관리",
+      "progId": "1096",
+      "menu": "연령별 회원현황",
+      "unit": "uBM196",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "1096"
+    },
+    {
+      "group": "분석관리",
+      "progId": "1097",
+      "menu": "요일별 회원현황",
+      "unit": "uBM197",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "1097"
+    },
+    {
+      "group": "분석관리",
+      "progId": "9902",
+      "menu": "매출실적현황",
+      "unit": "uBM992",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9902"
+    },
+    {
+      "group": "분석관리",
+      "progId": "9904",
+      "menu": "매출실적 일보",
+      "unit": "uBM994",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "1열",
+        "emptyTitles": "12열",
+        "runtimeTitle": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9904"
+    },
+    {
+      "group": "분석관리",
+      "progId": "9905",
+      "menu": "매출실적 월보",
+      "unit": "uBM995",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "1열",
+        "emptyTitles": "14열",
+        "runtimeTitle": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9905"
+    },
+    {
+      "group": "분석관리",
+      "progId": "9909",
+      "menu": "매출실적 년보 (숨김)",
+      "unit": "uBM999",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "1열",
+        "emptyTitles": "14열",
+        "runtimeTitle": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9909"
+    },
+    {
+      "group": "분석관리",
+      "progId": "9908",
+      "menu": "년별매출추이현황",
+      "unit": "uBM998",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "1열",
+        "emptyTitles": "1열",
+        "runtimeTitle": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9908"
+    },
+    {
+      "group": "분석관리",
+      "progId": "9906",
+      "menu": "월별매출추이현황",
+      "unit": "uBM996",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "missingCols": "1열",
+        "emptyTitles": "1열",
+        "dynamicCols": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9906"
+    },
+    {
+      "group": "분석관리",
+      "progId": "9907",
+      "menu": "일별매출추이현황",
+      "unit": "uBM997",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "missingCols": "1열",
+        "emptyTitles": "1열",
+        "dynamicCols": "",
+        "outerJoin": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9907"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6306",
+      "menu": "출고대기현황",
+      "unit": "uBM4151",
+      "level": "상",
+      "popups": [
+        "uBM410_1",
+        "uBM4151_1",
+        "uBM4171",
+        "uBM4181"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "unlinked": "2/4",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6306"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6350",
+      "menu": "출고확정현황",
+      "unit": "uBM4501",
+      "level": "중",
+      "popups": [
+        "uBM410_1"
+      ],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6350"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6310",
+      "menu": "반입현황",
+      "unit": "uBM4191",
+      "level": "상",
+      "popups": [
+        "uBM410_1",
+        "uBM4211"
+      ],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "6310"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6312",
+      "menu": "수금현황",
+      "unit": "uBM4231",
+      "level": "상",
+      "popups": [
+        "uBM4241",
+        "uBM4251"
+      ],
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "unlinked": "2/3",
+        "dateFunc": "",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "6312"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6351",
+      "menu": "기간별출고현황",
+      "unit": "uBM4511",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      },
+      "progIdMatch": true,
+      "found": "6351"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6353",
+      "menu": "출고일보",
+      "unit": "uBM4531",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6353"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6354",
+      "menu": "출고월보",
+      "unit": "uBM4541",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6354"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6355",
+      "menu": "매입처별출고현황",
+      "unit": "uBM4551",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6355"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6356",
+      "menu": "매출처별출고현황",
+      "unit": "uBM4561",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6356"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6357",
+      "menu": "출판사별출고현황",
+      "unit": "uBM4571",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6357"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6358",
+      "menu": "도서별출고현황",
+      "unit": "uBM4581",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "6358"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6359",
+      "menu": "출고집계현황",
+      "unit": "uBM4591",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6359"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6360",
+      "menu": "매출처/월별잔액현황",
+      "unit": "uBM4601",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6360"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6361",
+      "menu": "외상출고현황",
+      "unit": "uBM4611",
+      "level": "하",
+      "popups": [],
+      "severity": "점검 없음",
+      "issues": {},
+      "progIdMatch": true,
+      "found": "6361"
+    },
+    {
+      "group": "도매관리",
+      "progId": "6352",
+      "menu": "매출처별거래원장",
+      "unit": "uBM4521",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "1곳",
+        "loopSql": "",
+        "missingCols": "1열",
+        "dateFunc": ""
+      },
+      "progIdMatch": false,
+      "found": "6312"
+    },
+    {
+      "group": "물류관리(I)",
+      "progId": "9801",
+      "menu": "주문 예정현황(1)",
+      "unit": "uBM981",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "2/3",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9801"
+    },
+    {
+      "group": "물류관리(I)",
+      "progId": "9802",
+      "menu": "주문 예정현황(2)",
+      "unit": "uBM982",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9802"
+    },
+    {
+      "group": "물류관리(I)",
+      "progId": "9803",
+      "menu": "주문 현황관리(1)",
+      "unit": "uBM983",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9803"
+    },
+    {
+      "group": "물류관리(I)",
+      "progId": "9804",
+      "menu": "주문 현황관리(2)",
+      "unit": "uBM984",
+      "level": "중",
+      "popups": [],
+      "severity": "막힘",
+      "issues": {
+        "noQuery": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9804"
+    },
+    {
+      "group": "물류관리(I)",
+      "progId": "9805",
+      "menu": "의뢰 주문현황(1)",
+      "unit": "uBM985",
+      "level": "중",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "unlinked": "2/3",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "9805"
+    },
+    {
+      "group": "물류관리(I)",
+      "progId": "9806",
+      "menu": "의뢰 주문현황(2)",
+      "unit": "uBM986",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9806"
+    },
+    {
+      "group": "물류관리(I)",
+      "progId": "9807",
+      "menu": "반품 예정현황",
+      "unit": "uBM987",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "9807"
+    },
+    {
+      "group": "물류관리(II)",
+      "progId": "8111",
+      "menu": "출고의뢰현황",
+      "unit": "uBM811",
+      "level": "하",
+      "popups": [],
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "unlinked": "1/2",
+        "longParam": ""
+      },
+      "progIdMatch": true,
+      "found": "8111"
+    },
+    {
+      "group": "물류관리(II)",
+      "progId": "8501",
+      "menu": "매입처별현황",
+      "unit": "uBM851",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "8501"
+    },
+    {
+      "group": "물류관리(II)",
+      "progId": "8502",
+      "menu": "출판사별현황",
+      "unit": "uBM852",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "8502"
+    },
+    {
+      "group": "물류관리(II)",
+      "progId": "8503",
+      "menu": "전표별현황",
+      "unit": "uBM853",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "longParam": "",
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "8503"
+    },
+    {
+      "group": "물류관리(II)",
+      "progId": "8504",
+      "menu": "상품별현황",
+      "unit": "uBM854",
+      "level": "중",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      },
+      "progIdMatch": true,
+      "found": "8504"
+    },
+    {
+      "group": "공지사항",
+      "progId": "1023",
+      "menu": "공지사항",
+      "unit": "uBM123",
+      "level": "하",
+      "popups": [],
+      "severity": "보완",
+      "issues": {
+        "dateFunc": ""
+      },
+      "progIdMatch": true,
+      "found": "1023"
+    }
+  ],
+  "popups": [
+    {
+      "unit": "uBM153_1",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM193_1",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      }
+    },
+    {
+      "unit": "uBM253_1",
+      "severity": "수작업",
+      "issues": {
+        "dynamicSql": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM292",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM293",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM294",
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM296",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM298",
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM353_1",
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM392",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM393",
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM394",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM396",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM398",
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM410_1",
+      "severity": "막힘",
+      "issues": {
+        "noQuery": "",
+        "noGrid": ""
+      }
+    },
+    {
+      "unit": "uBM412",
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM413",
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "emptyTitles": "2열",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM4151_1",
+      "severity": "막힘",
+      "issues": {
+        "noQuery": "",
+        "noGrid": ""
+      }
+    },
+    {
+      "unit": "uBM415_1",
+      "severity": "막힘",
+      "issues": {
+        "noQuery": "",
+        "noGrid": ""
+      }
+    },
+    {
+      "unit": "uBM417",
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "3곳",
+        "loopSql": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM4171",
+      "severity": "수작업",
+      "issues": {
+        "lostSql": "3곳",
+        "loopSql": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM418",
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "missingCols": "1열",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM4181",
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "missingCols": "1열",
+        "dateFunc": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM421",
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM4211",
+      "severity": "수작업",
+      "issues": {
+        "loopSql": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM4241",
+      "severity": "막힘",
+      "issues": {
+        "noGrid": "",
+        "unlinked": "1/1",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM425",
+      "severity": "막힘",
+      "issues": {
+        "noGrid": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM4251",
+      "severity": "막힘",
+      "issues": {
+        "noGrid": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM584_1",
+      "severity": "보완",
+      "issues": {
+        "emptyTitles": "2열",
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM652",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM653",
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM655",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM656",
+      "severity": "보완",
+      "issues": {
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM661_1",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM707",
+      "severity": "막힘",
+      "issues": {
+        "noGrid": "",
+        "unlinked": "1/1",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM710",
+      "severity": "막힘",
+      "issues": {
+        "noGrid": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM753_1",
+      "severity": "점검 없음",
+      "issues": {}
+    },
+    {
+      "unit": "uBM774_1",
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      }
+    },
+    {
+      "unit": "uBM774_2",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": ""
+      }
+    },
+    {
+      "unit": "uBM774_3",
+      "severity": "보완",
+      "issues": {
+        "dateFunc": "",
+        "longParam": ""
+      }
+    },
+    {
+      "unit": "uBM774_4",
+      "severity": "보완",
+      "issues": {
+        "longParam": ""
+      }
+    },
+    {
+      "unit": "uBM774_5",
+      "severity": "보완",
+      "issues": {
+        "runtimeTitle": "",
+        "longParam": ""
+      }
+    },
+    {
+      "unit": "uBM952_1",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      }
+    },
+    {
+      "unit": "uBM953_1",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": ""
+      }
+    },
+    {
+      "unit": "uBM957_1",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    },
+    {
+      "unit": "uBM957_2",
+      "severity": "보완",
+      "issues": {
+        "outerJoin": "",
+        "longParam": "",
+        "noLabel": ""
+      }
+    }
+  ]
+}
