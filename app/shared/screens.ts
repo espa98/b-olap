@@ -730,9 +730,35 @@ export const SCREENS = {
   bm994: { progId: '9904', title: '매출실적 일보' },
   bm995: { progId: '9905', title: '매출실적 월보' },
 } as const;
-/** 메뉴 묶음: 프로그램 번호 앞 두 자리 */
-export const menuGroup = (progId: string) => (progId.startsWith('44') ? '정산관리' : /^(45|66|99|109)/.test(progId) ? '분석관리' : '판매관리');
 export type ScreenId = keyof typeof SCREENS;
+
+/** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같다 */
+export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
+  {
+    category: '판매관리',
+    groups: [
+      { title: '판매현황', screens: ['bm151', 'bm651', 'bm152', 'bm654', 'bm153', 'bm154', 'bm155', 'bm659', 'bm660', 'bm661'] },
+      { title: '정산현황', screens: ['bm551', 'bm552', 'bm553', 'bm554', 'bm555', 'bm556', 'bm557', 'bm558', 'bm559'] },
+    ],
+  },
+  { category: '정산관리', groups: [{ title: '정산관리', screens: ['bm571', 'bm573', 'bm572', 'bm574', 'bm575'] }] },
+  {
+    category: '분석관리',
+    groups: [
+      { title: '영업분석', screens: ['bm1011', 'bm1012', 'bm1013', 'bm1015', 'bm1014', 'bm1016', 'bm1023'] },
+      { title: '매출관리', screens: ['bm581', 'bm598', 'bm582', 'bm583', 'bm589', 'bm560', 'bm584', 'bm562', 'bm561', 'bm585', 'bm586', 'bm587', 'bm588', 'bm591', 'bm592', 'bm563', 'bm593', 'bm594', 'bm595', 'bm596', 'bm597'] },
+      { title: '회원관리', screens: ['bm191', 'bm192', 'bm193', 'bm194', 'bm195', 'bm196', 'bm197'] },
+      { title: '실적관리', screens: ['bm992', 'bm994', 'bm995', 'bm998', 'bm996', 'bm997'] },
+    ],
+  },
+];
+/** 권한이 있는 화면만 남긴다. 빈 소묶음과 분류는 뺀다 */
+export function menuFor(allowed: ScreenId[]) {
+  return MENU.map((m) => ({
+    category: m.category,
+    groups: m.groups.map((g) => ({ title: g.title, screens: g.screens.filter((id) => allowed.includes(id)) })).filter((g) => g.screens.length),
+  })).filter((m) => m.groups.length);
+}
 export const ALL_BRANCHES = '200';
 
 export interface Me {

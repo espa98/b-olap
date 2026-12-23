@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
-import { menuGroup, SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
+import { menuFor, SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
 import { api, ApiError } from './api.ts';
 import { Bm1011, Bm1012, Bm1013, Bm1014, Bm1015, Bm1016, Bm1023, Bm581, Bm589, Bm598 } from './screens/analysis.tsx';
 import { Bm593, Bm594, Bm595, Bm596, Bm597 } from './screens/trade.tsx';
@@ -78,6 +78,15 @@ function Login({ onDone }: { onDone: () => void }) {
 function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const [tabs, setTabs] = useState<ScreenId[]>([]);
   const [current, setCurrent] = useState<ScreenId>();
+  const menu = menuFor(me.menu);
+  const [group, setGroup] = useState(menu[0]?.groups[0]?.title);
+  const screens = menu.flatMap((m) => m.groups).find((g) => g.title === group)?.screens ?? [];
+  /** 탭을 고르면 그 화면이 속한 소묶음을 함께 편다 */
+  const show = (id: ScreenId) => {
+    setCurrent(id);
+    const owner = menu.flatMap((m) => m.groups).find((g) => g.screens.includes(id));
+    if (owner) setGroup(owner.title);
+  };
   const open = (id: ScreenId) => {
     if (!tabs.includes(id)) api('audit', { body: { event: 'screen_open', screen: id } }).catch(() => {});
     setTabs((t) => (t.includes(id) ? t : [...t, id]));
@@ -91,27 +100,45 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-4 bg-blue-900 px-3 py-2 text-white">
-        <strong>B-OLAP</strong>
-        <nav className="flex flex-wrap items-center gap-x-3">
-          {me.menu.map((id, i) => {
-            const group = menuGroup(SCREENS[id].progId);
-            return (
-              <span key={id} className="flex gap-3">
-                {(i === 0 || menuGroup(SCREENS[me.menu[i - 1]].progId) !== group) && <span className="text-blue-200">{group}</span>}
-                <button type="button" className="cursor-pointer hover:underline" onClick={() => open(id)}>{SCREENS[id].title}</button>
-              </span>
-            );
-          })}
-        </nav>
-        {me.source === 'sample' && <span className="rounded bg-orange-500 px-2">샘플 데이터</span>}
+      <header className="flex items-center gap-3 bg-blue-900 px-3 py-2 text-white">
+        <strong className="w-28">B-OLAP</strong>
+        {me.source === 'sample' && <span className="whitespace-nowrap rounded bg-orange-500 px-2">샘플 데이터</span>}
         <span className="ml-auto whitespace-nowrap">{me.name}</span>
         <button type="button" className="cursor-pointer whitespace-nowrap hover:underline" onClick={onLogout}>로그아웃</button>
       </header>
-      <div className="flex gap-1 border-b border-gray-300 bg-gray-100 px-2 pt-1">
+      <div className="flex min-h-0 flex-1">
+        <nav aria-label="메뉴 묶음" className="flex w-36 shrink-0 flex-col overflow-auto border-r border-gray-300 bg-gray-100 py-1">
+          {menu.map((m) => (
+            <div key={m.category} className="flex flex-col pb-2">
+              <span className="px-3 py-1.5 font-bold text-blue-900">{m.category}</span>
+              {m.groups.map((g) => (
+                <button
+                  key={g.title} type="button" aria-current={g.title === group}
+                  className={`cursor-pointer px-6 py-1.5 text-left ${g.title === group ? 'bg-blue-900 font-bold text-white' : 'hover:bg-gray-200'}`}
+                  onClick={() => setGroup(g.title)}
+                >
+                  {g.title}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <nav aria-label={`${group ?? ''} 화면`} className="flex max-h-32 flex-wrap gap-1 overflow-auto border-b border-gray-300 bg-blue-50 px-3 py-2">
+            {screens.map((id) => (
+              <button
+                key={id} type="button"
+                className={`cursor-pointer rounded border px-2 py-0.5 ${id === current ? 'border-blue-900 bg-blue-900 text-white' : 'border-gray-300 bg-white hover:border-blue-900'}`}
+                onClick={() => open(id)}
+              >
+                {SCREENS[id].title}
+              </button>
+            ))}
+          </nav>
+          <div className="flex gap-1 border-b border-gray-300 bg-gray-100 px-2 pt-1">
         {tabs.map((id) => (
           <div key={id} className={`flex items-center gap-2 rounded-t border border-b-0 border-gray-300 px-3 py-1 ${id === current ? 'bg-white font-bold' : 'bg-gray-200'}`}>
-            <button type="button" className="cursor-pointer" onClick={() => setCurrent(id)}>{SCREENS[id].title}</button>
+            <button type="button" className="cursor-pointer" onClick={() => show(id)}>{SCREENS[id].title}</button>
             <button type="button" className="cursor-pointer" aria-label={`${SCREENS[id].title} 닫기`} onClick={() => close(id)}>×</button>
           </div>
         ))}
@@ -125,6 +152,8 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
           </main>
         );
       })}
+        </div>
+      </div>
       <footer className="border-t border-gray-300 px-3 py-1 text-gray-600">
         지점: {me.branches.find((b) => b.code === me.branchCode)?.name ?? me.branchCode} · 사용자: {me.name} · {new Date().toLocaleDateString('ko-KR')}
       </footer>
