@@ -177,3 +177,13 @@ test('담당자 답변(2차): 특판 반품 수량은 빼고, 특판 매출건�
   assert.equal(sum(pay, 'sale_count'), sum(goods, 'sale_count'));
   assert.equal(sum(pay, 'sale_ea'), sum(goods, 'sale_ea'));
 });
+
+test('담당자 답변: 특판 순매출의 부가세는 모든 화면이 버림', async () => {
+  // 과세 1,000원 × 1: 1000 / 1.1 = 909.09…, 15원: 13.6…은 버리면 13(반올림이면 14)
+  await source.exec!("insert into delivery values ('201', 'VAT1', '20001', '2', '20270101')");
+  await source.exec!("insert into deliveryde values ('201', 'VAT1', 1, 'G00001', 20, 15, 1, '10001', 60, '1', 'D', 80, 'P001')");
+  const q = { from: '20270101', to: '20270101', kind2: '2' };
+  const [pay, goods] = await Promise.all([rows('bm1011', q), rows('bm1012', q)]);
+  assert.equal(sum(pay, 'net'), 13);
+  assert.equal(sum(goods, 'net'), 13);
+});

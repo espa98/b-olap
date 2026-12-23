@@ -87,7 +87,7 @@ export function merge(keyOf: (r: Row) => string, ...sources: Row[][]): [string, 
 // ── 결재방법별 (uBM1011, 1013, 1015) ──
 const PAYMENTS = ['cash_money', 'card_money', 'coupon_money', 'exchange_money', 'mileage_money', 'coupon1_money', 'coupon2_money'];
 
-async function payments(source: DataSource, scope: Scope, w: Where, monthly: boolean, deliveryRound: 'round' | 'trunc'): Promise<Row[]> {
+async function payments(source: DataSource, scope: Scope, w: Where, monthly: boolean): Promise<Row[]> {
   const k = bucket('s.sale_date', monthly);
   const net = (x: string) => `sum(coalesce(${x}, 0))`;
   const slips = await posQuery(source, scope, w, 's.branchcode', (join, cond) => `
@@ -110,7 +110,7 @@ async function payments(source: DataSource, scope: Scope, w: Where, monthly: boo
   const delivered = await deliveryQuery(source, scope, w, (cond) => `
     select ${d} as k, sum(${sign} * de.deli_ea) as sale_ea,
            sum(${sign} * de.offercost * de.deli_ea) as sale_money, sum(${sign} * de.offercost * de.deli_ea) as bill_money,
-           sum(${sign} * (${netOf('de.offercost * de.deli_ea', deliveryRound)})) as net
+           sum(${sign} * (${netOf('de.offercost * de.deli_ea')})) as net
     from delivery d join biz b on b.bizcode = d.bizcode
     join deliveryde de on de.branchcode = d.branchcode and de.deli_no = d.deli_no
     where ${cond}
@@ -487,11 +487,11 @@ function byChecks(screen: ScreenId, run: (source: DataSource, scope: Scope, w: W
 }
 
 export const ANALYSIS_REPORTS: Record<string, Report> = {
-  bm1011: byKind('bm1011', (s, scope, w) => payments(s, scope, w, false, 'round')),
+  bm1011: byKind('bm1011', (s, scope, w) => payments(s, scope, w, false)),
   bm1012: byKind('bm1012', (s, scope, w) => goodsByDate(s, scope, w, false)),
-  bm1013: byChecks('bm1013', (s, scope, w) => payments(s, scope, w, false, 'trunc')),
+  bm1013: byChecks('bm1013', (s, scope, w) => payments(s, scope, w, false)),
   bm1014: byChecks('bm1014', (s, scope, w) => goodsByDate(s, scope, w, false)),
-  bm1015: byChecks('bm1015', (s, scope, w) => payments(s, scope, w, true, 'trunc')),
+  bm1015: byChecks('bm1015', (s, scope, w) => payments(s, scope, w, true)),
   bm1016: byChecks('bm1016', (s, scope, w) => goodsByDate(s, scope, w, true)),
   bm1023: byChecks('bm1023', goodsByCategory),
   bm581: supplier('bm581', ['biz']),
