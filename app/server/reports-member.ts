@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { AGE_BANDS, ratio, type Row, type ScreenId } from '../shared/screens.ts';
 import { requireBranch, type User } from './auth.ts';
 import type { DataSource, Params } from './db/source.ts';
-import { maskPhone } from './find.ts';
 import { base, branchCond, code, date, define, period, type Report } from './report-kit.ts';
 
 const SALE = '(select * from sale union all select * from tsale)';
@@ -15,9 +14,9 @@ const dashed = (d: unknown) => `${s(d).slice(0, 4)}-${s(d).slice(4, 6)}${s(d).le
 const check = (user: User, p: { branch: string }) => requireBranch(user, p.branch, { allowAll: true });
 /** 회원 등급(membermanage.div) */
 const LEVELS: Record<string, string> = { '2': '플래티넘', '1': '프라임' };
-const levelName = (div: unknown) => LEVELS[s(div)] ?? '패밀리';
-/** 화면의 전화번호는 회원 검색 팝업처럼 일부를 가린다(담당자 확인 전) */
-const phones = (r: Row) => ({ tel: maskPhone(s(r.tel)), hp: maskPhone(s(r.hp)) });
+const levelName = (div: unknown) => LEVELS[s(div)] ?? '일반';
+/** 회원 화면과 엑셀은 전화번호를 모두 보인다(담당자 답변 2차 23번). 검색 팝업은 요구사항 FR-FND-07에 따라 가린다 */
+const phones = (r: Row) => ({ tel: s(r.tel), hp: s(r.hp) });
 const bound = (p: { from: string; to: string; branch: string }): Params => ({ ...base(p), branchCode: p.branch });
 
 // ── 회원의 전표 (uBM191, 192·193의 아래 표) ──
@@ -89,7 +88,7 @@ const purchases = (screen: ScreenId): Record<string, Report> => ({
 // ── 기간 중 거래가 있는 회원 (uBM192, uBM193_1) ──
 /** 구분: 0 전체, 1 플래티넘, 2 프라임, 3 일반(div 0) */
 const KIND_DIV: Record<string, string> = { '1': '2', '2': '1', '3': '0' };
-async function memberList(source: DataSource, p: { branch: string; from: string; to: string }, kind: string, adjust: 1 | -1): Promise<Row[]> {
+async function memberList(source: DataSource, p: { branch: string; from: string; to: string }, kind: string): Promise<Row[]> {
   const where = branchCond(p.branch);
   const lay = (use: string) => `case when save_or_use = '${use}' then lay else 0 end`;
   const rows = await source.query(
@@ -109,7 +108,7 @@ async function memberList(source: DataSource, p: { branch: string; from: string;
     { ...bound(p), div: KIND_DIV[kind] ?? '' });
   return rows.map((r) => ({
     name: s(r.name), mem_no: s(r.mem_no), level: levelName(r.div), dc_money: n(r.dc_money),
-    saved: n(r.p0) + n(r.p2) + adjust * n(r.p4) + n(r.p9), used: n(r.p1), point: n(r.point), ...phones(r),
+    saved: n(r.p0) + n(r.p2) + n(r.p4) + n(r.p9), used: n(r.p1), point: n(r.point), ...phones(r),
   }));
 }
 const slipReport = (screen: ScreenId): Report =>
@@ -124,8 +123,8 @@ interface Range {
   from: string;
   to: string;
 }
-/** `key`(일자, 생년)별 전체 전표, 등급별 전표, 적립·사용. `pointsOfMembers`: 적립금을 회원 테이블과 연결 */
-async function levelRows(source: DataSource, p: Range, key: 'date' | 'birth', pointsOfMembers: boolean): Promise<Row[]> {
+/** `key`(일자, 생년)별 전체 전표, 등급별 전표, 적립·사용. 적립금은 회원만 더한다(담당자 답변 2차 22번) */
+async function levelRows(source: DataSource, p: Range, key: 'date' | 'birth'): Promise<Row[]> {
   const out = new Map<string, Row>();
   const add = (k: unknown, field: string, value: number) => {
     const id = s(k);
@@ -153,12 +152,11 @@ async function levelRows(source: DataSource, p: Range, key: 'date' | 'birth', po
     add(r.k, `${level}_count`, n(r.cnt));
     add(r.k, `${level}_money`, n(r.money));
   }
-  const join = pointsOfMembers || key === 'birth' ? 'join membermanage m on m.mem_no = a.mem_no' : '';
   for (const r of await source.query(
     `select ${byKey('a.write_date')} as k,
             sum(case when a.save_or_use in ('0', '2', '4', '9') then a.lay else 0 end) as saved,
             sum(case when a.save_or_use = '1' then a.lay else 0 end) as used
-     from ${POINTS} a ${join}
+     from ${POINTS} a join membermanage m on m.mem_no = a.mem_no
      where ${where('a')}a.write_date between :fromDate and :toDate
      group by ${byKey('a.write_date')}`, bound(p))) {
     add(r.k, 'saved', n(r.saved));
@@ -193,15 +191,15 @@ const monthRange = (m: string) => ({ from: `${m}01`, to: `${m}${new Date(Date.UT
 
 const byDay = define('bm193', period({ branch: code }), async (source, user, p) => {
   check(user, p);
-  return withShares(await levelRows(source, p, 'date', false));
+  return withShares(await levelRows(source, p, 'date'));
 });
 const byMonthReport = define('bm194', z.object({ branch: code, year }), async (source, user, p) => {
   check(user, p);
-  return withShares(byMonth(await levelRows(source, { branch: p.branch, from: `${p.year}0101`, to: `${p.year}1231` }, 'date', false)));
+  return withShares(byMonth(await levelRows(source, { branch: p.branch, from: `${p.year}0101`, to: `${p.year}1231` }, 'date')));
 });
 const daysOfMonth = define('bm194', z.object({ branch: code, month }), async (source, user, p) => {
   check(user, p);
-  return withShares(await levelRows(source, { branch: p.branch, ...monthRange(p.month) }, 'date', false));
+  return withShares(await levelRows(source, { branch: p.branch, ...monthRange(p.month) }, 'date'));
 });
 
 /** 연령 = 기준연도 - 출생연도 + 1. 생년을 모르거나 100세 이상은 기타 */
@@ -215,7 +213,7 @@ const LEVEL_FIELDS = ['plat', 'prime', 'general', 'member'].flatMap((l) => [`${l
 
 const byAge = define('bm196', period({ branch: code, year }), async (source, user, p) => {
   check(user, p);
-  const rows = await levelRows(source, p, 'birth', true);
+  const rows = await levelRows(source, p, 'birth');
   // 비율의 분모는 비회원을 포함한 기간의 전체 전표
   const [all] = await source.query(
     `select count(salecode) as cnt, sum(dc_money) as money from ${SALE} t
@@ -236,7 +234,7 @@ const byAge = define('bm196', period({ branch: code, year }), async (source, use
 const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 const byWeekday = define('bm197', period({ branch: code }), async (source, user, p) => {
   check(user, p);
-  const rows = await levelRows(source, p, 'date', true);
+  const rows = await levelRows(source, p, 'date');
   if (!rows.length) return [];
   const weekday = (d: string) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))).getUTCDay();
   return WEEKDAYS.map((name, day) => {
@@ -251,8 +249,8 @@ const byWeekday = define('bm197', period({ branch: code }), async (source, user,
 
 // ── 회원 적립현황 (uBM195) ──
 export const MEMBER_LIMIT = 5000;
-/** 금액 조건: 0 현재적립금, 1 누적적립금(원본은 사용적립금으로 거른다), 2 누적판매금액, 3 기간판매금액 */
-const MONEY_COLUMNS = ['point', 'used', 'total_money', 'period_money'];
+/** 금액 조건: 0 현재적립금, 1 누적적립금(원본은 사용적립금을 가리켰다. 담당자 답변 2차 7번), 2 누적판매금액, 3 기간판매금액 */
+const MONEY_COLUMNS = ['point', 'saved', 'total_money', 'period_money'];
 
 const savings = define('bm195', period({ kind: z.enum(['0', '1', '2', '3']), money: z.enum(['0', '1', '2', '3']), price: z.string().regex(/^\d{1,12}$/, '금액은 숫자로 입력하세요') }),
   async (source, _user, p) => {
@@ -287,14 +285,14 @@ export const MEMBER_REPORTS: Record<string, Report> = {
   ...purchases('bm191'),
   bm192: define('bm192', period({ branch: code, kind: z.enum(['0', '1', '2', '3']) }), async (source, user, p) => {
     check(user, p);
-    // 원본은 이 화면의 적립금액에서만 조정(4)분을 뺀다
-    return memberList(source, p, p.kind, -1);
+    // 원본은 이 화면의 적립금액에서만 조정(4)분을 뺐다. 다른 화면처럼 더한다(담당자 답변 2차 21번)
+    return memberList(source, p, p.kind);
   }),
   'bm192/slips': slipReport('bm192'),
   bm193: byDay,
   'bm193/members': define('bm193', period({ branch: code }), async (source, user, p) => {
     check(user, p);
-    return memberList(source, p, '0', 1);
+    return memberList(source, p, '0');
   }),
   'bm193/slips': slipReport('bm193'),
   bm194: byMonthReport,

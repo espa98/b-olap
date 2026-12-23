@@ -48,7 +48,8 @@ test('분할 조회 화면은 모두, 저장소 + 당일의 합이 업무 DB 조
   const compared: string[] = [];
   const origins = new Set<string>();
   for (const [path, report] of Object.entries(REPORTS)) {
-    if (!SCREEN_ROUTING[report.screen].split || path.endsWith('/groups')) continue;
+    // 도서 상세 창의 조회는 업무 DB만 읽는다
+    if (!SCREEN_ROUTING[report.screen].split || path.endsWith('/groups') || /\/(info|stockBranches|stock|history)$/.test(path)) continue;
     const params = report.params.parse({ ...extra, ...straddling }) as { to?: string };
     const target = await route(report.screen, params, source, warehouse, log);
     const live = await report.run(source, user, params);

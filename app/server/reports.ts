@@ -6,6 +6,7 @@ import { ANALYSIS_REPORTS } from './reports-analysis.ts';
 import { BRANCH_REPORTS } from './reports-branch.ts';
 import { TREND_REPORTS } from './reports-trend.ts';
 import { CATEGORY_REPORTS } from './reports-category.ts';
+import { goodsDetailReports } from './reports-goods.ts';
 import { MEMBER_REPORTS } from './reports-member.ts';
 import { POS_REPORTS } from './reports-pos.ts';
 
@@ -67,7 +68,7 @@ const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), $
 
 export const REPORTS: Record<string, Report> = {
   ...POS_REPORTS,
-  ...BRANCH_REPORTS, ...ANALYSIS_REPORTS, ...TREND_REPORTS, ...CATEGORY_REPORTS, ...MEMBER_REPORTS,
+  ...BRANCH_REPORTS, ...ANALYSIS_REPORTS, ...TREND_REPORTS, ...CATEGORY_REPORTS, ...goodsDetailReports('bm154'), ...goodsDetailReports('bm584'), ...MEMBER_REPORTS,
   // ── uBM659 상품별 판매현황 ──
   'bm659': define('bm659', period({ branch: code, bizName: text, bizCode: code.optional(), kind: code }), async (source, user, p) => {
     requireBranch(user, p.branch, { allowAll: true });

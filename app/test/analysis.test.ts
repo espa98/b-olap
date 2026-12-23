@@ -169,3 +169,11 @@ test('반품현황: 수량·금액은 부호를 뒤집어 보인다', async () =
   const list = await rows('bm597', {});
   assert.ok(list.length && list.every((r) => Number(r.ea) > 0 && Number(r.amount) > 0));
 });
+
+test('담당자 답변(2차): 특판 반품 수량은 빼고, 특판 매출건수는 결재방법별·상품분류별이 같다', async () => {
+  // 상품 줄이 없는 특판 전표도 건수에 들어간다
+  await source.exec!("insert into delivery values ('201', 'EMPTY1', '20001', '2', '20261101')");
+  const [pay, goods] = await Promise.all([rows('bm1011', { kind2: '2' }), rows('bm1012', { kind2: '2' })]);
+  assert.equal(sum(pay, 'sale_count'), sum(goods, 'sale_count'));
+  assert.equal(sum(pay, 'sale_ea'), sum(goods, 'sale_ea'));
+});

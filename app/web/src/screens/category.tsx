@@ -7,6 +7,7 @@ import {
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { ExcelButton } from '../components/ExcelButton.tsx';
+import { GoodsDetail } from '../components/GoodsDetail.tsx';
 import { PrintButtons, type PrintDoc } from '../components/PrintView.tsx';
 import { BranchSelect, defaultBranch, Field, GridBox, Modal, Period, StatusLine, todayIso, toYmd } from '../components/ui.tsx';
 import { CHECKS, SalesChecks } from './analysis.tsx';
@@ -150,11 +151,17 @@ export function Bm154({ me, active }: Props) {
   const picked = cate1 ?? String(one[0]?.cate1 ?? '');
   const two = list.filter((r) => r.level === 2 && r.cate1 === picked);
   const name = (items: Row[], key: string, value: string) => String(items.find((r) => r[key] === value)?.name ?? '전체');
+  const [selected, setSelected] = useState<Row>();
+  const [goods, setGoods] = useState<Row | null>(null);
   return (
+    <>
     <Layout
-      screen="bm154" {...{ active, search, report }} columns={detailColumns} rows={report.data?.rows ?? []}
+      screen="bm154" {...{ active, search, report, selected }} columns={detailColumns} rows={report.data?.rows ?? []}
+      onSelect={setSelected} onOpen={setGoods}
+      actions={<button type="button" className="btn" disabled={!selected} onClick={() => selected && setGoods(selected)}>상세정보</button>}
       onSearch={() => {
         if (!picked) return;
+        setSelected(undefined);
         start(
           { branch, bookKind, cate1: picked, cate2, from: toYmd(dates.from), to: toYmd(dates.to) },
           `지점: ${branchName(me, branch)} / ${name(one, 'cate1', picked)} > ${name(two, 'cate2', cate2)} / ${dates.from} ~ ${dates.to}`,
@@ -183,6 +190,8 @@ export function Bm154({ me, active }: Props) {
         </>
       }
     />
+    {goods && <GoodsDetail screen="bm154" goodscode={String(goods.goodscode)} onClose={() => setGoods(null)} />}
+    </>
   );
 }
 
@@ -251,6 +260,7 @@ export function Bm584({ me, active }: Props) {
   const [selected, setSelected] = useState<Row>();
   const [sub, setSub] = useState<Row | null>(null);
   const [books, setBooks] = useState<Row | null>(null);
+  const [goods, setGoods] = useState<Row | null>(null);
   const showGroup = branch === ALL_BRANCHES;
   const columns = useMemo(() => categorySalesColumns('대분류명'), []);
   const subColumns = useMemo(() => categorySalesColumns('중분류명'), []);
@@ -290,7 +300,10 @@ export function Bm584({ me, active }: Props) {
               screen="bm584" path="bm584/goods" title={`중분류별 상세현황 - ${books.catename}`}
               params={{ branch: p.branch, from: p.from, to: p.to, bookKind: String(books.bookKind), cate1: String(books.cate1), cate2: String(books.cate2 || '0') }}
               condition={`${search!.label} / ${sub.catename} > ${books.catename}`} columns={detailColumns} onClose={() => setBooks(null)}
-            />
+              onOpen={setGoods} actions={(row) => <button type="button" className="btn" disabled={!row} onClick={() => row && setGoods(row)}>상세정보</button>}
+            >
+              {goods && <GoodsDetail screen="bm584" goodscode={String(goods.goodscode)} onClose={() => setGoods(null)} />}
+            </Popup>
           )}
         </Popup>
       )}

@@ -30,8 +30,8 @@ export function sampleSetup(today = new Date()) {
       }
     };
 
-    await run(`create table branch (branchcode varchar, name varchar, nickname varchar, display_flag varchar, biz_kind varchar)`);
-    await insert('branch', BRANCHES.map(([code, name]) => [code, name, name, '0', code === '405' ? '1' : '0']) /* 405는 온라인 지점 */);
+    await run(`create table branch (branchcode varchar, name varchar, nickname varchar, display_flag varchar, biz_kind varchar, stock_flag varchar)`);
+    await insert('branch', BRANCHES.map(([code, name]) => [code, name, name, '0', code === '405' ? '1' : '0', '0']) /* 405는 온라인 지점 */);
 
     await run(`create table branch_kind (kind integer, kindname varchar)`);
     await insert('branch_kind', KINDS.map((n, i) => [i, n]));
@@ -72,7 +72,7 @@ export function sampleSetup(today = new Date()) {
       Array.from({ length: 30 }, (_, i) => [`M${String(i + 1).padStart(5, '0')}`, `가상회원${i + 1}`, tel(i, 9000), `010-0000-${String(i + 1).padStart(4, '0')}`, `19${String(60 + i)}0101`, String(i % 3), 1000 * i, '20200101']),
     );
 
-    await run(`create table goods (goodscode varchar, barcode varchar, name varchar, pubcode varchar, writer varchar, price integer, book_or_not varchar, oncate1_code varchar, oncate2_code varchar)`);
+    await run(`create table goods (goodscode varchar, barcode varchar, name varchar, pubcode varchar, writer varchar, price integer, book_or_not varchar, oncate1_code varchar, oncate2_code varchar, translator varchar, pub_date varchar, soldout_flag varchar, reg_date varchar, mod_date varchar)`);
     const goods = Array.from({ length: 160 }, (_, i) => {
       const kind = i % 4 === 0 ? 1 + rand(4) : 1;
       return {
@@ -88,7 +88,7 @@ export function sampleSetup(today = new Date()) {
         ] as (string | number)[],
       };
     });
-    await insert('goods', goods.map((g, i) => [...g.row, i % 5 === 0 ? '' : i % 2 ? '01' : '02', '']));
+    await insert('goods', goods.map((g, i) => [...g.row, i % 5 === 0 ? '' : i % 2 ? '01' : '02', '', '', '20260101', String(i % 3), '20260102', '']));
 
     const saleColumns = `branchcode varchar, sale_date varchar, goodscode varchar, bizcode varchar, ea integer,
       price integer, dc_price integer, buy_rate integer, sale_money integer, salediv_flag varchar, buydiv_flag varchar,
@@ -170,19 +170,26 @@ export function sampleSetup(today = new Date()) {
     // 진열위치·현재고·매입·반품·점간이동. 난수를 쓰지 않는다
     await run(`create table locate_goods (branchcode varchar, goodscode varchar, locate1_code varchar, locate2_code varchar, locate3_code varchar)`);
     await insert('locate_goods', goods.flatMap((g, i) => (i % 10 === 9 ? [] : [['201', g.code, ['A01', 'A02', 'B01'][i % 3], i % 7 === 0 ? 'B01' : '', ''], ['202', g.code, 'B01', '', '']])));
-    await run(`create table stock (branchcode varchar, goodscode varchar, commit_ea integer, sellout_ea integer, cashbuy_ea integer)`);
-    await insert('stock', goods.flatMap((g, i) => [['201', g.code, i % 5, i % 2, i % 3], ['202', g.code, 1, 0, 0]]));
+    await run(`create table stock (branchcode varchar, goodscode varchar, commit_ea integer, sellout_ea integer, cashbuy_ea integer, bizcode varchar, buydiv_flag varchar, buy_rate integer)`);
+    await insert('stock', goods.flatMap((g, i) => [['201', g.code, i % 5, i % 2, i % 3, '10001', '1', 60], ['202', g.code, 1, 0, 0, '10002', '2', 55]]));
     await run(`create table buy (branchcode varchar, buy_no varchar, reg_date varchar)`);
     await run(`create table buyde (branchcode varchar, buy_no varchar, goodscode varchar, buy_ea integer)`);
-    await run(`create table return (branchcode varchar, return_no varchar, reg_date varchar)`);
+    await run(`create table return (branchcode varchar, return_no varchar, reg_date varchar, decision_date varchar, decision_flag varchar)`);
     await run(`create table returnde (branchcode varchar, return_no varchar, goodscode varchar, return_ea integer)`);
-    await run(`create table intrade (intra_no varchar, f_branchcode varchar, t_branchcode varchar, putout_date varchar, putin_date varchar)`);
+    await run(`create table intrade (intra_no varchar, f_branchcode varchar, t_branchcode varchar, putout_date varchar, putin_date varchar, flow_flag varchar)`);
     await run(`create table intradede (intra_no varchar, goodscode varchar, intra_ea integer)`);
     await insert('buy', [['201', 'B1', ymd(today)]]);
     await insert('buyde', goods.map((g) => ['201', 'B1', g.code, 10]));
-    await insert('return', [['201', 'R1', ymd(today)]]);
+    await insert('return', [['201', 'R1', ymd(today), ymd(today), '1']]);
     await insert('returnde', goods.map((g) => ['201', 'R1', g.code, 2]));
-    await insert('intrade', [['I1', '201', '202', ymd(today), ymd(today)]]);
+    await insert('intrade', [['I1', '201', '202', ymd(today), ymd(today), '4']]);
+    await run(`create table stockmanage (branchcode varchar, goodscode varchar, first_instockdate varchar, last_instockdate varchar, first_saledate varchar,
+      last_saledate varchar, first_returndate varchar, last_returndate varchar, last_bizcode varchar, last_buyrate integer)`);
+    await insert('stockmanage', goods.map((g) => ['201', g.code, '20260103', '20261201', '20260104', '20261210', '', '', '10001', 60]));
+    await run(`create table goodsrate (goodscode varchar, branchcode varchar, wcost_or_rprice integer)`);
+    await insert('goodsrate', goods.map((g) => [g.code, '201', 9000]));
+    await run(`create table stock_decision (branchcode varchar, deci_date varchar, goodscode varchar, differ_ea integer)`);
+    await insert('stock_decision', goods.map((g) => ['201', ymd(today), g.code, -1]));
     await insert('intradede', goods.map((g) => ['I1', g.code, 3]));
 
     // 적립금: 0 적립, 1 사용, 2 추가, 4 조정, 9 기타 추가. 오늘부터 열흘

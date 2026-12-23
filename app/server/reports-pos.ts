@@ -56,9 +56,9 @@ export const ITEMS_572: Item[] = [
   ['기프트', 'coupon1_count', f('coupon1_net')],
   ['간편 결제', 'easypay_count', f('easypay_net')],
   ['(모)문화상품', 'coupon2_count', f('coupon2_net')],
-  // 원본 오류를 그대로 옮김: 이 행에 외상금액이 들어가고 '외상금액' 행은 비어 있다(담당자 확인 필요)
-  ['(모)해피머니', 'credit_count', f('credit_money')],
-  ['외상금액', null, null],
+  // 원본은 '(모)해피머니' 행에 외상금액을 넣었다. 두 행 모두 0으로 표기한다(담당자 답변 2차 10번)
+  ['(모)해피머니', null, () => 0],
+  ['외상금액', null, () => 0],
 ];
 
 const nonzero = (expr: string, as: string) => `count(case when ${expr} <> 0 then 1 end) as ${as}`;
@@ -156,8 +156,8 @@ function saleList(screen: ScreenId): Report {
     requireBranch(user, p.branch);
     const rows = await source.query(
       `select s.sale_time, s.pos_no, s.salecode, s.cancel_flag, s.sale_money, s.dc_money, s.cash_money, s.card_money,
-              s.coupon_money, s.exchange_money, s.mileage_money, s.coupon1_money, s.coupon2_money, s.cash_repay,
-              s.card_repay, s.coupon_repay, s.exchange_repay, s.mileage_repay, s.coupon1_repay, s.coupon2_repay,
+              s.coupon_money, s.exchange_money, s.mileage_money, s.coupon1_money, s.coupon2_money, s.easypay_money, s.easypay_repay,
+              s.cash_repay, s.card_repay, s.coupon_repay, s.exchange_repay, s.mileage_repay, s.coupon1_repay, s.coupon2_repay,
               s.return_money, s.mem_no, em.name as emp_name, m.name as membername
        from ${SALE} s
        left join employeemanage em on em.emp_no = s.emp_no

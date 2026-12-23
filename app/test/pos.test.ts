@@ -59,11 +59,10 @@ test('일자별·시간대별 합계가 서로 맞는다(취소 전표는 시간
   assert.equal(Number(sales.m1) + Number(sales.m2), sales.mt);
 });
 
-test('포스별 정산(정산관리): 원본처럼 (모)해피머니 행에 외상금액, 외상금액 행은 비어 있다', async () => {
+test('포스별 정산(정산관리): (모)해피머니와 외상금액 행은 0', async () => {
   const list = await rows('bm572', one);
   assert.equal(list.length, 22);
-  assert.equal(list.at(-1)!.mt, null);
-  assert.equal(list.at(-2)!.item, '(모)해피머니');
+  assert.deepEqual(list.slice(-2).map((r) => [r.item, r.ct, r.mt, r.m1]), [['(모)해피머니', 0, 0, 0], ['외상금액', 0, 0, 0]]);
 });
 
 test('전표 목록과 명세: 팝업과 화면이 같고, 취소 줄은 합계에서 뺀다', async () => {

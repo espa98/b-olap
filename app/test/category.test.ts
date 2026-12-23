@@ -64,7 +64,7 @@ test('분류별 판매현황: 대비기간 합계, 팝업 도서 합이 그 분�
 test('매출대비분석(uBM562): 수량은 uBM153과 같고 금액은 판매가 × 수량, 원가가 붙는다', async () => {
   const [a, b] = await Promise.all([rows('bm153', { ...two, kind: '0' }), rows('bm562', { ...two, kind: '0' })]);
   assert.equal(sum(b, 'ea1'), sum(a, 'ea1'));
-  assert.equal(sum(b, 'money1'), sum(a, 'money1')); // 샘플은 판매금액 = 판매가 × 수량
+  assert.equal(sum(b, 'money1'), sum(a, 'money1')); // 두 화면 모두 판매가 × 수량
   assert.ok(sum(b, 'buy1') > 0 && sum(b, 'buy1') < sum(b, 'money1'));
 });
 
@@ -116,4 +116,18 @@ test('위치분류별(uBM585): 일반 + 특판 = 전체, 감소 표시, 권한',
   assert.ok(Math.abs(sum(all, 'share1') - 100) < 1e-6);
   assert.equal(totals(locationColumns, all).share1, 100);
   assert.equal((await get('bm585', { ...two, kind2: '0' }, staff)).status, 403);
+});
+
+test('도서 상세: 기본정보, 매입처×지점 재고, 일자별 이력, 권한', async () => {
+  const goodscode = 'G00002';
+  const [info] = await rows('bm154/info', { goodscode });
+  assert.equal(info.goodscode, goodscode);
+  assert.equal(info.real_price, 9000);
+  const branches = await rows('bm154/stockBranches', {});
+  const stock = await rows('bm154/stock', { goodscode, hideZero: '0' });
+  assert.ok(branches.length > 1);
+  for (const r of stock) assert.equal(branches.reduce((a, b) => a + Number(r[`b${b.code}`] ?? 0), 0), r.total);
+  const history = await rows('bm584/history', { goodscode, from: ymd(today), to: ymd(today) });
+  assert.deepEqual([history[0].buy_ea, history[0].return_ea, history[0].out_ea, history[0].in_ea, history[0].differ_ea], [10, 2, 3, 0, -1]);
+  assert.equal((await get('bm154/info', { goodscode }, staff)).status, 403);
 });

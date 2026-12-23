@@ -150,7 +150,7 @@ const byWeekdayHour = define('bm586', period({ branch: code }), async (source, u
   const rows = await source.query(
     `select sale_date, substr(sale_time, 1, 2) as hh, count(*) as cnt, sum(ea) as ea, sum(paid) as money
      from (select ${PER_SLIP}, sum(l.ea) as ea, sum(l.ea * l.dc_price) as paid
-           from (${slips(cond, "sd.salediv_flag <> '4'")}) l group by ${PER_SLIP}) t
+           from (${slips(cond, "sd.salediv_flag in ('1', '2')")}) l group by ${PER_SLIP}) t
      group by sale_date, substr(sale_time, 1, 2)`, params);
   if (!rows.length) return [];
   return weekdayMatrix(rows.map((r) => ({ ...r, band: hourBand(Number(r.hh)) })), HOUR_BANDS, p.from, p.to);

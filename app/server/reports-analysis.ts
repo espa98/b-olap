@@ -108,14 +108,20 @@ async function payments(source: DataSource, scope: Scope, w: Where, monthly: boo
   const d = bucket('d.complete_date', monthly);
   const sign = "(case when d.state_flag = '2' then 1 else -1 end)";
   const delivered = await deliveryQuery(source, scope, w, (cond) => `
-    select ${d} as k, count(distinct d.deli_no) as sale_count, sum(${sign} * de.deli_ea) as sale_ea,
+    select ${d} as k, sum(${sign} * de.deli_ea) as sale_ea,
            sum(${sign} * de.offercost * de.deli_ea) as sale_money, sum(${sign} * de.offercost * de.deli_ea) as bill_money,
            sum(${sign} * (${netOf('de.offercost * de.deli_ea', deliveryRound)})) as net
     from delivery d join biz b on b.bizcode = d.bizcode
     join deliveryde de on de.branchcode = d.branchcode and de.deli_no = d.deli_no
     where ${cond}
     group by ${d}`);
-  return merge((r) => String(r.k), slips, lines, delivered).map(([key, v]) => ({
+  // 특판 매출건수는 상품 줄이 없는 전표도 센다(담당자 답변 2차 14번)
+  const notes = await deliveryQuery(source, scope, w, (cond) => `
+    select ${d} as k, count(d.deli_no) as sale_count
+    from delivery d join biz b on b.bizcode = d.bizcode
+    where ${cond}
+    group by ${d}`);
+  return merge((r) => String(r.k), slips, lines, delivered, notes).map(([key, v]) => ({
     sale_date: dashedKey(key),
     ...Object.fromEntries(['sale_count', 'sale_ea', 'sale_money', ...PAYMENTS, 'bill_money', 'net'].map((f) => [f, n(v[f])])),
     vat: n(v.sale_money) - n(v.net),
@@ -165,11 +171,11 @@ async function goodsLines(source: DataSource, scope: Scope, w: Where, monthly: b
     from ${SALEDE} s join goods g on g.goodscode = s.goodscode${join}
     where ${cond}s.salediv_flag in ('1', '2') and s.sale_date between :fromDate and :toDate
     group by ${group('s.sale_date')}g.book_or_not, g.oncate1_code, g.oncate2_code`);
-  // 원본과 같이 수량은 반품도 더하고, 금액은 반품을 뺀다
+  // 수량·금액 모두 반품을 뺀다. 원본은 수량에 반품을 더했다(담당자 답변 2차 13번)
   const sign = "(case when d.state_flag = '2' then 1 else -1 end)";
   const delivery = await deliveryQuery(source, scope, w, (cond) => `
     select ${select('d.complete_date')}g.book_or_not, g.oncate1_code, g.oncate2_code,
-           sum(de.deli_ea) as sale_ea, sum(${sign} * de.offercost * de.deli_ea) as money,
+           sum(${sign} * de.deli_ea) as sale_ea, sum(${sign} * de.offercost * de.deli_ea) as money,
            sum(${sign} * (${netOf('de.offercost * de.deli_ea')})) as net
     from delivery d join biz b on b.bizcode = d.bizcode
     join deliveryde de on de.branchcode = d.branchcode and de.deli_no = d.deli_no
@@ -407,7 +413,7 @@ function best(screen: 'bm595' | 'bm596'): Report {
         const sign = "(case when d.state_flag = '2' then 1 else -1 end)";
         lines.push(...rename(await source.query(
           `select de.${by} as code, sum(${sign} * de.deli_ea) as ea, sum(${sign} * de.deli_ea * de.price) as price,
-                  sum(${sign} * de.deli_ea * de.price * de.offerrate / 100) as paid
+                  sum(${sign} * de.deli_ea * de.offercost) as paid
            from delivery d join deliveryde de on de.branchcode = d.branchcode and de.deli_no = d.deli_no
            where ${cond}d.state_flag in ('2', '4') and d.complete_date between :fromDate and :toDate
            group by de.${by}`, params)));

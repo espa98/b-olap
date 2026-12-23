@@ -58,19 +58,20 @@ test('회원별 전표: 판매·적립·사용이 전표 단위로 합쳐지고,
   assert.deepEqual(await rows('bm195/slips', q), slips);
 });
 
-test('기간별 회원현황: 전표 합이 목록 행과 같고, 전화번호를 가리며, 구분으로 거른다', async () => {
+test('기간별 회원현황: 전표 합이 목록 행과 같고, 전화번호는 모두 보이고, 구분으로 거른다', async () => {
   const list = await rows('bm192', { ...all, kind: '0' });
   assert.ok(list.length >= 3);
-  for (const r of list) assert.match(String(r.hp), /\*/);
+  for (const r of list) assert.match(String(r.hp), /^010-0000-\d{4}$/);
   const first = list[0];
   const slips = await rows('bm192/slips', { ...all, memNo: String(first.mem_no) });
   assert.equal(sum(slips, 'dc_money'), first.dc_money);
   assert.equal(sum(slips, 'used'), first.used);
   const gold = await rows('bm192', { ...all, kind: '1' });
   assert.ok(gold.every((r) => r.level === '플래티넘'));
-  // uBM192는 조정분을 빼고, uBM193 팝업은 더한다(원본)
+  // uBM192와 uBM193 팝업 모두 조정분을 더한다
   const popup = await rows('bm193/members', all);
-  assert.ok(sum(popup, 'saved') > sum(list, 'saved'));
+  assert.equal(sum(popup, 'saved'), sum(list, 'saved'));
+  assert.equal(slips.reduce((a, r) => a + Number(r.saved), 0), first.saved);
   assert.equal(sum(popup, 'dc_money'), sum(list, 'dc_money'));
 });
 
@@ -97,7 +98,7 @@ test('일별·월별·연령별·요일별 회원현황의 합이 서로 같다'
 
 test('적립현황: 금액 조건과 정렬, 누적과 기간 금액, 권한', async () => {
   const q = { ...range, kind: '0', price: '0' };
-  for (const [money, field] of [['0', 'point'], ['1', 'used'], ['2', 'total_money'], ['3', 'period_money']]) {
+  for (const [money, field] of [['0', 'point'], ['1', 'saved'], ['2', 'total_money'], ['3', 'period_money']]) {
     const list = await rows('bm195', { ...q, money });
     const values = list.map((r) => Number(r[field]));
     assert.deepEqual(values, [...values].sort((a, b) => b - a), field);

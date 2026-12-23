@@ -48,7 +48,9 @@ export const groupList = (screen: ScreenId): Report =>
 const ITEMS_551: Item[] = [
   ...HEAD, ...exchange(''), ...mileage,
   ['기프트', 'coupon1_count', f('coupon1_net')],
-  ['간편결제', 'coupon2_count', f('coupon2_net')], // 원본의 행 이름. 값은 모바일상품권(coupon2)이다
+  // 원본은 '간편결제' 행에 모바일상품권을 넣었다. 간편결제 금액을 넣고 모바일은 따로 둔다(담당자 답변 2차 11번)
+  ['모바일', 'coupon2_count', f('coupon2_net')],
+  ['간편결제', 'easypay_count', f('easypay_net')],
   ['외상금액', 'credit_count', f('credit_money')],
 ];
 const ITEMS_571: Item[] = ITEMS_572.map(([label, count, amount]) =>

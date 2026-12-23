@@ -49,7 +49,7 @@ test('매장별 정산 3종: 지점 합이 합계와 같고 서로 맞는다', a
   assert.equal(Number(books.at(-1)!.tb) + Number(books.at(-1)!.tn), one.at(-1)!.mt, '부가세 합계가 두 화면에서 같다');
   assert.equal(books[3].tb, one[3].mt, '현금 합계가 두 화면에서 같다');
   const daily = await rows('bm551', day);
-  assert.equal(daily.length, 15);
+  assert.equal(daily.length, 16); // 모바일 행을 따로 두었다
 });
 
 test('지점 분류는 지점코드 앞자리로 거른다', async () => {

@@ -151,7 +151,7 @@ function MembersPopup({ title, params, condition, onClose }: { title: string; pa
   );
 }
 
-const DAY_COLUMNS = memberTrendColumns('일자', '패밀리');
+const DAY_COLUMNS = memberTrendColumns('일자');
 export function Bm193({ me, active }: Props) {
   const [branch, setBranch] = useState(defaultBranch(me));
   const range = useRange();
@@ -186,8 +186,8 @@ export function Bm193({ me, active }: Props) {
   );
 }
 
-const MONTH_COLUMNS = memberTrendColumns('일자(월)', '일반');
-const MONTH_DAY_COLUMNS = memberTrendColumns('일자', '일반');
+const MONTH_COLUMNS = memberTrendColumns('일자(월)');
+const MONTH_DAY_COLUMNS = memberTrendColumns('일자');
 export function Bm194({ me, active }: Props) {
   const [branch, setBranch] = useState(defaultBranch(me));
   const [year, setYear] = useState(() => todayIso().slice(0, 4));

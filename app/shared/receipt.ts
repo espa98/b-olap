@@ -1,5 +1,5 @@
 // uBM554 '개별 정산현황' 인쇄의 머리글 항목.
-// 원본은 열 번호가 갱신되지 않아 거스름돈·교환권 발행 칸에 다른 값이 찍힌다. 웹은 항목에 맞는 값을 쓴다(담당자 확인 필요).
+// 원본은 열 번호가 갱신되지 않아 거스름돈·교환권 발행 칸에 다른 값이 찍힌다. 웹은 항목에 맞는 값을 쓴다(담당자 답변 2차 4번).
 import type { Row } from './screens.ts';
 
 const n = (v: unknown) => Number(v ?? 0);
@@ -13,8 +13,8 @@ export function receiptInfo(sale: Row, head: { branch: string; date: string; pos
   const refund = n(sale.sale_money) < 0;
   const total = (fields: string[]) => fields.reduce((a, f) => a + n(sale[f]), 0);
   const received = total(refund
-    ? ['cash_repay', 'card_repay', 'coupon_repay', 'exchange_repay', 'mileage_repay', 'coupon1_repay', 'coupon2_repay']
-    : ['cash_money', 'card_money', 'coupon_money', 'exchange_money', 'mileage_money', 'coupon1_money', 'coupon2_money']);
+    ? ['cash_repay', 'card_repay', 'coupon_repay', 'exchange_repay', 'mileage_repay', 'coupon1_repay', 'coupon2_repay', 'easypay_repay']
+    : ['cash_money', 'card_money', 'coupon_money', 'exchange_money', 'mileage_money', 'coupon1_money', 'coupon2_money', 'easypay_money']);
   const kind = refund ? '환불' : '받은';
   return [
     [
@@ -29,7 +29,8 @@ export function receiptInfo(sale: Row, head: { branch: string; date: string; pos
     ],
     [
       `현금 : ${won(n(sale[refund ? 'cash_repay' : 'cash_money']))}`, `카드 : ${won(n(sale[refund ? 'card_repay' : 'card_money']))}`,
-      `상품권 : ${won(n(sale[refund ? 'coupon_repay' : 'coupon_money']))}`, `교환권 : ${won(n(sale[refund ? 'exchange_repay' : 'exchange_money']))}`,
+      `상품권 : ${won(n(sale[refund ? 'coupon_repay' : 'coupon_money']))}`,
+      `간편결제 : ${won(n(sale[refund ? 'easypay_repay' : 'easypay_money']))}`, `교환권 : ${won(n(sale[refund ? 'exchange_repay' : 'exchange_money']))}`,
       `적립금 : ${won(refund ? -n(sale.mileage_repay) : n(sale.mileage_money))}`,
       `교환권 발행 : ${won(refund ? 0 : n(sale.exchange_repay))}`,
     ],

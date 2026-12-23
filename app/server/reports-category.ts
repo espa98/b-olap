@@ -47,15 +47,15 @@ const twoPeriods = z.object({ branch: code, kind: code, from: date, to: date, fr
 /** 원본은 증감이나 대비가 0이면 0 */
 const changeRate = (diff: number, before: number) => (diff && before ? (diff / before) * 100 : 0);
 
-/** `money`: 판매금액 식. uBM153은 판매금액, uBM562는 판매가 × 수량 */
-const byClass = (screen: 'bm153' | 'bm562', money: string): Report =>
+/** 판매금액은 판매가 × 수량(담당자 답변 2차 20번. 원본 uBM153은 sale_money) */
+const byClass = (screen: 'bm153' | 'bm562'): Report =>
   define(screen, twoPeriods, async (source, user, p) => {
     check(user, p);
     const parts: Row[][] = [];
     for (const [from, to, i] of [[p.from, p.to, '1'], [p.from2, p.to2, '2']] as const) {
       const { cond, params } = where({ branch: p.branch, from, to }, 's.branchcode');
       const rows = await source.query(
-        `select g.book_or_not, g.oncate1_code, sum(s.ea) as ea, sum(${money}) as money, sum(trunc(s.price * s.ea * s.buy_rate / 100)) as buy
+        `select g.book_or_not, g.oncate1_code, sum(s.ea) as ea, sum(s.dc_price * s.ea) as money, sum(trunc(s.price * s.ea * s.buy_rate / 100)) as buy
          from ${SALEDE} s left join goods g on g.goodscode = s.goodscode
          where ${cond}s.salediv_flag in ('1', '2') and s.sale_date between :fromDate and :toDate
            ${p.kind === '0' ? '' : 'and g.book_or_not = :kind'}
@@ -261,8 +261,8 @@ const goodsFlow = define('bm155', period(oneGoods), async (source, user, p) => {
     deli_ea: (await delivered('2')) - (await delivered('4')),
     putout_ea: await moved('f_branchcode', 'putout_date'),
     putin_ea: await moved('t_branchcode', 'putin_date'),
-    // 원본의 이 화면 재고는 매절(sellout)을 빼고 더한다. uBM153·154는 셋 다 더한다
-    stock_ea: await sum(`select sum(commit_ea + cashbuy_ea) as q from stock where ${at('branchcode')}goodscode = :goodscode`),
+    // 원본의 이 화면은 sellout_ea를 뺐다. uBM153·154처럼 셋 다 더한다(담당자 답변 2차 18번)
+    stock_ea: await sum(`select sum(commit_ea + sellout_ea + cashbuy_ea) as q from stock where ${at('branchcode')}goodscode = :goodscode`),
   }];
 });
 
@@ -335,12 +335,12 @@ const byLocation = define('bm585', locationParams, async (source, user, p) => {
   for (const [from, to, i] of [[p.from, p.to, '1'], [p.from2, p.to2, '2']] as const) {
     const rename = (rows: Row[]) => rows.map((r) => ({ key: `${s(r.locate_code)}|${s(r.stand_info)}`, [`ea${i}`]: n(r.ea), [`money${i}`]: n(r.money) }));
     if (p.kind2 !== '2') {
-      // 원본은 판매구분으로 거르지 않는다(임시·취소 줄도 들어간다)
+      // 임시·취소 줄은 빼고 판매가 × 수량으로 센다(담당자 답변 2차 20번. 원본은 모두 포함, sale_money)
       const { cond, params } = where({ branch: p.branch, from, to }, 's.branchcode');
       parts.push(rename(await source.query(
         `select lb.locate_code, lb.stand_info, sum(t.ea) as ea, sum(t.money) as money
-         from (select s.branchcode, s.goodscode, sum(s.ea) as ea, sum(s.sale_money) as money from ${SALEDE} s
-               where ${cond}s.sale_date between :fromDate and :toDate group by s.branchcode, s.goodscode) t ${join('t')}
+         from (select s.branchcode, s.goodscode, sum(s.ea) as ea, sum(s.dc_price * s.ea) as money from ${SALEDE} s
+               where ${cond}s.salediv_flag in ('1', '2') and s.sale_date between :fromDate and :toDate group by s.branchcode, s.goodscode) t ${join('t')}
          group by lb.locate_code, lb.stand_info`, params)));
     }
     if (p.kind2 !== '1') {
@@ -348,7 +348,7 @@ const byLocation = define('bm585', locationParams, async (source, user, p) => {
       const sign = "(case when d.state_flag = '2' then 1 else -1 end)";
       parts.push(rename(await source.query(
         `select lb.locate_code, lb.stand_info, sum(t.ea) as ea, sum(t.money) as money
-         from (select d.branchcode, de.goodscode, sum(${sign} * de.deli_ea) as ea, sum(${sign} * de.deli_ea * de.price) as money
+         from (select d.branchcode, de.goodscode, sum(${sign} * de.deli_ea) as ea, sum(${sign} * de.deli_ea * de.offercost) as money
                from delivery d join deliveryde de on de.branchcode = d.branchcode and de.deli_no = d.deli_no
                where ${cond}d.state_flag in ('2', '4') and d.complete_date between :fromDate and :toDate
                group by d.branchcode, de.goodscode) t ${join('t')}
@@ -370,9 +370,9 @@ const byLocation = define('bm585', locationParams, async (source, user, p) => {
 });
 
 export const CATEGORY_REPORTS: Record<string, Report> = {
-  bm153: byClass('bm153', 's.sale_money'),
+  bm153: byClass('bm153'),
   'bm153/goods': classGoods('bm153'),
-  bm562: byClass('bm562', 's.dc_price * s.ea'),
+  bm562: byClass('bm562'),
   'bm562/goods': classGoods('bm562'),
   bm154: detail('bm154', 's.ea * s.dc_price'),
   'bm154/categories': categories,

@@ -108,6 +108,11 @@ const received = (mileage: string): Column[] => [
   money('exchange_money', '교환권', RECEIVED), money('mileage_money', mileage, RECEIVED), money('coupon1_money', '기프트', RECEIVED),
   money('coupon2_money', '모바일', RECEIVED),
 ];
+/** 전표 목록(uBM554, uBM553 팝업)에만 있는 간편결제 열. 일자·시간대 집계는 원본처럼 카드에 더한다(담당자 답변 2차 12번) */
+const withEasypay = (columns: Column[], after: string, group: string): Column[] => {
+  const at = columns.findIndex((x) => x.field === after) + 1;
+  return [...columns.slice(0, at), money(after.replace('coupon2', 'easypay'), '간편결제', group), ...columns.slice(at)];
+};
 const repaid: Column[] = [
   money('cash_repay', '현금', REPAID), money('card_repay', '카드', REPAID), money('coupon_repay', '상품권', REPAID),
   money('exchange_repay', '교환권', REPAID), money('mileage_repay', '적립금', REPAID), money('coupon1_repay', '기프트', REPAID),
@@ -137,7 +142,8 @@ const cardColumns = (withTotals: boolean): Column[] => {
 export const POS_COLUMNS = {
   bm552: posColumns,
   bm553: [c('pos_no', 'POS NO', 'text', 80), ...salesHead, ...received('적립금'), ...repaid],
-  bm554: [rowno, c('sale_time', '판매시간', 'code', 90), ...salesHead, ...received('적립금'), ...repaid],
+  bm554: [rowno, c('sale_time', '판매시간', 'code', 90), ...salesHead,
+    ...withEasypay(received('적립금'), 'coupon2_money', RECEIVED), ...withEasypay(repaid, 'coupon2_repay', REPAID)],
   bm554Items: [
     rowno, ...bookCols, c('price', '정가', 'money', 80), c('dc_price', '판매가', 'money', 80), qty('ea', '수량', 60),
     money('sale_money', '판매금액'), money('discount', '할인금액'), c('note', '비고', 'code', 60),
@@ -551,20 +557,20 @@ export const savingsColumns: Column[] = [
   money('saved', '누적적립금액'), money('used', '누적사용적립금', undefined, 110), ...phoneColumns,
 ];
 
-/** 등급별 고객수와 판매금액. `general`은 원본 화면에 따라 "패밀리" 또는 "일반" */
-const LEVEL_KEYS = (general: string): [string, string][] => [['plat', '플래티넘'], ['prime', '프라임'], ['general', general], ['member', '회원계']];
+/** 등급별 고객수와 판매금액. 원본은 화면에 따라 "패밀리"·"일반"으로 불렀다. "일반"으로 통일(담당자 답변 2차 22번) */
+const LEVEL_KEYS: [string, string][] = [['plat', '플래티넘'], ['prime', '프라임'], ['general', '일반'], ['member', '회원계']];
 const pointColumns: Column[] = [money('saved', '적립금액', '적립금현황'), money('used', '사용적립금', '적립금현황')];
 const countShare = (field: string, num: string, den: string, group: string) =>
   c(field, '(%)', 'percent', 70, { group, total: (t) => ratio(Number(t[num]), Number(t[den])) });
 /** uBM193(일), 194(월·일) */
-export function memberTrendColumns(header: string, general: string): Column[] {
+export function memberTrendColumns(header: string): Column[] {
   const [count, amount_] = ['고객현황 / 명', '판매현황 / 금액'];
   return [
     c('sale_date', header, 'text', 100),
     c('sale_count', '전체', 'qty', 70, { group: count, ...sum }),
-    ...LEVEL_KEYS(general).map(([k, name]) => c(`${k}_count`, name, 'qty', 70, { group: count, ...sum })),
+    ...LEVEL_KEYS.map(([k, name]) => c(`${k}_count`, name, 'qty', 70, { group: count, ...sum })),
     countShare('count_share', 'member_count', 'sale_count', count),
-    money('money', '전체', amount_), ...LEVEL_KEYS(general).map(([k, name]) => money(`${k}_money`, name, amount_)),
+    money('money', '전체', amount_), ...LEVEL_KEYS.map(([k, name]) => money(`${k}_money`, name, amount_)),
     countShare('money_share', 'member_money', 'money', amount_),
     ...pointColumns,
   ];
@@ -574,7 +580,7 @@ export const ageColumns: Column[] = [
   c('band', '연령', 'text', 100),
   ...(['count', 'money'] as const).flatMap((kind) => {
     const group = kind === 'count' ? '고객현황 / 명' : '판매현황 / 금액';
-    return LEVEL_KEYS('일반').flatMap(([k, name]) => [
+    return LEVEL_KEYS.flatMap(([k, name]) => [
       c(`${k}_${kind}`, name, kind === 'count' ? 'qty' : 'money', kind === 'count' ? 80 : 110, { group, ...sum }),
       c(`${k}_${kind}_share`, '(%)', 'percent', 70, { group, ...sum }),
     ]);
@@ -589,13 +595,24 @@ export const weekdayMemberColumns: Column[] = [
     const whole = kind === 'count' ? 'sale_count' : 'money';
     return [
       c(whole, '전체', kind === 'count' ? 'qty' : 'money', kind === 'count' ? 70 : 110, { group, ...sum }),
-      ...LEVEL_KEYS('일반').flatMap(([k, name]) => [
+      ...LEVEL_KEYS.flatMap(([k, name]) => [
         c(`${k}_${kind}`, name, kind === 'count' ? 'qty' : 'money', kind === 'count' ? 70 : 110, { group, ...sum }),
         countShare(`${k}_${kind}_share`, `${k}_${kind}`, whole, group),
       ]),
     ];
   }),
   ...pointColumns,
+];
+
+// ── 도서 상세 (uGoodsDetail): uBM154·584_2에서 연다 ──
+type BranchName = { code: string; name: string };
+export const goodsStockColumns = (branches: BranchName[]): Column[] => [
+  c('bizname', '매입처명', 'text', 140), c('buydiv_text', '구분', 'code', 60), c('buy_rate', '(%)', 'code', 55),
+  ...branches.map((b) => c(`b${b.code}`, b.name, 'qty', 70, sum)), c('total', '합  계', 'qty', 80, sum),
+];
+export const goodsHistoryColumns: Column[] = [
+  c('day', '일자', 'text', 100), qty('buy_ea', '매입', 70), qty('return_ea', '반품', 70), qty('sale_ea', '판매', 70), qty('deli_ea', '납품', 70),
+  qty('out_ea', '내부출고'), qty('in_ea', '내부입고'), qty('differ_ea', '재고조정'),
 ];
 
 /** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
