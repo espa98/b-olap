@@ -59,11 +59,12 @@ export async function duckDbSource(setup: (run: (sql: string) => Promise<void>) 
   };
 }
 
-/** 개발DB를 받은 뒤 사용. 아직 실제 Oracle에 접속해 확인하지 않았다. */
+/** Oracle 11g는 Thin 모드로 접속할 수 없어 `BOLAP_ORACLE_CLIENT`(Instant Client 폴더)가 필요하다. */
 export async function oracleSource(env: NodeJS.ProcessEnv): Promise<DataSource> {
   const { default: oracledb } = await import('oracledb');
   const { BOLAP_ORACLE_USER: user, BOLAP_ORACLE_PASSWORD: password, BOLAP_ORACLE_CONNECT: connectString } = env;
   if (!user || !password || !connectString) throw new Error('BOLAP_ORACLE_USER / PASSWORD / CONNECT 가 필요합니다');
+  if (env.BOLAP_ORACLE_CLIENT) oracledb.initOracleClient({ libDir: env.BOLAP_ORACLE_CLIENT });
   const pool = await oracledb.createPool({ user, password, connectString, poolMin: 1, poolMax: 10 });
   return {
     kind: 'oracle',

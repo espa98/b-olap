@@ -31,7 +31,7 @@ const saleDetail = {
 
 export const TABLES: TableConfig[] = [
   { name: 'branch', mode: 'full', columns: { branchcode: 'text', name: 'text', nickname: 'text', display_flag: 'text' } },
-  { name: 'branch_kind', mode: 'full', columns: { kind: 'int', kindname: 'text' } },
+  { name: 'branch_kind', mode: 'full', columns: { kind: 'text', kindname: 'text' } },
   { name: 'biz', mode: 'full', columns: { bizcode: 'text', name: 'text' } },
   { name: 'pub', mode: 'full', columns: { pubcode: 'text', name: 'text' } },
   {
