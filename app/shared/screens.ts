@@ -75,6 +75,11 @@ export const COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+/** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
+export const isAllKind = (k: { kind: string; name: string }) => k.kind === '0' || k.name.trim() === '전체';
+/** 서버로 보내는 구분 값. 서버는 '0'이면 구분 조건을 붙이지 않는다 */
+export const kindParam = (k: { kind: string; name: string }) => (isAllKind(k) ? '0' : k.kind);
+
 /** uBM653: 지점이 열이 되는 화면. 열은 운영 중인 지점 전체이고(담당자 확인), 권한 없는 지점의 값은 가린다 */
 
 export function bm653Columns(branches: { code: string; name: string }[]): Column[] {

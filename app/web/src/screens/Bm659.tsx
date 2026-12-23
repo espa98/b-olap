@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLUMNS, SCREENS, type Me } from '../../../shared/screens.ts';
+import { COLUMNS, kindParam, SCREENS, type Me } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { bizParams, BranchSelect, ConditionBar, defaultBranch, Field, GridBox, Period, StatusLine, todayIso, toYmd } from '../components/ui.tsx';
@@ -20,7 +20,7 @@ export function Bm659({ me, active }: { me: Me; active: boolean }) {
 
   const onSearch = () =>
     setSearch((s) => ({
-      params: { branch, from: toYmd(from), to: toYmd(to), ...bizParams(biz), kind },
+      params: { branch, from: toYmd(from), to: toYmd(to), ...bizParams(biz), kind: kindParam(me.kinds.find((k) => k.kind === kind) ?? { kind, name: '' }) },
       label: `지점: ${me.branches.find((b) => b.code === branch)?.name} / 판매일자: ${from} ~ ${to} / 매입처: ${biz.name || '전체'}`,
       run: (s?.run ?? 0) + 1,
     }));
