@@ -207,24 +207,24 @@ test('이전 자료: 이관된 날에는 새로 받은 기간의 합계를 확�
 
 test('월 단위 테이블: 매일은 최근 3개월만, 오래된 월의 수정은 주간 비교가 반영', async () => {
   const buy: TableConfig = {
-    name: 'buy', mode: 'monthly', dateColumn: 'reg_date', branchColumn: 'branchcode', sums: ['amount'],
+    name: 'buy_test', mode: 'monthly', dateColumn: 'reg_date', branchColumn: 'branchcode', sums: ['amount'],
     columns: { branchcode: 'text', reg_date: 'text', amount: 'money' },
   };
-  await change('create table buy (branchcode varchar, reg_date varchar, amount integer)');
-  await change("insert into buy values ('201','20260515',100), ('201','20261015',200), ('202','20261201',300)");
+  await change('create table buy_test (branchcode varchar, reg_date varchar, amount integer)');
+  await change("insert into buy_test values ('201','20260515',100), ('201','20261015',200), ('202','20261201',300)");
   const tables = [...TABLES, buy];
   await load(today, { tables });
 
-  await change("update buy set amount = 111 where reg_date = '20260515'"); // 3개월보다 오래됨
-  await change("update buy set amount = 222 where reg_date = '20261015'"); // 최근 3개월
-  const sumOf = (month: string) => stored((q) => num(q, `select sum(amount) as v from buy where reg_date like '${month}%'`));
+  await change("update buy_test set amount = 111 where reg_date = '20260515'"); // 3개월보다 오래됨
+  await change("update buy_test set amount = 222 where reg_date = '20261015'"); // 최근 3개월
+  const sumOf = (month: string) => stored((q) => num(q, `select sum(amount) as v from buy_test where reg_date like '${month}%'`));
 
   await load(day(1), { tables }); // 오래된 월이 달라도 매일 적재는 실패하지 않는다
   assert.equal(await sumOf('202610'), 222);
   assert.equal(await sumOf('202605'), 100);
 
   const weekly = await load(day(1), { tables, job: 'weekly' });
-  assert.deepEqual(weekly.reloaded, ['buy:202605']);
+  assert.deepEqual(weekly.reloaded, ['buy_test:202605']);
   assert.equal(await sumOf('202605'), 111);
 });
 

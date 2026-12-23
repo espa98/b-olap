@@ -115,14 +115,17 @@ export function GridBox({ title, note, children, className = '' }: { title: stri
 }
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && onClose();
+    // 창이 겹치면 Esc는 맨 위 창만 닫는다
+    const onKey = (e: globalThis.KeyboardEvent) =>
+      e.key === 'Escape' && [...document.querySelectorAll('[role="dialog"]')].at(-1) === dialog.current && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/30">
-      <div role="dialog" aria-modal="true" aria-label={title} className="flex h-[90vh] w-[92vw] flex-col rounded bg-white shadow-xl">
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="flex h-[90vh] w-[92vw] flex-col rounded bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-gray-300 px-3 py-2">
           <h2 className="font-bold">{title}</h2>
           <button type="button" className="btn" autoFocus onClick={onClose}>닫기</button>

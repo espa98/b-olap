@@ -41,7 +41,7 @@ after(async () => {
 const straddling = { from: d(-70), to: d(0), branch: '200' };
 const extra = {
   sales: 'all', kind: '0', kind2: '0', bizName: '', pubName: '', weekday: '0', year: '2026', month: '202612', date: d(0),
-  from2: d(-100), to2: d(-71),
+  from2: d(-100), to2: d(-71), bookKind: '1', cate1: '01', goodscode: 'G00001',
 };
 
 test('분할 조회 화면은 모두, 저장소 + 당일의 합이 업무 DB 조회와 같다', async () => {
@@ -57,7 +57,7 @@ test('분할 조회 화면은 모두, 저장소 + 당일의 합이 업무 DB 조
     origins.add(target.origin());
     compared.push(path);
   }
-  assert.equal(compared.length, 27);
+  assert.equal(compared.length, 27 + 7 + 5); // 4·5번 묶음 27개 + 6번 묶음(uBM153·562·584·154·155와 팝업)
   assert.ok(origins.has('split'));
 });
 

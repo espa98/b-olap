@@ -475,6 +475,61 @@ export const planColumns: Column[] = [
   ]),
 ];
 
+// ── 분류·위치·재고 (1단계 6번 묶음) ──
+const percent = (field: string, header: string, width: number, total: (t: Row) => number, group?: string) => c(field, header, 'percent', width, { group, total });
+/** 증감이나 대비가 0이면 0(원본) */
+const rateOf = (diff: unknown, before: unknown) => (Number(diff) && Number(before) ? (Number(diff) / Number(before)) * 100 : 0);
+const signed = (field: string, header: string, group: string, width = 100) => c(field, header, 'money', width, { group, ...sum });
+
+/** uBM153, 562: 조회기간과 대비기간. `cost`는 uBM562의 판매원가 */
+export function classColumns(money: string, cost: boolean): Column[] {
+  return [
+    c('cate1', '코드', 'code', 60), c('catename', '대분류', 'text', 160),
+    signed('ea1', '조회', '수량', 80), signed('ea2', '대비', '수량', 80), signed('ea_diff', '증감', '수량', 80),
+    signed('money1', '조회', money, 110), signed('money2', '대비', money, 110), signed('money_diff', '증감', money, 110),
+    percent('money_rate', '증감율', 80, (t) => rateOf(t.money_diff, t.money2), money),
+    percent('ea_share', '수량', 70, (t) => (Number(t.ea1) ? 100 : 0), '판매비(%)'),
+    percent('money_share', '금액', 70, (t) => (Number(t.money1) ? 100 : 0), '판매비(%)'),
+    ...(cost ? [
+      signed('buy1', '조회', '판매원가', 110), signed('buy2', '대비', '판매원가', 110), signed('buy_diff', '증감', '판매원가', 110),
+      percent('buy_rate', '증감율', 80, (t) => rateOf(t.buy_diff, t.buy2), '판매원가'),
+    ] : []),
+  ];
+}
+const stock = qty('stock_ea', '재고', 70);
+export const classGoodsColumns: Column[] = [
+  rowno, c('oncate2_name', '중분류명', 'text', 110), c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 130), c('price', '정가', 'money', 80),
+  qty('sale_ea', '수량'), money('sale_price', '판매금액', '판매현황', 110), money('sale_cost', '실판매액', '판매현황', 110), stock,
+].map((col) => (col.field === 'sale_ea' ? { ...col, group: '판매현황' } : col));
+export const detailColumns: Column[] = [
+  rowno, c('oncate2_name', '중분류명', 'text', 110), c('goodsname', '도서명', 'text', 220), c('pubname', '출판사명', 'text', 120),
+  c('writer', '저자명', 'text', 90), c('price', '정가', 'money', 80), c('sale_ea', '수량', 'qty', 70, { group: '판매내역', ...sum }),
+  money('sale_price', '판매금액', '판매내역', 110), money('sale_cost', '실판매액', '판매내역', 110), stock,
+  c('bizname', '매입처명', 'text', 130), c('location', '위치분류', 'text', 240),
+];
+export const goodsSalesMain: Column[] = [rowno, c('goodsname', '도서명', 'text', 260), c('pubname', '출판사명', 'text', 130), qty('sale_ea', '판매수량'), money('sale_price', '판매금액')];
+export const goodsDayColumns: Column[] = [
+  rowno, c('sale_date', '판매일자', 'text', 100), c('bizname', '매입처명', 'text', 160), qty('sale_ea', '판매수량'), money('sale_price', '판매금액'),
+  money('sale_discount', '할인금액'), money('sale_cost', '실판매액'),
+];
+export const goodsFlowColumns: Column[] = [['buy_ea', '매입수량'], ['return_ea', '반품수량'], ['sale_ea', '판매수량'], ['deli_ea', '납품수량'],
+  ['putout_ea', '내부출고'], ['putin_ea', '내부입고'], ['stock_ea', '재고수량']].map(([field, header]) => c(field, header, 'qty', 90));
+export const categorySalesColumns = (name: string): Column[] => [
+  c('kindtext', '구분', 'code', 70), c('catename', name, 'text', 170), money('price', '매출금액(정가)', undefined, 130), money('discount', '할인금액'),
+  money('money', '매출금액', undefined, 120), percent('share', '구성비(%)', 90, (t) => (Number(t.money) ? 100 : 0)),
+  money('buy', '판매원가', undefined, 120), money('profit', '판매이익', undefined, 120),
+  percent('profit_rate', '이익율', 80, (t) => (Number(t.money) && Number(t.buy) ? 100 - (Number(t.buy) / Number(t.money)) * 100 : 0)),
+];
+const decreaseColumn = (field: string, group: string, now: string, before: string) =>
+  c(field, '증감', 'code', 60, { group, total: (t) => (Number(t[now]) < Number(t[before]) ? '감소' : '') as unknown as number });
+export const locationColumns: Column[] = [
+  c('stand_info', '위치분류', 'text', 180),
+  signed('ea1', '조회', '수량비교', 90), signed('ea2', '비교', '수량비교', 90), decreaseColumn('ea_change', '수량비교', 'ea1', 'ea2'),
+  signed('money1', '조회', '금액비교', 110), signed('money2', '비교', '금액비교', 110), decreaseColumn('money_change', '금액비교', 'money1', 'money2'),
+  percent('share1', '조회', 70, (t) => (Number(t.money1) ? 100 : 0), '판매비'), percent('share2', '비교', 70, (t) => (Number(t.money2) ? 100 : 0), '판매비'),
+  c('share_change', '증감', 'code', 60, { group: '판매비' }),
+];
+
 /** 구분 목록에서 "전체"(구분 조건 없음)를 뜻하는 항목: 이름이 전체이거나 구분 값이 0 (담당자 확인 2026-12-23) */
 export const isAllKind = (k: { kind: string; name: string }) => k.kind === '0' || k.name.trim() === '전체';
 /** 서버로 보내는 구분 값. 서버는 '0'이면 구분 조건을 붙이지 않는다 */
@@ -562,6 +617,12 @@ export const SCREENS = {
   bm595: { progId: '4515', title: '베스트거래현황-매입처별' },
   bm596: { progId: '4516', title: '베스트거래현황-출판사별' },
   bm597: { progId: '4517', title: '베스트거래현황-반품현황' },
+  bm153: { progId: '4103', title: '분류별 판매현황' },
+  bm154: { progId: '4104', title: '분류별 상세현황' },
+  bm155: { progId: '4105', title: '도서별 판매현황' },
+  bm584: { progId: '4504', title: '분류별 매출분석현황' },
+  bm585: { progId: '4505', title: '위치분류별 매출분석' },
+  bm562: { progId: '4522', title: '분류별 매출대비분석' },
   bm582: { progId: '4502', title: '출판사별 매출분석현황' },
   bm583: { progId: '4503', title: '기간별 매출분석현황' },
   bm592: { progId: '4512', title: '과세/면세 일자별 현황' },

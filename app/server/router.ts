@@ -36,6 +36,13 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm595: { duckdb: false },
   bm596: { duckdb: false },
   bm597: { duckdb: false, split: true },
+  bm153: { duckdb: false, split: true },
+  // 판매만 저장소를 쓴다. 현재고·진열위치·매입·반품은 날짜 조건 이름이 달라 업무 DB에서 읽는다
+  bm154: { duckdb: false, split: true },
+  bm155: { duckdb: false, split: true },
+  bm584: { duckdb: false, split: true },
+  bm585: { duckdb: false },
+  bm562: { duckdb: false, split: true },
   bm582: { duckdb: false, split: true },
   bm583: { duckdb: false, split: true },
   bm592: { duckdb: false, split: true },

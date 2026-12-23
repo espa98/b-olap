@@ -27,6 +27,11 @@ export function Layout(props: {
   noTotals?: boolean;
   below?: ReactNode;
   extra?: Row[];
+  selected?: Row;
+  onSelect?: (row: Row) => void;
+  onOpen?: (row: Row) => void;
+  /** 상태줄의 엑셀 앞에 두는 버튼(상세보기, 인쇄) */
+  actions?: ReactNode;
 }) {
   const title = SCREENS[props.screen].title;
   const exported = [...props.rows, ...(props.extra ?? [])];
@@ -34,10 +39,14 @@ export function Layout(props: {
     <>
       <ConditionBar active={props.active} onSearch={props.onSearch}>{props.fields}</ConditionBar>
       <GridBox title="검색목록" className="flex-1">
-        <DataGrid columns={props.columns} rows={props.rows} loading={props.report.isFetching} noSort={props.noSort} noTotals={props.noTotals} />
+        <DataGrid
+          columns={props.columns} rows={props.rows} loading={props.report.isFetching} noSort={props.noSort} noTotals={props.noTotals}
+          selected={props.selected} onSelect={props.onSelect} onOpen={props.onOpen}
+        />
       </GridBox>
       {props.below}
       <StatusLine result={props.report.data} error={props.report.error} count={props.report.data?.rows.length ?? 0}>
+        {props.actions}
         <ExcelButton screen={props.screen} rows={props.rows.length} condition={props.search?.label ?? ''} name={title} build={(x) => x.gridWorkbook(title, props.search!.label, props.columns, exported)} />
       </StatusLine>
     </>

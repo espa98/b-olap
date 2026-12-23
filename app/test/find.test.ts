@@ -75,7 +75,7 @@ test('검색어 안전: 최소 글자, % _ 는 글자로, 따옴표, 결과 상�
   assert.equal((await find({ target: 'biz', q: '%' })).body.rows.length, 0);
   assert.equal((await find({ target: 'biz', q: '_' })).body.rows.length, 0);
   assert.equal((await find({ target: 'biz', q: "' or '1'='1" })).body.rows.length, 0);
-  await source.exec!("insert into locate_base select '201', 'Z' || i, '상한시험' || i from range(501) t(i)");
+  await source.exec!("insert into locate_base (branchcode, locate_code, stand_info) select '201', 'Z' || i, '상한시험' || i from range(501) t(i)");
   const many = (await find({ target: 'locate', q: '상한시험' })).body;
   assert.deepEqual([many.rows.length, many.truncated], [500, true]);
 });

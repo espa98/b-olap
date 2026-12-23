@@ -5,6 +5,7 @@ import { api, ApiError } from './api.ts';
 import { Bm1011, Bm1012, Bm1013, Bm1014, Bm1015, Bm1016, Bm1023, Bm581, Bm589, Bm598 } from './screens/analysis.tsx';
 import { Bm593, Bm594, Bm595, Bm596, Bm597 } from './screens/trade.tsx';
 import * as trend from './screens/trend.tsx';
+import { Bm153, Bm154, Bm155, Bm562, Bm584, Bm585 } from './screens/category.tsx';
 import { Bm151 } from './screens/Bm151.tsx';
 import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
@@ -23,7 +24,8 @@ const PAGES = { bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: B
   bm593: Bm593, bm594: Bm594, bm595: Bm595, bm596: Bm596, bm597: Bm597,
   bm582: trend.Bm582, bm583: trend.Bm583, bm591: trend.Bm591, bm592: trend.Bm592, bm563: trend.Bm563,
   bm586: trend.Bm586, bm587: trend.Bm587, bm588: trend.Bm588, bm992: trend.Bm992,
-  bm994: trend.Bm994, bm995: trend.Bm995, bm996: trend.Bm996, bm997: trend.Bm997, bm998: trend.Bm998 };
+  bm994: trend.Bm994, bm995: trend.Bm995, bm996: trend.Bm996, bm997: trend.Bm997, bm998: trend.Bm998,
+  bm153: Bm153, bm154: Bm154, bm155: Bm155, bm562: Bm562, bm584: Bm584, bm585: Bm585 };
 
 export function App() {
   const client = useQueryClient();
