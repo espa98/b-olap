@@ -64,7 +64,7 @@ export function Bm651({ me, active }: { me: Me; active: boolean }) {
     <>
       <ConditionBar active={active} onSearch={onSearch}>
         <BranchSelect me={me} value={branch} onChange={setBranch} allowAll />
-        <Field label="구분">
+        <Field label="지점 구분">
           <select className="field" value={kindIndex} onChange={(e) => setKindIndex(Number(e.target.value))}>
             {me.kinds.map((k, i) => (
               <option key={k.kind} value={i}>{k.name}</option>
