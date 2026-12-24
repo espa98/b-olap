@@ -12,7 +12,7 @@ import { ListPopup } from './purchase2.tsx';
 
 interface Props { me: Me; active: boolean }
 type Params = Record<string, string>;
-type Screen = 'bm751' | 'bm760' | 'bm752';
+type Screen = 'bm751' | 'bm760' | 'bm752' | 'bm772';
 type Kind = 'buy' | 'return' | 'pay';
 
 /** 원본 기본값: 한 달 전부터 오늘 */
@@ -43,9 +43,9 @@ function useConditions() {
 }
 
 /** 상세 창 하나: 매입·반품은 전표 목록 → 도서(uBM292·293, 392·393), 지불은 uBM753_1 */
-interface Detail { kind: Kind; branch: string; branchName: string; bizCode: string; bizName: string; from: string; to: string; slip?: string }
+export interface Detail { kind: Kind; branch: string; branchName: string; bizCode: string; bizName: string; from: string; to: string; slip?: string }
 
-function Popups({ screen, detail, onClose }: { screen: Screen; detail: Detail; onClose: () => void }) {
+export function Popups({ screen, detail, onClose }: { screen: Screen; detail: Detail; onClose: () => void }) {
   const { kind, branch, branchName, bizCode, bizName, from, to, slip } = detail;
   const [picked, setPicked] = useState<string>();
   const close = useCallback(() => setPicked(undefined), []);
@@ -76,7 +76,7 @@ function Popups({ screen, detail, onClose }: { screen: Screen; detail: Detail; o
 
 const has = (row: Row | undefined, ...fields: string[]) => !!row?.key && fields.some((f) => Number(row[f]) !== 0);
 
-function DetailButtons({ on, open }: { on: Record<Kind, boolean>; open: (kind: Kind) => void }) {
+export function DetailButtons({ on, open }: { on: Record<Kind, boolean>; open: (kind: Kind) => void }) {
   return (
     <>
       {([['buy', '매입상세'], ['return', '반품상세'], ['pay', '지불상세']] as const).map(([kind, label]) => (

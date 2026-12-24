@@ -23,6 +23,7 @@ import { SPECIAL3_REPORTS } from './reports-special3.ts';
 import { PAY_REPORTS } from './reports-pay.ts';
 import { PAY2_REPORTS } from './reports-pay2.ts';
 import { LEDGER_REPORTS } from './reports-ledger.ts';
+import { BALANCE_REPORTS } from './reports-balance.ts';
 import { POS_REPORTS } from './reports-pos.ts';
 
 export { MAX_DAYS, pivotByBranch, type Report } from './report-kit.ts';
@@ -90,6 +91,7 @@ export const REPORTS: Record<string, Report> = {
   ...PAY_REPORTS,
   ...PAY2_REPORTS,
   ...LEDGER_REPORTS,
+  ...BALANCE_REPORTS,
   ...STOCKFLOW_REPORTS, ...goodsDetailReports('bm971'),
   ...STOCK_REPORTS, ...goodsDetailReports('bm951'), ...goodsDetailReports('bm952'), ...goodsDetailReports('bm953'), ...goodsDetailReports('bm957'),
   ...BRANCH_REPORTS, ...ANALYSIS_REPORTS, ...TREND_REPORTS, ...CATEGORY_REPORTS, ...goodsDetailReports('bm154'), ...goodsDetailReports('bm584'), ...MEMBER_REPORTS,

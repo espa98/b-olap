@@ -542,3 +542,37 @@ test('거래원장: 751·760·752의 잔액이 759와 같고, 상세 창의 합�
   // 마지막 값 합계: 인쇄의 누계 잔액
   assert.equal(totals(LEDGER2_COLUMNS.daily, daily.slice(0, -1)).balance, last.balance);
 });
+
+test('잔액 추이: 772·773·774의 잔액이 같고, 월·일 팝업의 합이 본표와 같다', async () => {
+  const q = { branch: '201', from: d(-40), to: d(0), kind: '0' };
+  const bySupplier = await run('bm772', { ...q, bizName: '' });
+  const daily = await run('bm773', q);
+  assert.equal(total(bySupplier, 'left_money'), Number(daily[0].balance));
+  assert.equal(total(bySupplier, 'right_money'), Number(daily.at(-1)!.balance));
+  for (const f of ['buy', 'ret', 'paid', 'settle', 'account']) assert.equal(total(bySupplier, f), Number(daily.at(-1)![f]), f);
+
+  const year = d(0).slice(0, 4);
+  const months = await run('bm774', { branch: '201', kind: '0', year });
+  const last = months.at(-2)!;
+  const days = await run('bm774/days', { branch: '201', kind: '0', month: String(last.key) });
+  assert.equal(days[0].balance, months.at(-3)!.balance);
+  assert.equal(days.at(-1)!.balance, last.balance);
+  assert.equal(months.at(-1)!.balance, (await run('bm773', { ...q, from: `${year}0101`, to: `${year}1231` })).at(-1)!.balance);
+
+  const m = String(last.key);
+  const at = { branch: '201', kind: '0', from: `${m}01`, to: `${m}31` };
+  for (const word of ['buy', 'return'] as const) {
+    const field = word === 'buy' ? 'buy' : 'ret';
+    const list = await run(`bm774/${word}-biz`, at);
+    assert.equal(total(list, 'money'), Number(last[field]), word);
+    const slips = await run(`bm774/${word}-slips`, { ...at, bizCode: String(list[0].bizcode) });
+    assert.equal(total(slips, 'total_money'), Number(list[0].money), word);
+    const lines = await run(`bm774/${word}-lines`, { ...at, branch: String(slips[0].branchcode), buyNo: String(slips[0].buy_no) });
+    assert.ok(lines.length > 0, word);
+  }
+  assert.equal(total(await run('bm774/pays', { ...at, bizName: '' }), 'total'), Number(last.paid));
+  assert.equal(total(await run('bm774/settles', at), 'money'), Number(last.settle));
+  assert.equal(total(await run('bm774/compares', at), 'dd_settle_money'), Number(last.account));
+  // 전 지점은 지점 하나의 합보다 크거나 같다
+  assert.ok(total(await run('bm772', { ...q, branch: '200', bizName: '' }), 'paid') >= total(bySupplier, 'paid'));
+});

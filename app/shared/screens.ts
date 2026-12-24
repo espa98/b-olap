@@ -1013,6 +1013,30 @@ export const LEDGER2_COLUMNS = {
   pays: [rowno, c('day', '지불일자', 'text', 100), ...payParts, money('total', '합계'), c('memo', '지불내역', 'text', 220)],
 } satisfies Record<string, Column[]>;
 
+// ── 잔액 추이 (3단계 8번 묶음). 전월잔액·합계 줄은 서버가 만든다 ──
+const trend: Column[] = [
+  money('buy', '매입현황'), money('ret', '반품현황'), money('paid', '지불현황'), money('settle', '장부조정현황'), money('account', '장부대조현황'),
+];
+const nowBalance: Column = c('balance', '현잔액', 'money', 130);
+export const BALANCE_COLUMNS = {
+  bm772: [rowno, c('bizname', '매입처명', 'text', 180), money('left_money', '전잔액'), ...trend, money('right_money', '현잔액')],
+  bm773: [c('no', 'No', 'code', 55), c('day', '일자', 'code', 110), ...trend, nowBalance],
+  bm774: [c('day', '일자(월)', 'code', 110), ...trend, nowBalance],
+  bm774Days: [c('day', '일자', 'code', 110), ...trend, nowBalance],
+  buyBiz: [rowno, c('bizname', '매입처명', 'text', 200), qty('ea', '매입수량', 100), money('money', '매입금액', undefined, 130)],
+  returnBiz: [rowno, c('bizname', '매입처명', 'text', 200), qty('ea', '반품수량', 100), money('money', '반품금액', undefined, 130)],
+  settles: [
+    rowno, c('bizname', '매입처명', 'text', 180), c('settle_date', '조정일자', 'text', 100), c('reg_date', '등록일자', 'text', 100),
+    money('money', '조정금액'), c('memo', '조정내역', 'text', 280),
+  ],
+  compares: [
+    rowno, c('bizname', '매입처명', 'text', 170), c('compare_date', '대조일자', 'code', 100), c('account_date', '장부일자', 'code', 100),
+    c('dd_name', '담당자', 'text', 90), c('biz_name', '매입처 담당자', 'text', 100), money('dd_account_money', '대조금액'),
+    money('biz_account_money', '매입처 대조금액', undefined, 125), money('dd_settle_money', '조정금액'),
+    money('biz_settle_money', '매입처 조정금액', undefined, 125), c('memo', '조정내역', 'text', 220),
+  ],
+} satisfies Record<string, Column[]>;
+
 /** uBM757·761: 매입처가 행, 합계와 지점마다 (매입 또는 매출)·지불·(%). (%)는 지불 ÷ 기준 금액, 하나라도 0이면 0 */
 export function ratioPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -1145,6 +1169,9 @@ export const SCREENS = {
   bm751: { progId: '7501', title: '매입처별 거래원장' },
   bm760: { progId: '7510', title: '매입처별 상세 거래원장' },
   bm752: { progId: '7502', title: '매입처별 통합원장' },
+  bm772: { progId: '7702', title: '매입처별 잔액추이현황' },
+  bm773: { progId: '7703', title: '일자별 잔액추이현황' },
+  bm774: { progId: '7704', title: '월별 잔액추이현황' },
   bm410: { progId: '6201', title: '견적현황' },
   bm415: { progId: '6206', title: '납품대기현황' },
   bm450: { progId: '6250', title: '납품완료현황' },
@@ -1262,7 +1289,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
     ],
   },
   { category: '특판관리', groups: [{ title: '진행현황', screens: ['bm410', 'bm415', 'bm450', 'bm419', 'bm423'] }, { title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] }] },
-  { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753', 'bm758', 'bm759', 'bm757', 'bm761'] }, { title: '거래원장', screens: ['bm751', 'bm760', 'bm752'] }] },
+  { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753', 'bm758', 'bm759', 'bm757', 'bm761'] }, { title: '거래원장', screens: ['bm751', 'bm760', 'bm752'] }, { title: '잔액추이', screens: ['bm772', 'bm773', 'bm774'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },

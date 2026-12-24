@@ -12,7 +12,7 @@ interface Props { me: Me; active: boolean }
 type Params = Record<string, string>;
 
 /** 지점 선택. "전 지점"이면 지점 분류도 고른다 */
-export function useBranch(me: Me, screen?: 'bm755' | 'bm756' | 'bm753' | 'bm759') {
+export function useBranch(me: Me, screen?: 'bm755' | 'bm756' | 'bm753' | 'bm759' | 'bm772' | 'bm773' | 'bm774') {
   const [branch, setBranch] = useState(defaultBranch(me));
   const [group, setGroup] = useState('0');
   const groups = useReport(`${screen}/groups`, screen ? {} : null).data?.rows ?? [];

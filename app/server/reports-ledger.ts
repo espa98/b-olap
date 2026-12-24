@@ -84,7 +84,7 @@ const many = period({ branches: z.string().regex(/^\w{1,20}(,\w{1,20}){0,19}$/, 
 const list = (v: string) => [...new Set(v.split(','))];
 
 // ── uBM753_1 지불상세 ──
-const pays = (screen: ScreenId): Report => define(screen, one, async (source, user, p) => {
+export const pays = (screen: ScreenId): Report => define(screen, one, async (source, user, p) => {
   requireBranch(user, p.branch);
   const rows = await source.query(
     `select pay_date, ${PAY_FIELDS.join(', ')}, memo from pay
