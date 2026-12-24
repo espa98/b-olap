@@ -12,7 +12,7 @@ interface Props { me: Me; active: boolean }
 type Params = Record<string, string>;
 
 /** 지점 선택. "전 지점"이면 지점 분류도 고른다 */
-function useBranch(me: Me, screen?: 'bm755' | 'bm756' | 'bm753') {
+export function useBranch(me: Me, screen?: 'bm755' | 'bm756' | 'bm753' | 'bm759') {
   const [branch, setBranch] = useState(defaultBranch(me));
   const [group, setGroup] = useState('0');
   const groups = useReport(`${screen}/groups`, screen ? {} : null).data?.rows ?? [];
@@ -40,11 +40,11 @@ const monthsAgo = (months: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-function Excel({ screen, label, columns, rows, name, button }: { screen: ScreenId; label: string; columns: Column[]; rows: Row[]; name?: string; button?: string }) {
+export function Excel({ screen, label, columns, rows, name, button }: { screen: ScreenId; label: string; columns: Column[]; rows: Row[]; name?: string; button?: string }) {
   const title = name ?? SCREENS[screen].title;
   return <ExcelButton screen={screen} rows={rows.length} condition={label} name={title} label={button} build={(x) => x.gridWorkbook(title, label, columns, rows)} />;
 }
-const printDoc = (screen: ScreenId, label: string, branchName: string, columns: Column[], rows: Row[]): PrintDoc | null =>
+export const printDoc = (screen: ScreenId, label: string, branchName: string, columns: Column[], rows: Row[]): PrintDoc | null =>
   (rows.length ? { screen, title: SCREENS[screen].title, condition: label, summary: 'grand', left: [label], right: [branchName], columns, rows } : null);
 
 export function Bm713({ me, active }: Props) {

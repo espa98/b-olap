@@ -22,7 +22,7 @@ const SUMS = AMOUNTS.map((f) => `sum(m.${f}) as ${f}`).join(', ');
  * "전 지점"(200)은 전 지점 권한이 있을 때만. 지점 분류 k는 지점코드가 k+1로 시작하는 지점(원본).
  * 고른 지점이 있으면 분류는 보지 않는다
  */
-function scope(user: User, p: { branch: string; group?: string }, column = 'branchcode') {
+export function scope(user: User, p: { branch: string; group?: string }, column = 'branchcode') {
   requireBranch(user, p.branch, { allowAll: true });
   if (p.branch !== ALL_BRANCHES) return { cond: `${column} = :branchCode`, params: { branchCode: p.branch } as Params };
   if (p.group && p.group !== '0') return { cond: `${column} like :prefix || '%'`, params: { prefix: String(Number(p.group) + 1) } as Params };

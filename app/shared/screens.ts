@@ -979,7 +979,51 @@ export const PAY_COLUMNS = {
     money('total', '합계금액', '지불구분'), money('settle_money', '장부조정'), money('account_money', '대조금액'),
   ],
   bm753Lines: [rowno, c('day', '지불일자', 'text', 95), ...paid, ...adjusted, c('memo', '지불내역', 'text', 240)],
+  // 3단계 6번 묶음. 758의 합계 줄은 서버가 만든다
+  bm758: [
+    c('month', '일자(월)', 'code', 95), money('buy', '매입금액'), money('ret', '반품금액'), money('paid', '지불금액'), money('settle', '장부조정'),
+    money('account', '장부대조'), money('balance', '금월잔액'), money('cashbuy', '현금매입'), money('sale', '판매금액'), money('stock', '재고금액'),
+  ],
+  bm759: [
+    rowno, c('bizname', '매입처명', 'text', 180), money('left_money', '전년잔액', '(년)거래현황'), money('y_buy', '매입금액', '(년)거래현황'),
+    money('y_ret', '반품금액', '(년)거래현황'), money('y_paid', '지불금액', '(년)거래현황'), money('y_adjust', '조정+대조', '(년)거래현황'),
+    money('balance', '현잔액', '(년)거래현황'), money('buy', '매입금액', '(월)거래현황'), money('ret', '반품금액', '(월)거래현황'),
+    money('paid', '지불금액', '(월)거래현황'), money('adjust', '조정+대조', '(월)거래현황'),
+  ],
 } satisfies Record<string, Column[]>;
+
+/** uBM757·761: 매입처가 행, 합계와 지점마다 (매입 또는 매출)·지불·(%). (%)는 지불 ÷ 기준 금액, 하나라도 0이면 0 */
+export function ratioPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
+  const branches = new Map<string, string>();
+  const rows = new Map<string, Row>();
+  for (const r of long) {
+    const branch = String(r.branchcode);
+    branches.set(branch, String(r.branchname));
+    const row = rows.get(String(r.bizcode)) ?? { bizcode: r.bizcode, bizname: r.bizname };
+    for (const key of ['', branch]) {
+      row[`b${key}`] = Number(row[`b${key}`] ?? 0) + Number(r.base);
+      row[`p${key}`] = Number(row[`p${key}`] ?? 0) + Number(r.paid);
+    }
+    rows.set(String(r.bizcode), row);
+  }
+  const keys = ['', ...[...branches.keys()].sort()];
+  for (const row of rows.values()) {
+    for (const key of keys) {
+      row[`b${key}`] ??= 0;
+      row[`p${key}`] ??= 0;
+      row[`r${key}`] = ratio(Number(row[`p${key}`]), Number(row[`b${key}`]));
+    }
+  }
+  const columns: Column[] = [c('bizname', '매입처명', 'text', 170), ...keys.flatMap((key) => {
+    const group = key ? branches.get(key)! : '합계';
+    return [
+      c(`b${key}`, `${word}금액`, 'money', 110, { group, ...sum }),
+      c(`p${key}`, '지불금액', 'money', 110, { group, ...sum }),
+      c(`r${key}`, '(%)', 'percent', 70, { group, total: (t: Row) => ratio(Number(t[`p${key}`]), Number(t[`b${key}`])) }),
+    ];
+  })];
+  return { columns, rows: [...rows.values()] };
+}
 
 /** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
 export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
@@ -1073,6 +1117,10 @@ export const SCREENS = {
   bm755: { progId: '7505', title: '지불일보' },
   bm756: { progId: '7506', title: '지불월보' },
   bm753: { progId: '7503', title: '매입처별 지불현황' },
+  bm757: { progId: '7507', title: '매입대비 지불현황' },
+  bm758: { progId: '7508', title: '매입처별 잔액현황' },
+  bm759: { progId: '7509', title: '거래집계현황' },
+  bm761: { progId: '7511', title: '매출대비 지불현황' },
   bm410: { progId: '6201', title: '견적현황' },
   bm415: { progId: '6206', title: '납품대기현황' },
   bm450: { progId: '6250', title: '납품완료현황' },
@@ -1190,7 +1238,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
     ],
   },
   { category: '특판관리', groups: [{ title: '진행현황', screens: ['bm410', 'bm415', 'bm450', 'bm419', 'bm423'] }, { title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] }] },
-  { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753'] }] },
+  { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753', 'bm758', 'bm759', 'bm757', 'bm761'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },

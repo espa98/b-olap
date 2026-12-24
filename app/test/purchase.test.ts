@@ -12,7 +12,7 @@ import { openWarehouse } from '../server/etl/warehouse.ts';
 import { REPORTS } from '../server/reports.ts';
 import { openWebDb } from '../server/webdb.ts';
 import { hangulNumber } from '../shared/print.ts';
-import { averagePivot, flowPairs, flowTotal, stockPivot, totals, type Row } from '../shared/screens.ts';
+import { averagePivot, flowPairs, flowTotal, ratioPivot, stockPivot, totals, type Row } from '../shared/screens.ts';
 
 const today = new Date(2026, 11, 13);
 const d = (offset: number) => ymd(new Date(2026, 11, 13 + offset));
@@ -469,3 +469,36 @@ test('지불: 일보·월보·매입처별 합계가 같고, 지불예정의 잔
   assert.equal(next.find((r) => r.bizcode === '10001')!.closing, mine.opening);
 });
 
+test('지불 잔액·집계·대비: 758의 잔액과 759의 현잔액이 같고, 757의 지불이 753과 같다', async () => {
+  const year = d(0).slice(0, 4);
+  const months = await run('bm758', { branch: '201', bizCode: '10001', year });
+  assert.equal(months[0].month, '전월잔액');
+  const sum = months.at(-1)!;
+  const body = months.slice(1, -1);
+  assert.ok(body.length > 0);
+  for (const f of ['buy', 'ret', 'paid', 'settle', 'account', 'sale']) assert.equal(total(body, f), Number(sum[f]), f);
+  assert.equal(sum.balance, Number(months[0].balance) + Number(sum.buy) - Number(sum.ret) - Number(sum.paid) + Number(sum.settle) + Number(sum.account));
+  // 전년 말 잔액은 다음 해의 전월잔액
+  assert.equal((await run('bm758', { branch: '201', bizCode: '10001', year: String(Number(year) + 1) }))[0].balance, sum.balance);
+
+  const q = { branch: '201', from: `${year}0101`, to: d(0), kind: '0' };
+  const rows = await run('bm759', q);
+  const mine = rows.find((r) => r.bizcode === '10001')!;
+  assert.equal(mine.left_money, months[0].balance);
+  assert.equal(mine.balance, sum.balance);
+  assert.ok((await run('bm759', { ...q, noEmpty: '0' })).length >= rows.length);
+
+  const range = { from: d(-60), to: d(0), payFrom: d(-60), payTo: d(0), kind: '0' };
+  const paid = total(await run('bm753', { branch: '200', from: d(-60), to: d(0), kind: '0', bizName: '' }), 'total');
+  const buys = await run('bm757', range);
+  assert.equal(total(buys, 'paid'), paid);
+  const sales = await run('bm761', range);
+  assert.equal(total(sales, 'paid'), paid);
+  assert.ok(total(sales, 'base') > 0);
+  const pivot = ratioPivot(buys, '매입');
+  assert.equal(total(pivot.rows, 'b'), total(buys, 'base'));
+  const t = totals(pivot.columns, pivot.rows);
+  assert.equal(t.r, (Number(t.p) / Number(t.b)) * 100);
+  // 지점 분류 2는 '3'으로 시작하는 지점이라 샘플에 없다
+  assert.equal((await run('bm757', { ...range, group: '2' })).length, 0);
+});
