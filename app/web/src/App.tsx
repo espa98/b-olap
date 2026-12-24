@@ -85,12 +85,12 @@ function Login({ onDone }: { onDone: () => void }) {
     <main className="app-bg flex h-full items-center justify-center">
       <form onSubmit={submit} className="flex w-80 flex-col gap-3 rounded-3xl bg-white/80 p-7 shadow-lg">
         <h1 className="flex justify-center"><Logo /></h1>
-        <p className="text-center text-gray-600">종로서적 영업관리 조회 시스템</p>
+        <p className="text-center font-semibold text-gray-600">종로서적 영업관리 조회 시스템</p>
         <input className="field" placeholder="아이디" aria-label="아이디" autoFocus required value={id} onChange={(e) => setId(e.target.value)} />
         <input className="field" type="password" placeholder="비밀번호" aria-label="비밀번호" required value={password} onChange={(e) => setPassword(e.target.value)} />
         <button type="submit" className="btn btn-primary">로그인</button>
         <p role="alert" className="min-h-5 text-red-700">{message}</p>
-        <p className="text-xs text-gray-500">비밀번호 변경은 영업관리에서 하세요.</p>
+        <p className="text-center text-xs text-gray-500">비밀번호 변경은 영업관리에서 하세요.</p>
       </form>
     </main>
   );
