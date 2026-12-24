@@ -7,6 +7,12 @@ const theme = themeQuartz.withParams({ fontSize: 12, rowHeight: 28, headerHeight
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
 
 function toColDef(c: Column): ColDef<Row> {
+  const def = plainColDef(c);
+  if (!c.highlight) return def;
+  return { ...def, headerClass: 'hl', cellClass: [def.cellClass as string, 'hl'] };
+}
+
+function plainColDef(c: Column): ColDef<Row> {
   const base: ColDef<Row> = { headerName: c.header, field: c.field, width: c.width, colId: c.field };
   if (c.type === 'rowno') {
     return { ...base, sortable: false, cellClass: 'mid', valueGetter: (p) => (p.node?.rowPinned ? '' : (p.node?.rowIndex ?? 0) + 1) };
@@ -42,6 +48,8 @@ export function DataGrid(props: {
   noSort?: boolean;
   /** 결과가 오면 첫 행에 포커스(키보드로 고르기) */
   focusFirst?: boolean;
+  /** 머리글(윗단·아랫단)을 가운데로 */
+  centerHeaders?: boolean;
 }) {
   const grid = useRef<AgGridReact<Row>>(null);
   const selected = useRef(props.selected);
@@ -63,6 +71,7 @@ export function DataGrid(props: {
 
   return (
     <AgGridReact<Row>
+      className={props.centerHeaders ? 'center-heads' : undefined}
       ref={grid}
       theme={theme}
       columnDefs={columnDefs}

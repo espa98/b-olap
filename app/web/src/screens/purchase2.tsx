@@ -360,7 +360,7 @@ export function Bm299({ me, active }: Props) {
         </Field>
       </ConditionBar>
       <GridBox title="검색목록" className="flex-1">
-        <DataGrid columns={INOUT_COLUMNS} rows={rows} loading={report.isFetching} selected={row} onSelect={pick} />
+        <DataGrid columns={INOUT_COLUMNS} rows={rows} loading={report.isFetching} selected={row} onSelect={pick} centerHeaders />
       </GridBox>
       <StatusLine result={report.data} error={report.error} count={rows.length}>
         <button type="button" className="btn" disabled={!has('buy')} onClick={() => open('buy', 'slips')}>매입 전표상세</button>

@@ -13,6 +13,8 @@ export interface Column {
   /** 합계 행: 더하기(sum) 또는 합계 값에서 다시 계산 */
   /** 'last'는 잔액처럼 마지막 값 */
   total?: 'sum' | 'last' | ((totals: Row) => number);
+  /** 열 전체를 연한 형광색으로 칠한다 */
+  highlight?: boolean;
 }
 
 /** 원가(%) 표시: 0이면 "0"(원본과 같음, 담당자 확인 2026-12-23), 아니면 소수 둘째 자리까지 */
@@ -1059,7 +1061,7 @@ export const INOUT_COLUMNS: Column[] = [
   ...([['total', '합계'], ['commit', '위탁'], ['sellout', '매절'], ['cashbuy', '현매']] as const).flatMap(([k, kind]) =>
     ([['buy', '매입'], ['ret', '반품']] as const).flatMap(([side, word]) => [
       c(`${side}_${k}_ea`, `${word}수량`, 'qty', 85, { group: `${kind} 현황`, ...sum }),
-      c(`${side}_${k}_money`, `${word}금액`, 'money', 105, { group: `${kind} 현황`, ...sum }),
+      c(`${side}_${k}_money`, `${word}금액`, 'money', 105, { group: `${kind} 현황`, highlight: side === 'buy', ...sum }),
     ])),
 ];
 
