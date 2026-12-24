@@ -710,6 +710,29 @@ export const BUY_COLUMNS = {
   bm253_1: [rowno, c('name', '중분류명', 'text', 180), ...buyPairs],
 } satisfies Record<string, Column[]>;
 
+// ── 반품 화면 (2단계 3번 묶음). 매입 화면과 같은 틀이라 열 이름(buy_ea 등)을 그대로 쓰고 제목만 바꾼다 ──
+const asReturn = (columns: Column[]): Column[] => columns
+  .filter((x) => x.field !== 'buy_tax' && x.field !== 'barcode')
+  .map((x) => (x.field === 'chit_date' ? c('slip', '전표번호', 'code', 125)
+    : x.field === 'reg_date' && x.header === '매입일자' ? { ...x, header: '반품일자' }
+      : { ...x, header: x.header.replace('매입수', '반품수').replace('매입금', '반품금') }));
+
+export const RETURN_COLUMNS = {
+  bm351Main: asReturn(BUY_COLUMNS.bm251Main),
+  bm351Slips: asReturn(BUY_COLUMNS.bm251Slips),
+  bm351Lines: asReturn(BUY_COLUMNS.bm251Lines),
+  bm352Main: asReturn(BUY_COLUMNS.bm252Main),
+  bm352Slips: asReturn(BUY_COLUMNS.bm252Slips),
+  bm352Lines: asReturn(BUY_COLUMNS.bm252Lines),
+  bm354Main: asReturn(BUY_COLUMNS.bm254Main),
+  bm354Lines: asReturn(BUY_COLUMNS.bm254Lines),
+  bm356Main: asReturn(BUY_COLUMNS.bm256Main),
+  bm356Slips: asReturn(BUY_COLUMNS.bm256Slips),
+  bm356Lines: asReturn(BUY_COLUMNS.bm255Lines),
+  bm357Main: asReturn(BUY_COLUMNS.bm257Main),
+  bm357Days: asReturn(BUY_COLUMNS.bm257Days),
+} satisfies Record<string, Column[]>;
+
 /** uBM294·298: 도서별 매입 수량을 지점 열로. 열은 운영 중인 지점 전체(원본은 9곳 고정) */
 export const buyByBranchColumns = (branches: { code: string; name: string }[]): Column[] => [
   rowno, goodsName, pubName, c('writer', '저자명', 'text', 100), c('price', '정가', 'money', 80),
@@ -751,6 +774,11 @@ export function averagePivot(long: Row[]): { columns: Column[]; rows: Row[] } {
 
 export const SCREENS = {
   bm251: { progId: '6011', title: '매입처별 매입현황' },
+  bm351: { progId: '6111', title: '매입처별 반품현황' },
+  bm352: { progId: '6112', title: '출판사별 반품현황' },
+  bm354: { progId: '6114', title: '도서별 반품현황' },
+  bm356: { progId: '6116', title: '반품일보' },
+  bm357: { progId: '6117', title: '반품월보' },
   bm291: { progId: '6091', title: '매입처별 매입현황(II)' },
   bm295: { progId: '6095', title: '출판사별 매입현황(II)' },
   bm253: { progId: '6013', title: '분류별 매입현황' },
@@ -831,6 +859,7 @@ export type ScreenId = keyof typeof SCREENS;
 /** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같다 */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
   { category: '매입관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] }] },
+  { category: '반품관리', groups: [{ title: '반품현황', screens: ['bm351', 'bm352', 'bm354', 'bm356', 'bm357'] }] },
   {
     category: '판매관리',
     groups: [

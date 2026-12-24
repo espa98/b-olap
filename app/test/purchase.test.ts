@@ -136,3 +136,38 @@ test('2번 묶음: 저장소 결과가 업무 DB와 같다', async () => {
   warehouse.close();
 });
 
+test('3번 묶음(반품): 확정 전표만, 목록·전표·상세 합계가 맞고 저장소와 같다', async () => {
+  const list = await run('bm351', { ...period, kind: '0' });
+  assert.ok(list.length > 1);
+  const slips = await run('bm351/slips', { ...period, bizCode: String(list[0].bizcode) });
+  assert.equal(total(slips, 'total_money'), Number(list[0].buy_money));
+  assert.equal(total(await run('bm351/lines', { ...period, buyNo: String(slips[0].buy_no) }), 'buy_money'), Number(slips[0].total_money));
+  assert.equal(total(await run('bm351/export', { ...period, kind: '0' }), 'total_money'), total(list, 'buy_money'));
+  // 등록일자 기준은 등록일(확정 전날)로 거른다
+  const registered = await run('bm351', { ...period, from: d(-2), to: d(-2), kind: '0', basis: '1' });
+  assert.equal(total(registered, 'buy_money'), total(await run('bm351', { ...period, from: d(-1), to: d(-1), kind: '0' }), 'buy_money'));
+  // 미확정 전표(39일 전 확정 예정)는 빠진다
+  assert.equal((await run('bm356', { ...period, from: d(-39), to: d(-39), kind: '0' })).length, 0);
+
+  const pubs = await run('bm352', { ...period, kind: '0' });
+  assert.equal(total(pubs, 'buy_money'), total(list, 'buy_money'));
+  const pubSlips = await run('bm352/slips', { ...period, kind: '0', pubCode: String(pubs[0].pubcode) });
+  assert.equal(total(pubSlips, 'total_money'), Number(pubs[0].buy_money));
+  const goods = await run('bm354', period);
+  assert.equal(total(goods, 'buy_money'), total(list, 'buy_money'));
+  assert.equal(total(await run('bm354/lines', { ...period, goodscode: String(goods[0].goodscode) }), 'buy_money'), Number(goods[0].buy_money));
+  const days = await run('bm356', { ...period, kind: '0' });
+  assert.equal(total(days, 'total_money'), total(list, 'buy_money'));
+  assert.equal(total(await run('bm357', { ...period, kind: '0' }), 'total_money'), total(days, 'total_money'));
+
+  const warehouse = openWarehouse(dir);
+  const stored = (await warehouse.current())!.source;
+  const past = { branch: '203', from: d(-60), to: d(-1) };
+  for (const [path, params] of [['bm352', { ...past, kind: '0' }], ['bm354', past], ['bm356', { ...past, kind: '0' }], ['bm357', { ...past, kind: '0' }]] as const) {
+    const live = await run(path, params);
+    assert.ok(live.length > 0, path);
+    assert.deepEqual(await run(path, params, stored), live, path);
+  }
+  warehouse.close();
+});
+

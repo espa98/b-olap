@@ -11,6 +11,12 @@ import type { Warehouse } from './etl/warehouse.ts';
  */
 export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean }> = {
   // 매입(2단계)
+  // 반품. 351은 등록일자로도 조회해(저장소는 확정일자로 나눔) 업무 DB에서 읽는다
+  bm351: { duckdb: false },
+  bm352: { duckdb: true },
+  bm354: { duckdb: true },
+  bm356: { duckdb: true },
+  bm357: { duckdb: true },
   bm251: { duckdb: true },
   bm291: { duckdb: true },
   bm295: { duckdb: true },

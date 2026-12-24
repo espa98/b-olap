@@ -78,6 +78,24 @@ export const TABLES: TableConfig[] = [
       buy_cost: 'money', buy_ea: 'int', buy_money: 'money', buydiv_flag: 'text', buy_tax: 'money',
     },
   },
+  // 반품: 화면은 확정분만 확정일자로 읽는다. 늦게 확정된 전표도 최근 월에 들어오도록 확정일자로 나눈다
+  {
+    name: 'return', mode: 'monthly', dateColumn: 'decision_date', branchColumn: 'branchcode',
+    sums: ['commit_ea', 'commit_tmoney', 'sellout_ea', 'sellout_tmoney', 'cashbuy_ea', 'cashbuy_tmoney'],
+    sourceSql: "(select * from return where decision_flag = '1') return",
+    columns: {
+      branchcode: 'text', return_no: 'text', reg_date: 'text', decision_date: 'text', decision_flag: 'text', bizcode: 'text',
+      commit_ea: 'int', commit_tmoney: 'money', sellout_ea: 'int', sellout_tmoney: 'money', cashbuy_ea: 'int', cashbuy_tmoney: 'money',
+    },
+  },
+  {
+    name: 'returnde', mode: 'monthly', dateColumn: 'decision_date', branchColumn: 'branchcode', sums: ['return_ea', 'return_price'],
+    sourceSql: "(select d.*, h.decision_date from returnde d join return h on h.branchcode = d.branchcode and h.return_no = d.return_no where h.decision_flag = '1') returnde",
+    columns: {
+      branchcode: 'text', return_no: 'text', decision_date: 'text', goods_index: 'int', goodscode: 'text', buydiv_flag: 'text',
+      buy_rate: 'rate', price: 'money', return_cost: 'money', return_ea: 'int', return_price: 'money',
+    },
+  },
   // 특판: 건수가 적어 매일 전부 받는다
   {
     name: 'delivery', mode: 'full', dateColumn: 'complete_date', branchColumn: 'branchcode',
