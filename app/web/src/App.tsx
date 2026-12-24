@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
 import { menuFor, SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
 import { api, ApiError } from './api.ts';
+import logoIcon from './assets/logo.ico';
+import logoText from './assets/logo.png';
 import { Bm1011, Bm1012, Bm1013, Bm1014, Bm1015, Bm1016, Bm1023, Bm581, Bm589, Bm598 } from './screens/analysis.tsx';
 import { Bm593, Bm594, Bm595, Bm596, Bm597 } from './screens/trade.tsx';
 import * as trend from './screens/trend.tsx';
@@ -82,13 +84,13 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <main className="app-bg flex h-full items-center justify-center">
       <form onSubmit={submit} className="flex w-80 flex-col gap-3 rounded-3xl bg-white/80 p-7 shadow-lg">
-        <h1 className="flex items-center justify-center gap-2 text-xl font-bold"><Logo />B-OLAP</h1>
+        <h1 className="flex justify-center"><Logo /></h1>
         <p className="text-center text-gray-600">종로서적 영업관리 조회 시스템</p>
         <input className="field" placeholder="아이디" aria-label="아이디" autoFocus required value={id} onChange={(e) => setId(e.target.value)} />
         <input className="field" type="password" placeholder="비밀번호" aria-label="비밀번호" required value={password} onChange={(e) => setPassword(e.target.value)} />
         <button type="submit" className="btn btn-primary">로그인</button>
         <p role="alert" className="min-h-5 text-red-700">{message}</p>
-        <p className="text-xs text-gray-500">비밀번호 변경은 기존 프로그램(직원관리)에서 하세요.</p>
+        <p className="text-xs text-gray-500">비밀번호 변경은 영업관리에서 하세요.</p>
       </form>
     </main>
   );
@@ -129,7 +131,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
   return (
     <div className="app-bg flex h-full gap-3 p-3">
       <div className="flex w-44 shrink-0 flex-col gap-3">
-        <strong className="flex h-12 shrink-0 items-center gap-2.5 px-3 text-lg"><Logo />B-OLAP</strong>
+        <div className="flex h-12 shrink-0 items-center justify-center"><Logo /></div>
         <nav aria-label="메뉴 묶음" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto whitespace-nowrap [scrollbar-width:none]">
           {menu.map((m) => {
             const opened = !closed.includes(m.category);
@@ -155,7 +157,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
         <header className="flex min-h-11 items-center gap-3">
           <div className="min-w-0">
             <p className="truncate text-lg leading-6 font-bold">안녕하세요, {me.name}님</p>
-            <p className="truncate text-zinc-600">지점: {branch} · {new Date().toLocaleDateString('ko-KR')}</p>
+            <p className="truncate pl-[5px] font-semibold text-zinc-600">{branch} · {new Date().toLocaleDateString('ko-KR')}</p>
           </div>
           <div className="panel ml-auto flex shrink-0 items-center gap-3 rounded-full! py-1.5 pr-4 pl-1.5">
             <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-zinc-800 font-bold text-white">{me.name.slice(0, 1)}</span>
@@ -213,11 +215,12 @@ function Icon({ path }: { path?: string }) {
   );
 }
 
-/** 여덟 갈래 별 모양 표시 */
+/** 종로서적 표시: 아이콘 + 글자 로고. multiply로 흰 바탕을 배경에 녹인다 */
 function Logo() {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-7 shrink-0" stroke="currentColor" strokeWidth="3.5">
-      <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
-    </svg>
+    <span className="flex items-center gap-1">
+      <img src={logoIcon} alt="" className="size-[26px] shrink-0" />
+      <img src={logoText} alt="종로서적" className="h-[26px] mix-blend-multiply" />
+    </span>
   );
 }
