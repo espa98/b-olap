@@ -808,6 +808,43 @@ export const SURVEY_COLUMNS = {
   bm978Books: [rowno, c('goodsname', '도서명', 'text', 220), pubName, ...lossValues],
 } satisfies Record<string, Column[]>;
 
+// ── 재고추이 (2단계 8번 묶음). 한 대상을 수량·금액 두 줄로 보인다(원본) ──
+const FLOW_FIELDS: [string, string][] = [
+  ['prior', '전재고'], ['buy', '매입현황'], ['ret', '반품현황'], ['sale', '매출현황'], ['in', '대체입고'], ['out', '대체출고'],
+  ['gift', '증정현황'], ['differ', '재고조정'], ['stock', '현재고'],
+];
+export const flowColumns = (head: Column[]): Column[] => [
+  ...head, c('unit', '수량', 'code', 60), ...FLOW_FIELDS.map(([field, header]) => c(field, header, 'qty', 105)),
+];
+export const FLOW_COLUMNS = {
+  bm971: flowColumns([rowno, c('name', '도서명', 'text', 240)]),
+  bm972: flowColumns([rowno, c('name', '매입처명', 'text', 180)]),
+  bm973: flowColumns([c('name', '일자', 'text', 110)]),
+  bm974: flowColumns([c('name', '월', 'text', 90)]),
+};
+
+/**
+ * 대상 한 줄(항목별 수량·금액)을 수량 줄과 금액 줄로 나눈다. `total`이 있으면 끝에 합계 두 줄을 붙인다.
+ * 값이 없는 칸(일자별 표의 전일재고 줄)은 비운다
+ */
+export function flowPairs(rows: Row[], name: (r: Row) => string, total?: Row): Row[] {
+  const pair = (r: Row, label: string, tone?: string): Row[] => [['ea', '수량'], ['money', '금액']].map(([v, unit]) => ({
+    name: label, unit, ...(tone ? { tone } : {}),
+    ...Object.fromEntries(FLOW_FIELDS.map(([f]) => [f, r[`${f}_${v}`] == null ? null : Number(r[`${f}_${v}`])])),
+    ...(r.goodscode ? { goodscode: r.goodscode } : {}),
+  }));
+  return [...rows.flatMap((r) => pair(r, name(r))), ...(total ? pair(total, '합  계', 'sub') : [])];
+}
+
+/** 합계 줄: 항목은 더하고, `stock`·`prior`를 주면 그 값을 쓴다(일자·월별은 전재고와 마지막 현재고) */
+export function flowTotal(rows: Row[], fixed: Row = {}): Row {
+  const out: Row = {};
+  for (const [f] of FLOW_FIELDS) {
+    for (const v of ['ea', 'money']) out[`${f}_${v}`] = rows.reduce((a, r) => a + Number(r[`${f}_${v}`] ?? 0), 0);
+  }
+  return { ...out, ...fixed };
+}
+
 /** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
 export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -887,6 +924,10 @@ export const SCREENS = {
   bm923: { progId: '9023', title: '재고조사 현황' },
   bm931: { progId: '9031', title: '재고조정현황' },
   bm977: { progId: '9711', title: '도서별 재고로스현황' },
+  bm971: { progId: '9701', title: '상품별 재고추이현황' },
+  bm972: { progId: '9702', title: '매입처별 재고추이현황' },
+  bm973: { progId: '9703', title: '일자별 재고추이현황' },
+  bm974: { progId: '9704', title: '월별 재고추이현황' },
   bm978: { progId: '9712', title: '매입처별 로스현황' },
   bm251: { progId: '6011', title: '매입처별 매입현황' },
   bm351: { progId: '6111', title: '매입처별 반품현황' },
@@ -991,6 +1032,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },
+    { title: '재고추이현황', screens: ['bm971', 'bm972', 'bm973', 'bm974'] },
     { title: '재고로스현황', screens: ['bm977', 'bm978'] },
   ] },
   { category: '정산관리', groups: [{ title: '정산관리', screens: ['bm571', 'bm573', 'bm572', 'bm574', 'bm575'] }] },

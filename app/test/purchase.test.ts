@@ -12,7 +12,7 @@ import { openWarehouse } from '../server/etl/warehouse.ts';
 import { REPORTS } from '../server/reports.ts';
 import { openWebDb } from '../server/webdb.ts';
 import { hangulNumber } from '../shared/print.ts';
-import { averagePivot, stockPivot, totals, type Row } from '../shared/screens.ts';
+import { averagePivot, flowPairs, flowTotal, stockPivot, totals, type Row } from '../shared/screens.ts';
 
 const today = new Date(2026, 11, 13);
 const d = (offset: number) => ymd(new Date(2026, 11, 13 + offset));
@@ -304,5 +304,42 @@ test('7번 묶음(시제·조사·조정·로스): 합계가 맞는다', async (
   const lost = await run('bm978/books', { branch: '201', bizCode: String(loss[0].bizcode) });
   assert.equal(total(lost, 'loss_quty'), Number(loss[0].loss_quty));
   assert.equal(total(await run('bm977', { branch: '201' }), 'loss_quty'), total(loss, 'loss_quty'));
+});
+
+test('8번 묶음(재고추이): 현재고 식, 네 화면의 합이 맞고 전재고가 이어진다', async () => {
+  const q = { branch: '201', from: d(-10), to: d(0), kind: '0' };
+  const goods = await run('bm971', q);
+  const biz = await run('bm972', q);
+  const days = await run('bm973', q);
+  const months = await run('bm974', q);
+  assert.ok(goods.length > 0 && biz.length > 0 && days.length > 1);
+  const r = goods[0];
+  assert.equal(Number(r.stock_ea), Number(r.prior_ea) + Number(r.buy_ea) - Number(r.ret_ea) - Number(r.sale_ea)
+    + Number(r.in_ea) - Number(r.out_ea) - Number(r.gift_ea) + Number(r.differ_ea));
+  // 매입처가 정해진 줄만 매입처별·일자별에 들어간다. 샘플은 모두 매입처가 있다
+  assert.equal(total(biz, 'stock_ea'), total(goods, 'stock_ea'));
+  assert.equal(Number(days.at(-1)!.stock_ea), total(biz, 'stock_ea'));
+  assert.equal(Number(months.at(-1)!.stock_ea), total(biz, 'stock_ea'));
+  assert.equal(Number(days[0].stock_ea), total(biz, 'prior_ea'));
+  assert.equal(total(days, 'sale_ea'), total(biz, 'sale_ea'));
+  // 앞 기간의 현재고 = 다음 기간의 전재고(점간이동 포함)
+  const before = await run('bm972', { ...q, from: d(-40), to: d(-11) });
+  assert.equal(total(before, 'stock_ea'), total(biz, 'prior_ea'));
+
+  // 저장소에서 읽어도 같다
+  await runLoad({ source, dir, today });
+  const warehouse = openWarehouse(dir);
+  const stored = (await warehouse.current())!.source;
+  const past = { ...q, to: d(-1) };
+  for (const path of ['bm971', 'bm972', 'bm973', 'bm974']) {
+    const live = await run(path, past);
+    assert.ok(live.length > 0, path);
+    assert.deepEqual(await run(path, past, stored), live, path);
+  }
+  warehouse.close();
+
+  const pairs = flowPairs(biz, (x) => String(x.bizname), flowTotal(biz));
+  assert.equal(pairs.length, biz.length * 2 + 2);
+  assert.equal(pairs.at(-2)!.stock, total(biz, 'stock_ea'));
 });
 

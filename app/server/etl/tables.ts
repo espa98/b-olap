@@ -96,6 +96,17 @@ export const TABLES: TableConfig[] = [
       buy_rate: 'rate', price: 'money', return_cost: 'money', return_ea: 'int', return_price: 'money',
     },
   },
+  // 재고추이: 건수가 적어 매일 전부 받는다
+  {
+    name: 'intrade', mode: 'full',
+    columns: { intra_no: 'text', f_branchcode: 'text', t_branchcode: 'text', putout_date: 'text', putin_date: 'text', flow_flag: 'text' },
+  },
+  { name: 'intradede', mode: 'full', sums: ['intra_ea', 'buy_money'], columns: { intra_no: 'text', goodscode: 'text', bizcode: 'text', intra_ea: 'int', buy_money: 'money' } },
+  { name: 'gift', mode: 'full', sums: ['ea', 'gift_money'], columns: { branchcode: 'text', gift_no: 'text', goodscode: 'text', bizcode: 'text', ea: 'int', gift_money: 'money' } },
+  {
+    name: 'stock_decision', mode: 'full', sums: ['differ_ea'],
+    columns: { branchcode: 'text', deci_date: 'text', goodscode: 'text', bizcode: 'text', buy_rate: 'rate', price: 'money', differ_ea: 'int' },
+  },
   // 특판: 건수가 적어 매일 전부 받는다
   {
     name: 'delivery', mode: 'full', dateColumn: 'complete_date', branchColumn: 'branchcode',

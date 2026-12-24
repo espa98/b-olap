@@ -34,6 +34,11 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm923: { duckdb: false },
   bm931: { duckdb: false },
   bm977: { duckdb: false },
+  // 재고추이: 2018년부터 누계라 업무 DB에서는 느리다. 기간이 저장소 기준일 안이면 저장소
+  bm971: { duckdb: true },
+  bm972: { duckdb: true },
+  bm973: { duckdb: true },
+  bm974: { duckdb: true },
   bm978: { duckdb: false },
   bm251: { duckdb: true },
   bm291: { duckdb: true },
