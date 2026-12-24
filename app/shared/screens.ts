@@ -1295,10 +1295,10 @@ export const SCREENS = {
 } as const;
 export type ScreenId = keyof typeof SCREENS;
 
-/** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같다 */
+/** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같고, 매입·반품 분류만 "수불관리"로 합쳤다(2026-12-24 요청) */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
-  { category: '매입관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] }] },
-  { category: '반품관리', groups: [{ title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm355', 'bm356', 'bm357', 'bm358', 'bm359'] }] },
+  { category: '수불관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] },
+    { title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm355', 'bm356', 'bm357', 'bm358', 'bm359'] }] },
   {
     category: '판매관리',
     groups: [
