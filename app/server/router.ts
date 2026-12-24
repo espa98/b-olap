@@ -23,6 +23,11 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm354: { duckdb: true },
   bm356: { duckdb: true },
   bm357: { duckdb: true },
+  // 재고현황: 현재고라 업무 DB에서만 읽는다
+  bm951: { duckdb: false },
+  bm952: { duckdb: false },
+  bm953: { duckdb: false },
+  bm957: { duckdb: false },
   bm251: { duckdb: true },
   bm291: { duckdb: true },
   bm295: { duckdb: true },

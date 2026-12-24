@@ -13,6 +13,7 @@ import { PURCHASE2_REPORTS } from './reports-purchase2.ts';
 import { RETURN_REPORTS } from './reports-return.ts';
 import { RETURN2_REPORTS } from './reports-return2.ts';
 import { RETURN3_REPORTS } from './reports-return3.ts';
+import { STOCK_REPORTS } from './reports-stock.ts';
 import { POS_REPORTS } from './reports-pos.ts';
 
 export { MAX_DAYS, pivotByBranch, type Report } from './report-kit.ts';
@@ -72,6 +73,7 @@ export const REPORTS: Record<string, Report> = {
   ...RETURN_REPORTS,
   ...RETURN2_REPORTS,
   ...RETURN3_REPORTS, ...goodsDetailReports('bm359'),
+  ...STOCK_REPORTS, ...goodsDetailReports('bm951'), ...goodsDetailReports('bm952'), ...goodsDetailReports('bm953'), ...goodsDetailReports('bm957'),
   ...BRANCH_REPORTS, ...ANALYSIS_REPORTS, ...TREND_REPORTS, ...CATEGORY_REPORTS, ...goodsDetailReports('bm154'), ...goodsDetailReports('bm584'), ...MEMBER_REPORTS,
   // ── uBM659 상품별 판매현황 ──
   'bm659': define('bm659', period({ branch: code, bizName: text, bizCode: code.optional(), kind: code }), async (source, user, p) => {

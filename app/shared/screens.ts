@@ -748,6 +748,41 @@ export const RETURN_COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 재고현황 (2단계 6번 묶음) ──
+const stockQty = (field: string, header: string) => c(field, header, 'qty', 80, { group: '재고현황', ...sum });
+const stockAmount = (field: string, header: string) => c(field, header, 'money', 105, { group: '재고금액', ...sum });
+const bookHead: Column[] = [
+  rowno, c('barcode', '바코드', 'code', 130), c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 130),
+  c('writer', '저자', 'text', 100), c('price', '정가', 'money', 80),
+];
+const bookStock: Column[] = [
+  stockQty('stock_ea', '재고수량'), stockQty('return_ea', '반품예정'), stockQty('deli_ea', '납품예정'), stockQty('total_ea', '합계'),
+  money('stock_money', '재고금액', undefined, 110),
+];
+const kindStock: Column[] = [
+  stockQty('commit_ea', '위탁수량'), stockQty('sellout_ea', '매절수량'), stockQty('cashbuy_ea', '현매수량'), stockQty('return_ea', '반품예정'),
+  stockQty('deli_ea', '납품예정'), stockQty('total_ea', '합계'),
+  stockAmount('commit_money', '위탁금액'), stockAmount('sellout_money', '매절금액'), stockAmount('cashbuy_money', '현매금액'), stockAmount('total_money', '합계'),
+];
+const shares: Column[] = [
+  c('ea_share', '수량', 'percent', 82, { group: '구성비', total: () => 100 }),
+  c('money_share', '금액', 'percent', 82, { group: '구성비', total: () => 100 }),
+];
+
+export const STOCK_COLUMNS = {
+  bm951: [...bookHead, ...bookStock],
+  bm952: [rowno, bizNameCol, c('bizcode', '매입처코드', 'code', 90), ...kindStock],
+  bm952_1: [...bookHead, ...bookStock, c('last_saledate', '최종판매일', 'code', 100), c('location', '위치분류', 'text', 220)],
+  bm953: [rowno, c('pubname', '출판사명', 'text', 160), c('pubcode', '출판사코드', 'code', 90), ...kindStock],
+  bm953_1: [...bookHead.filter((x) => x.field !== 'barcode'), ...bookStock],
+  bm957: [rowno, c('kind_text', '구분', 'code', 70), c('name', '대분류명', 'text', 180), c('cate1', '분류코드', 'code', 80), ...bookStock, ...shares],
+  bm957_1: [rowno, c('name', '중분류명', 'text', 180), c('cate2', '분류코드', 'code', 80), ...bookStock, ...shares],
+  bm957_2: [
+    rowno, c('oncate2_name', '중분류', 'text', 130), c('barcode', '바코드', 'code', 130), c('goodsname', '도서명', 'text', 240),
+    c('pubname', '출판사명', 'text', 130), c('price', '정가', 'money', 80), qty('total_ea', '재고', 80), c('location', '위치분류', 'text', 220),
+  ],
+} satisfies Record<string, Column[]>;
+
 /** uBM294·298(반품은 394·398): 도서별 수량을 지점 열로. 열은 운영 중인 지점 전체(원본은 9곳 고정) */
 export const buyByBranchColumns = (branches: { code: string; name: string }[], group = '매입현황'): Column[] => [
   rowno, goodsName, pubName, c('writer', '저자명', 'text', 100), c('price', '정가', 'money', 80),
@@ -788,6 +823,10 @@ export function averagePivot(long: Row[]): { columns: Column[]; rows: Row[] } {
 }
 
 export const SCREENS = {
+  bm951: { progId: '9501', title: '도서별 재고현황' },
+  bm952: { progId: '9502', title: '매입처별 재고현황' },
+  bm953: { progId: '9503', title: '출판사별 재고현황' },
+  bm957: { progId: '9507', title: '분류별 재고현황' },
   bm251: { progId: '6011', title: '매입처별 매입현황' },
   bm351: { progId: '6111', title: '매입처별 반품현황' },
   bm391: { progId: '6191', title: '매입처별 반품현황(II)' },
@@ -888,6 +927,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
       { title: '정산현황', screens: ['bm551', 'bm552', 'bm553', 'bm554', 'bm555', 'bm556', 'bm557', 'bm558', 'bm559'] },
     ],
   },
+  { category: '재고관리', groups: [{ title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957'] }] },
   { category: '정산관리', groups: [{ title: '정산관리', screens: ['bm571', 'bm573', 'bm572', 'bm574', 'bm575'] }] },
   {
     category: '분석관리',

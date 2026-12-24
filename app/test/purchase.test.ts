@@ -249,3 +249,31 @@ test('반품서 합계의 한글 금액', () => {
   assert.equal(hangulNumber(-12010), '-일만이천일십');
 });
 
+test('6번 묶음(재고): 목록과 상세 합계가 맞는다', async () => {
+  const q = { branch: '201' };
+  const books = await run('bm951', q);
+  assert.ok(books.length > 0 && Number(books[0].all_rows) === books.length);
+  assert.equal(total(books, 'stock_ea'), Number(books[0].all_stock_ea));
+  assert.ok((await run('bm951', { ...q, goodsName: String(books[0].goodsname) })).length >= 1);
+
+  const biz = await run('bm952', { ...q, kind: '0' });
+  const mine = await run('bm952/books', { ...q, kind: '0', bizCode: String(biz[0].bizcode) });
+  for (const f of ['stock_ea', 'return_ea', 'total_ea']) assert.equal(total(mine, f), Number(biz[0][f === 'stock_ea' ? 'commit_ea' : f]) + (f === 'stock_ea' ? Number(biz[0].sellout_ea) + Number(biz[0].cashbuy_ea) : 0), f);
+  assert.ok((await run('bm952', { ...q, kind: '0', stockZero: '0' })).length >= biz.length);
+
+  const pubs = await run('bm953', { ...q, kind: '0' });
+  assert.equal(total(pubs, 'total_ea'), total(biz, 'total_ea'));
+  const theirs = await run('bm953/books', { ...q, kind: '0', pubCode: String(pubs[0].pubcode) });
+  assert.equal(total(theirs, 'total_ea'), Number(pubs[0].total_ea));
+  assert.ok((await run('bm953/books', { ...q, kind: '0', pubCode: String(pubs[0].pubcode), stockZero: '0' })).length >= theirs.length);
+
+  const cats = await run('bm957', { ...q, kind: '0' });
+  assert.equal(total(cats, 'total_ea'), total(biz, 'total_ea'));
+  assert.ok(Math.abs(total(cats, 'ea_share') - 100) < 0.001);
+  for (const c of cats) {
+    const key = { ...q, bookKind: String(c.book_kind), cate1: String(c.cate1) };
+    assert.equal(total(await run('bm957/sub', key), 'total_ea'), Number(c.total_ea), String(c.name));
+    assert.equal(total(await run('bm957/books', key), 'total_ea'), Number(c.total_ea), String(c.name));
+  }
+});
+
