@@ -593,3 +593,27 @@ test('장부대조·조정: 합이 잔액 화면과 같고, 원장의 상세 창
     assert.equal((await run(`${screen}/compares`, { ...q, bizCode: '10001' })).length, compares.length, screen);
   }
 });
+
+test('수불현황: 매입·반품현황(II)와 줄·값이 같고, 상세 창도 같다', async () => {
+  const q = { branch: '200', from: d(-90), to: d(0), kind: '0', bizName: '', basis: '0' };
+  const inout = await run('bm299', q);
+  const bought = await run('bm291', q);
+  const returned = await run('bm391', q);
+  const keys = (rows: Row[]) => new Set(rows.map((r) => `${r.branchcode}|${r.bizcode}`));
+  assert.equal(inout.length, new Set([...keys(bought), ...keys(returned)]).size);
+  assert.ok(bought.length > 0 && returned.length > 0);
+  for (const f of ['commit_ea', 'commit_money', 'sellout_money', 'cashbuy_money', 'total_ea', 'total_money']) {
+    assert.equal(total(inout, `buy_${f}`), total(bought, f), f);
+    assert.equal(total(inout, `ret_${f}`), total(returned, f), f);
+  }
+  const one = inout.find((r) => Number(r.buy_total_ea) && Number(r.ret_total_ea))!;
+  const at = { branch: String(one.branchcode), bizCode: String(one.bizcode), from: q.from, to: q.to };
+  assert.deepEqual(await run('bm299/buy/slips', at), await run('bm291/slips', at));
+  assert.deepEqual(await run('bm299/return/slips', { ...at, basis: '0' }), await run('bm391/slips', { ...at, basis: '0' }));
+});
+
+test('수불현황은 프로그램 권한 없이 모든 직원에게 보인다', async () => {
+  const webdb = openWebDb(':memory:');
+  for (const empNo of ['S0001', 'S0003']) assert.ok((await loadUser(source, webdb, empNo)).menu.includes('bm299'), empNo);
+  webdb.close();
+});

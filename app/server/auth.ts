@@ -56,8 +56,9 @@ export async function loadUser(source: DataSource, webdb: WebDb, empNo: string):
   }
 
   const rights = await source.query(`select prog_id, access_flag from ${source.rightTable} where emp_no = :empNo`, { empNo });
+  // 원본에 없는 새 화면(프로그램 번호 없음)은 로그인하는 모든 직원에게 연다(2026-12-24 결정)
   const menu = (Object.keys(SCREENS) as ScreenId[]).filter((id) =>
-    rights.some((r) => String(r.prog_id) === SCREENS[id].progId && !['1', '2'].includes(String(r.access_flag))),
+    SCREENS[id].progId === '' || rights.some((r) => String(r.prog_id) === SCREENS[id].progId && !['1', '2'].includes(String(r.access_flag))),
   );
   const operating = all.filter((r) => String(r.display_flag) === '0').map(option);
   return { empNo, name: String(e.name), branchCode, level, branches, operating, menu };

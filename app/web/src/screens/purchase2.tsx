@@ -1,7 +1,7 @@
 // 매입 화면(uBM291~298, 253, 253_1, 258)과 같은 틀의 반품 화면(uBM391~398, 353, 353_1, 358)
 import { useCallback, useMemo, useState } from 'react';
 import {
-  ALL_BRANCHES, averagePivot, BUY_COLUMNS, buyByBranchColumns, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row, type ScreenId,
+  ALL_BRANCHES, averagePivot, BUY_COLUMNS, buyByBranchColumns, INOUT_COLUMNS, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row, type ScreenId,
 } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
@@ -63,24 +63,26 @@ interface Trade { word: '매입' | '반품'; slips: Column[]; lines: Column[] }
 
 /** 전표 목록 → 전표의 도서. uBM292→293, uBM296→297 */
 function SlipPopups(props: {
-  screen: Screen; trade: Trade; row: Row; params: Params; name: string; onClose: () => void;
+  screen: Screen | 'bm299'; trade: Trade; row: Row; params: Params; name: string; onClose: () => void;
+  /** 조회 경로의 앞부분. 없으면 화면 번호 */
+  path?: string;
 }) {
-  const { screen, trade, row, params, name, onClose } = props;
+  const { screen, trade, row, params, name, onClose, path = props.screen } = props;
   const [slip, setSlip] = useState<Row>();
   const close = useCallback(() => setSlip(undefined), []);
-  const biz = isBiz(screen);
+  const biz = screen === 'bm299' || isBiz(screen);
   const { word } = trade;
   const label = `지점: ${row.branchname} / ${name} / ${word}일자: ${span(params)}`;
   return (
     <>
       <ListPopup screen={screen} title={biz ? '매입처별/전표별 현황' : '출판사별 상세현황'} label={label} onClose={onClose}
-        path={`${screen}/slips`} params={params} columns={trade.slips}
+        path={`${path}/slips`} params={params} columns={trade.slips}
         print={{ left: [name, `조회기간 : ${span(params)}`], right: [String(row.branchname)] }}
         next={{ label: '상세현황', open: setSlip }} />
       {slip && (
         <ListPopup screen={screen} title={biz ? '매입처별 도서현황' : '출판사별 도서현황'} onClose={close}
           label={`${label} / 전표번호: ${slip.slip ?? slip.buy_no}`}
-          path={`${screen}/lines`} params={{ ...params, buyNo: String(slip.buy_no) }}
+          path={`${path}/lines`} params={{ ...params, buyNo: String(slip.buy_no) }}
           columns={trade.lines}
           print={{ left: [name, `${word}일자 : ${slip.reg_date} / ${slip.slip ? `전표번호 : ${slip.slip}` : `전표일자 : ${slip.chit_date}`}`], right: [String(row.branchname)] }} />
       )}
@@ -311,3 +313,79 @@ export const Bm253 = (props: Props) => <Category {...props} screen="bm253" word=
 export const Bm353 = (props: Props) => <Category {...props} screen="bm353" word="반품" columns={R.bm353} sub={R.bm353_1} initialKind={0} />;
 export const Bm258 = (props: Props) => <Average {...props} screen="bm258" word="매입" />;
 export const Bm358 = (props: Props) => <Average {...props} screen="bm358" word="반품" />;
+
+/** 매입처별 수불현황: 매입현황(II)와 반품현황(II)를 지점·매입처별 한 줄로. 상세 창은 두 화면의 것 */
+export function Bm299({ me, active }: Props) {
+  const at = useBranchPeriod(me, '조회일자');
+  const kind = useKind(me);
+  const [biz, setBiz] = useState<CodeValue>({ name: '' });
+  const [by, setBy] = useState('0');
+  const [search, start] = useSearch();
+  const report = useReport('bm299', search?.params ?? null, search?.run);
+  const rows = report.data?.rows ?? [];
+  const [row, pick] = usePicked(rows);
+  const [popup, setPopup] = useState<{ side: 'buy' | 'return'; type: 'slips' | 'books'; row: Row; params: Params }>();
+  const close = useCallback(() => setPopup(undefined), []);
+  const buyColumns = useBranchColumns(me, '매입현황');
+  const returnColumns = useBranchColumns(me, '반품현황');
+  const title = SCREENS.bm299.title;
+
+  const onSearch = () => start({
+    params: { ...at.params, kind: kind.value, basis: by, ...bizParams(biz) },
+    label: `${at.label} / 반품 기준: ${by === '1' ? '등록일자' : '확정일자'} / 매입처: ${biz.name || '전체'} / 상품 구분: ${kind.name}`,
+    branchName: at.name,
+  });
+  const has = (prefix: 'buy' | 'ret') => !!row && (Number(row[`${prefix}_total_ea`]) !== 0 || Number(row[`${prefix}_total_money`]) !== 0);
+  const open = (side: 'buy' | 'return', type: 'slips' | 'books') => {
+    if (row && search) setPopup({ side, type, row, params: search.params });
+  };
+
+  const word = popup?.side === 'return' ? '반품' : '매입';
+  const dates: Params | undefined = popup && {
+    from: popup.params.from, to: popup.params.to, ...(popup.side === 'return' ? { basis: popup.params.basis } : {}),
+  };
+  const name = popup ? `매입처명 : ${popup.row.bizname}` : '';
+  const doc: PrintDoc | null = search && rows.length ? {
+    screen: 'bm299', title, condition: search.label, summary: 'grand',
+    left: [search.label], right: [search.branchName], columns: INOUT_COLUMNS.filter((c) => c.field !== 'bizcode'), rows,
+  } : null;
+
+  return (
+    <>
+      <ConditionBar active={active} onSearch={onSearch}>
+        <BranchSelect me={me} value={at.branch} onChange={at.setBranch} allowAll />
+        {kind.select}
+        <CodeField target="biz" value={biz} onChange={setBiz} />
+        {at.period}
+        <Field label="반품 기준">
+          <select className="field" value={by} onChange={(e) => setBy(e.target.value)}>
+            <option value="0">확정일자</option>
+            <option value="1">등록일자</option>
+          </select>
+        </Field>
+      </ConditionBar>
+      <GridBox title="검색목록" className="flex-1">
+        <DataGrid columns={INOUT_COLUMNS} rows={rows} loading={report.isFetching} selected={row} onSelect={pick} />
+      </GridBox>
+      <StatusLine result={report.data} error={report.error} count={rows.length}>
+        <button type="button" className="btn" disabled={!has('buy')} onClick={() => open('buy', 'slips')}>매입 전표상세</button>
+        <button type="button" className="btn" disabled={!has('buy')} onClick={() => open('buy', 'books')}>매입 도서상세</button>
+        <button type="button" className="btn" disabled={!has('ret')} onClick={() => open('return', 'slips')}>반품 전표상세</button>
+        <button type="button" className="btn" disabled={!has('ret')} onClick={() => open('return', 'books')}>반품 도서상세</button>
+        <PrintButtons doc={doc} />
+        <ExcelButton screen="bm299" rows={rows.length} condition={search?.label ?? ''} name={title}
+          build={(x) => x.gridWorkbook(title, search!.label, INOUT_COLUMNS, rows)} />
+      </StatusLine>
+      {popup?.type === 'slips' && (
+        <SlipPopups screen="bm299" path={`bm299/${popup.side}`} trade={popup.side === 'buy' ? BUY_BIZ : RETURN_BIZ} row={popup.row}
+          name={name} onClose={close}
+          params={{ branch: String(popup.row.branchcode), ...dates!, bizCode: String(popup.row.bizcode) }} />
+      )}
+      {popup?.type === 'books' && (
+        <ListPopup screen="bm299" title={`매입처별 ${word} 도서현황`} onClose={close} label={`${name} / ${word}일자: ${span(popup.params)}`}
+          path={`bm299/${popup.side}/by-branch`} params={{ ...dates!, bizCode: String(popup.row.bizcode) }}
+          columns={popup.side === 'buy' ? buyColumns : returnColumns} />
+      )}
+    </>
+  );
+}

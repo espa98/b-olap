@@ -59,7 +59,8 @@ test('지점·메뉴 권한은 서버가 강제한다', async () => {
   const { cookie } = await login('staff'); // 202 소속, 4111 차단
   const me = (await get(cookie, 'me')).body;
   assert.deepEqual(me.branches.map((b: { code: string }) => b.code), ['202']);
-  assert.deepEqual(me.menu, ['bm151', 'bm152', 'bm654', 'bm659', 'bm661']);
+  // 수불현황(bm299)은 프로그램 권한 없이 모두에게 보인다
+  assert.deepEqual(me.menu, ['bm299', 'bm151', 'bm152', 'bm654', 'bm659', 'bm661']);
   assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch: '201' })).status, 403);
   assert.equal((await get(cookie, 'reports/bm651', { ...PERIOD, branch: '202', kind: '0' })).status, 403);
   assert.ok(webdb.auditRows().some((r) => r.event === 'denied'));

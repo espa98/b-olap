@@ -1053,6 +1053,16 @@ export const compareColumns = (branch: string): Column[] => [
   money('dd_settle_money', branch, '조정금액'), money('biz_settle_money', '매입처', '조정금액'), c('memo', '조정내역', 'text', 220),
 ];
 
+/** 매입처별 수불현황: 한 줄에 매입과 반품 */
+export const INOUT_COLUMNS: Column[] = [
+  rowno, c('branchname', '지점명', 'text', 90), c('bizname', '매입처명', 'text', 170), c('bizcode', '코드', 'code', 70),
+  ...([['buy', '매입'], ['ret', '반품']] as const).flatMap(([side, word]) =>
+    ([['commit', '위탁'], ['sellout', '매절'], ['cashbuy', '현매'], ['total', '합계']] as const).flatMap(([k, kind]) => [
+      c(`${side}_${k}_ea`, '수량', 'qty', 75, { group: `${word} ${kind}`, ...sum }),
+      c(`${side}_${k}_money`, '금액', 'money', 100, { group: `${word} ${kind}`, ...sum }),
+    ])),
+];
+
 /** uBM757·761: 매입처가 행, 합계와 지점마다 (매입 또는 매출)·지불·(%). (%)는 지불 ÷ 기준 금액, 하나라도 0이면 0 */
 export function ratioPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -1219,6 +1229,8 @@ export const SCREENS = {
   bm356: { progId: '6116', title: '반품일보' },
   bm357: { progId: '6117', title: '반품월보' },
   bm291: { progId: '6091', title: '매입처별 매입현황(II)' },
+  // 원본에 없는 새 화면. 프로그램 번호가 없어 모든 직원에게 연다
+  bm299: { progId: '', title: '매입처별 수불현황' },
   bm295: { progId: '6095', title: '출판사별 매입현황(II)' },
   bm253: { progId: '6013', title: '분류별 매입현황' },
   bm258: { progId: '6018', title: '매입평균현황' },
@@ -1298,7 +1310,8 @@ export type ScreenId = keyof typeof SCREENS;
 /** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같고, 매입·반품 분류만 "수불관리"로 합쳤다(2026-12-24 요청) */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
   { category: '수불관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] },
-    { title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm355', 'bm356', 'bm357', 'bm358', 'bm359'] }] },
+    { title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm355', 'bm356', 'bm357', 'bm358', 'bm359'] },
+    { title: '수불현황', screens: ['bm299'] }] },
   {
     category: '판매관리',
     groups: [

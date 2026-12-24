@@ -66,6 +66,7 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm774: { duckdb: false },
   bm706: { duckdb: false },
   bm709: { duckdb: false },
+  bm299: { duckdb: false }, // 391과 같이 업무 DB만
   bm451: { duckdb: false },
   bm452: { duckdb: false },
   bm459: { duckdb: false },
