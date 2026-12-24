@@ -103,12 +103,16 @@ export function StatusLine({ result, error, count, children }: { result?: QueryR
 }
 
 export function GridBox({ title, note, children, className = '' }: { title: string; note?: string; children: ReactNode; className?: string }) {
+  // 기본 표의 '검색목록' 제목은 화면에 쓰지 않는다
+  const caption = title === '검색목록' ? '' : title;
   return (
-    <section className={`flex min-h-0 min-w-0 flex-col p-1 ${className}`}>
-      <div className="flex justify-between px-3 py-0.5">
-        <span className="font-bold">{title}</span>
-        <span className="text-gray-600">{note}</span>
-      </div>
+    <section aria-label={title} className={`flex min-h-0 min-w-0 flex-col p-1 ${className}`}>
+      {(caption || note) && (
+        <div className="flex justify-between px-3 py-0.5">
+          <span className="font-bold">{caption}</span>
+          <span className="text-gray-600">{note}</span>
+        </div>
+      )}
       <div className="min-h-0 flex-1">{children}</div>
     </section>
   );

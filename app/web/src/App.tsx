@@ -100,11 +100,18 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const menu = menuFor(me.menu);
   const [group, setGroup] = useState(menu[0]?.groups[0]?.title);
   const screens = menu.flatMap((m) => m.groups).find((g) => g.title === group)?.screens ?? [];
+  /** 접어 둔 분류. 처음에는 모두 펼친다 */
+  const [closed, setClosed] = useState<string[]>([]);
+  const toggle = (category: string) =>
+    setClosed((c) => (c.includes(category) ? c.filter((x) => x !== category) : [...c, category]));
   /** 탭을 고르면 그 화면이 속한 소묶음을 함께 편다 */
   const show = (id: ScreenId) => {
     setCurrent(id);
-    const owner = menu.flatMap((m) => m.groups).find((g) => g.screens.includes(id));
-    if (owner) setGroup(owner.title);
+    const category = menu.find((m) => m.groups.some((g) => g.screens.includes(id)));
+    const owner = category?.groups.find((g) => g.screens.includes(id));
+    if (!category || !owner) return;
+    setGroup(owner.title);
+    setClosed((c) => c.filter((x) => x !== category.category));
   };
   const open = (id: ScreenId) => {
     if (!tabs.includes(id)) api('audit', { body: { event: 'screen_open', screen: id } }).catch(() => {});
@@ -124,18 +131,24 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
       <div className="flex w-44 shrink-0 flex-col gap-3">
         <strong className="flex h-12 shrink-0 items-center gap-2.5 px-3 text-lg"><Logo />B-OLAP</strong>
         <nav aria-label="메뉴 묶음" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto whitespace-nowrap [scrollbar-width:none]">
-          {menu.map((m) => (
-            <div key={m.category} className="flex flex-col gap-1">
-              <span className="flex items-center gap-2 px-3 font-bold text-zinc-600">
-                <Icon path={ICONS[m.category]} />{m.category}
-              </span>
-              {m.groups.map((g) => (
-                <button key={g.title} type="button" className="pill pl-9" aria-current={g.title === group} onClick={() => setGroup(g.title)}>
-                  {g.title}
+          {menu.map((m) => {
+            const opened = !closed.includes(m.category);
+            return (
+              <div key={m.category} className="flex shrink-0 flex-col gap-1">
+                <button
+                  type="button" aria-expanded={opened} onClick={() => toggle(m.category)}
+                  className="flex cursor-pointer items-center gap-2 rounded-full px-3 py-0.5 font-bold text-zinc-600 hover:bg-white/50"
+                >
+                  <Icon path={ICONS[m.category]} />{m.category}
                 </button>
-              ))}
-            </div>
-          ))}
+                {opened && m.groups.map((g) => (
+                  <button key={g.title} type="button" className="pill" aria-current={g.title === group} onClick={() => setGroup(g.title)}>
+                    {g.title}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
         </nav>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">

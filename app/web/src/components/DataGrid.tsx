@@ -10,10 +10,13 @@ const theme = themeQuartz.withParams({
   accentColor: '#4d5d0a',
   backgroundColor: '#fbfbfc',
   headerBackgroundColor: '#e7e7ea',
-  borderColor: '#e4e4e7',
-  wrapperBorderRadius: 16,
-  columnBorder: false,
+  borderColor: '#d4d4d8',
+  wrapperBorderRadius: 'var(--corner)',
+  columnBorder: true,
   headerColumnBorder: true,
+  headerColumnBorderHeight: '100%',
+  // 크기 조절 손잡이의 짧은 막대는 숨긴다(끌어서 조절하는 기능은 그대로)
+  headerColumnResizeHandleColor: 'transparent',
 });
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
 
