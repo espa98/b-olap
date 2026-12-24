@@ -1053,13 +1053,13 @@ export const compareColumns = (branch: string): Column[] => [
   money('dd_settle_money', branch, '조정금액'), money('biz_settle_money', '매입처', '조정금액'), c('memo', '조정내역', 'text', 220),
 ];
 
-/** 매입처별 수불현황: 한 줄에 매입과 반품 */
+/** 매입처별 수불현황: 합계·위탁·매절·현매 묶음마다 매입과 반품(2026-12-24 요청한 순서) */
 export const INOUT_COLUMNS: Column[] = [
   rowno, c('branchname', '지점명', 'text', 90), c('bizname', '매입처명', 'text', 170), c('bizcode', '코드', 'code', 70),
-  ...([['buy', '매입'], ['ret', '반품']] as const).flatMap(([side, word]) =>
-    ([['commit', '위탁'], ['sellout', '매절'], ['cashbuy', '현매'], ['total', '합계']] as const).flatMap(([k, kind]) => [
-      c(`${side}_${k}_ea`, '수량', 'qty', 75, { group: `${word} ${kind}`, ...sum }),
-      c(`${side}_${k}_money`, '금액', 'money', 100, { group: `${word} ${kind}`, ...sum }),
+  ...([['total', '합계'], ['commit', '위탁'], ['sellout', '매절'], ['cashbuy', '현매']] as const).flatMap(([k, kind]) =>
+    ([['buy', '매입'], ['ret', '반품']] as const).flatMap(([side, word]) => [
+      c(`${side}_${k}_ea`, `${word}수량`, 'qty', 85, { group: `${kind} 현황`, ...sum }),
+      c(`${side}_${k}_money`, `${word}금액`, 'money', 105, { group: `${kind} 현황`, ...sum }),
     ])),
 ];
 

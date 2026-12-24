@@ -345,11 +345,6 @@ export function Bm299({ me, active }: Props) {
     from: popup.params.from, to: popup.params.to, ...(popup.side === 'return' ? { basis: popup.params.basis } : {}),
   };
   const name = popup ? `매입처명 : ${popup.row.bizname}` : '';
-  const doc: PrintDoc | null = search && rows.length ? {
-    screen: 'bm299', title, condition: search.label, summary: 'grand',
-    left: [search.label], right: [search.branchName], columns: INOUT_COLUMNS.filter((c) => c.field !== 'bizcode'), rows,
-  } : null;
-
   return (
     <>
       <ConditionBar active={active} onSearch={onSearch}>
@@ -372,7 +367,6 @@ export function Bm299({ me, active }: Props) {
         <button type="button" className="btn" disabled={!has('buy')} onClick={() => open('buy', 'books')}>매입 도서상세</button>
         <button type="button" className="btn" disabled={!has('ret')} onClick={() => open('return', 'slips')}>반품 전표상세</button>
         <button type="button" className="btn" disabled={!has('ret')} onClick={() => open('return', 'books')}>반품 도서상세</button>
-        <PrintButtons doc={doc} />
         <ExcelButton screen="bm299" rows={rows.length} condition={search?.label ?? ''} name={title}
           build={(x) => x.gridWorkbook(title, search!.label, INOUT_COLUMNS, rows)} />
       </StatusLine>
