@@ -436,3 +436,36 @@ test('특판 진행현황: 목록의 금액과 전표 도서의 합이 같고, �
   assert.equal((await run('bm423', { ...q, bizName: name.slice(1) })).length, 0);
 });
 
+test('지불: 일보·월보·매입처별 합계가 같고, 지불예정의 잔액 식이 맞는다', async () => {
+  const q = { branch: '200', from: d(-60), to: d(0), kind: '0' };
+  const days = await run('bm755', q);
+  const months = await run('bm756', q);
+  const suppliers = await run('bm753', { ...q, bizName: '' });
+  assert.ok(days.length > 1 && total(days, 'total') > 0);
+  for (const f of ['total', 'settle_money', 'account_money']) {
+    assert.equal(total(months, f), total(days, f), f);
+    assert.equal(total(suppliers, f), total(days, f), f);
+  }
+  const day = String(days.at(-1)!.key);
+  assert.equal(total(await run('bm755/lines', { ...q, from: day, to: day }), 'total'), Number(days.at(-1)!.total));
+  const one = suppliers[0];
+  const lines = await run('bm753/lines', { ...q, branch: String(one.branchcode), bizCode: String(one.bizcode) });
+  assert.equal(total(lines, 'total'), Number(one.total));
+  // 지점 분류 2는 '3'으로 시작하는 지점이라 샘플에 없다
+  assert.equal((await run('bm755', { ...q, group: '2' })).length, 0);
+
+  const fixedRows = await run('bm713', { branch: '201', month: d(0).slice(0, 6) });
+  assert.equal(fixedRows.length, 1);
+  assert.equal(fixedRows[0].sum_money, 123);
+
+  const planRows = await run('bm7113', { branch: '201', from: d(-10), to: d(0), kind: '0', payKind: '0', payBill: '' });
+  const mine = planRows.find((r) => r.bizcode === '10001')!;
+  assert.equal(mine.net, Number(mine.buy) - Number(mine.ret));
+  assert.equal(mine.closing, Number(mine.opening) + Number(mine.buy) - Number(mine.ret) - Number(mine.paid) + 700 + 90);
+  assert.equal(mine.gap, Number(mine.closing) - 150);
+  assert.equal(mine.prev_stock, 60);
+  // 다음 기간의 기초잔액은 앞 기간의 기말잔액
+  const next = await run('bm7113', { branch: '201', from: d(-30), to: d(-11), kind: '0', payKind: '0', payBill: '' });
+  assert.equal(next.find((r) => r.bizcode === '10001')!.closing, mine.opening);
+});
+

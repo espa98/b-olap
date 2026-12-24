@@ -949,6 +949,38 @@ export const SLIP_COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 지불 목록·일보·월보 (3단계 5번 묶음) ──
+const paid: Column[] = [money('cash_money', '수시지불'), money('draft_money', '지불공제'), money('online_money', '정기지불'), money('total', '지불합계')];
+const adjusted: Column[] = [money('settle_money', '장부조정'), money('account_money', '장부대조')];
+const payByTime = (header: string): Column[] => [c('day', header, 'text', 100), qty('bizcnt', '매입처수', 85), ...paid, ...adjusted];
+const fixed = (field: string, header: string) => money(field, header, '지불확정금액', 110);
+const planMoney = (field: string, header: string, group?: string) => money(field, header, group, 105);
+export const PAY_COLUMNS = {
+  bm713: [
+    rowno, c('name', '매입처명', 'text', 180), fixed('co_ca_fixedmoney', '위탁/현금'), fixed('co_dr_fixedmoney', '위탁/어음'),
+    fixed('ca_ca_fixedmoney', '현매/현금'), fixed('ca_dr_fixedmoney', '현매/어음'), fixed('sum_money', '합계'),
+  ],
+  bm7113: [
+    c('pay_text', '지불형태', 'code', 85), c('bizname', '매입처명', 'text', 170), planMoney('limit_money', '한도금액'), planMoney('guaranty_money', '보증금액'),
+    planMoney('buy', '총매입액'), planMoney('ret', '반품금액'), planMoney('net', '순매입액'), planMoney('opening', '기초잔액'), planMoney('closing', '기말잔액'),
+    planMoney('prev_stock', '기초재고'), planMoney('stock', '기말재고'), planMoney('sale_cost', '매출원가'), planMoney('sale_list', '총매출금액(판매가)'),
+    planMoney('due', '지불예정'), planMoney('gap', '공간금액'), planMoney('paid', '지불금액'),
+    ...([['ca', '현매'], ['co', '위탁'], ['se', '매절']] as const).flatMap(([k, group]) => [
+      planMoney(`${k}_buy`, '매입', group), planMoney(`${k}_sale`, '매출', group), planMoney(`${k}_stock`, '재고', group),
+    ]),
+    c('bizcode', '코드', 'code', 80), c('biz_no', '사업자번호', 'code', 110),
+  ],
+  bm755: payByTime('일자(일)'),
+  bm755Lines: [rowno, c('bizname', '매입처명', 'text', 180), ...paid, ...adjusted],
+  bm756: payByTime('일자(월)'),
+  bm753: [
+    rowno, c('branchname', '지점명', 'text', 90), c('bizname', '매입처명', 'text', 170), c('bizcode', '코드', 'code', 80),
+    money('cash_money', '수시지불', '지불구분'), money('draft_money', '지불공제', '지불구분'), money('online_money', '정기지불', '지불구분'),
+    money('total', '합계금액', '지불구분'), money('settle_money', '장부조정'), money('account_money', '대조금액'),
+  ],
+  bm753Lines: [rowno, c('day', '지불일자', 'text', 95), ...paid, ...adjusted, c('memo', '지불내역', 'text', 240)],
+} satisfies Record<string, Column[]>;
+
 /** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
 export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -1036,6 +1068,11 @@ export const SCREENS = {
   bm486: { progId: '6286', title: '계좌별 입금현황' },
   bm487: { progId: '6287', title: '적요별 입금현황' },
   bm488: { progId: '6288', title: '분류별 입금현황' },
+  bm713: { progId: '7113', title: '지불확정금액현황' },
+  bm7113: { progId: '7153', title: '지불예정조회' },
+  bm755: { progId: '7505', title: '지불일보' },
+  bm756: { progId: '7506', title: '지불월보' },
+  bm753: { progId: '7503', title: '매입처별 지불현황' },
   bm410: { progId: '6201', title: '견적현황' },
   bm415: { progId: '6206', title: '납품대기현황' },
   bm450: { progId: '6250', title: '납품완료현황' },
@@ -1153,6 +1190,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
     ],
   },
   { category: '특판관리', groups: [{ title: '진행현황', screens: ['bm410', 'bm415', 'bm450', 'bm419', 'bm423'] }, { title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] }] },
+  { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },
