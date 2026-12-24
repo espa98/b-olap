@@ -663,7 +663,54 @@ export function totals(columns: Column[], rows: Row[]): Row {
   return out;
 }
 
+// ── 매입 화면 (2단계 1번 묶음) ──
+const BUY_KINDS: [string, string][] = [['commit', '위탁'], ['sellout', '매절'], ['cashbuy', '현매'], ['total', '합계']];
+/** 위탁·매절·현매·합계의 수량과 금액 */
+const buyPairs: Column[] = BUY_KINDS.flatMap(([k, group]) => [
+  c(`${k}_ea`, '수량', 'qty', 82, { group, ...sum }),
+  c(`${k}_money`, '금액', 'money', 105, { group, ...sum }),
+]);
+const buyQtyMoney: Column[] = [qty('buy_ea', '매입수량', 90), money('buy_money', '매입금액', undefined, 120)];
+const buyLine: Column[] = [
+  c('buydiv_text', '구분', 'code', 60),
+  c('goods_price', '정가', 'money', 80),
+  c('buy_rate', '(%)', 'code', 60),
+  c('buy_cost', '단가', 'money', 80),
+  qty('buy_ea', '수량', 70),
+  money('buy_money', '금액', undefined, 105),
+  money('buy_tax', '부가액', undefined, 90),
+];
+const goodsName = c('goodsname', '도서명', 'text', 220);
+const pubName = c('pubname', '출판사명', 'text', 130);
+const regDate = c('reg_date', '매입일자', 'text', 95);
+const chitDate = c('chit_date', '전표일자', 'code', 95);
+const bizNameCol = c('bizname', '매입처명', 'text', 150);
+const dayCounts: Column[] = [c('bizcnt', '매입처수', 'qty', 80), qty('buycnt', '전표건수', 80), ...buyPairs];
+
+export const BUY_COLUMNS = {
+  bm251Main: [rowno, bizNameCol, ...buyQtyMoney],
+  bm251Slips: [rowno, regDate, chitDate, ...buyPairs],
+  bm251Lines: [rowno, c('barcode', '바코드', 'code', 130), goodsName, pubName, ...buyLine],
+  bm252Main: [rowno, { ...pubName, width: 170 }, ...buyQtyMoney],
+  bm252Slips: [rowno, regDate, chitDate, bizNameCol, ...buyPairs],
+  bm252Lines: [rowno, goodsName, pubName, ...buyLine],
+  bm254Main: [rowno, goodsName, ...buyQtyMoney],
+  bm254Lines: [rowno, regDate, chitDate, bizNameCol, ...buyLine],
+  bm255Main: [rowno, c('slip', '전표번호', 'text', 125), chitDate, bizNameCol, ...buyQtyMoney],
+  bm255Lines: [rowno, goodsName, pubName, ...buyLine],
+  bm256Main: [c('reg_date', '일자(일)', 'text', 95), ...dayCounts],
+  bm256Slips: [rowno, bizNameCol, chitDate, ...buyPairs],
+  bm257Main: [c('reg_date', '일자(월)', 'text', 90), ...dayCounts],
+  bm257Days: [c('reg_date', '일자(일)', 'text', 95), ...dayCounts],
+} satisfies Record<string, Column[]>;
+
 export const SCREENS = {
+  bm251: { progId: '6011', title: '매입처별 매입현황' },
+  bm252: { progId: '6012', title: '출판사별 매입현황' },
+  bm254: { progId: '6014', title: '도서별 매입현황' },
+  bm255: { progId: '6015', title: '전표별 매입현황' },
+  bm256: { progId: '6016', title: '매입일보' },
+  bm257: { progId: '6017', title: '매입월보' },
   bm151: { progId: '4101', title: '매입처별 판매현황' },
   bm152: { progId: '4102', title: '출판사별 판매현황' },
   bm651: { progId: '4111', title: '매입처별 판매현황(II)' },
@@ -734,6 +781,7 @@ export type ScreenId = keyof typeof SCREENS;
 
 /** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같다 */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
+  { category: '매입관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm252', 'bm254', 'bm255', 'bm256', 'bm257'] }] },
   {
     category: '판매관리',
     groups: [

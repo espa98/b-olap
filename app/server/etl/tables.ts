@@ -17,6 +17,8 @@ export interface TableConfig {
   branchColumn?: string;
   /** 검증에서 합계를 비교할 컬럼 */
   sums?: string[];
+  /** 원천에서 테이블 대신 읽는 하위 쿼리. 상세 테이블에 일자 컬럼이 없어 전표에서 가져올 때 */
+  sourceSql?: string;
 }
 
 const saleDetail = {
@@ -46,7 +48,7 @@ const saleSlip = {
 export const TABLES: TableConfig[] = [
   { name: 'branch', mode: 'full', columns: { branchcode: 'text', name: 'text', nickname: 'text', display_flag: 'text', biz_kind: 'text' } },
   { name: 'branch_kind', mode: 'full', columns: { kind: 'text', kindname: 'text' } },
-  { name: 'biz', mode: 'full', columns: { bizcode: 'text', name: 'text', biz_style: 'text' } },
+  { name: 'biz', mode: 'full', columns: { bizcode: 'text', name: 'text', biz_style: 'text', biz_kind: 'text' } },
   { name: 'pub', mode: 'full', columns: { pubcode: 'text', name: 'text' } },
   {
     name: 'goods', mode: 'full',
@@ -59,6 +61,23 @@ export const TABLES: TableConfig[] = [
   { name: 'tsalede', mode: 'archive', ...saleDetail },
   { name: 'sale', mode: 'full', ...saleSlip },
   { name: 'tsale', mode: 'archive', ...saleSlip },
+  // 매입(2단계). 상세에는 일자가 없어 전표의 매입일자를 함께 받는다
+  {
+    name: 'buy', mode: 'monthly', dateColumn: 'reg_date', branchColumn: 'branchcode',
+    sums: ['commit_tea', 'commit_tmoney', 'sellout_tea', 'sellout_tmoney', 'cashbuy_tea', 'cashbuy_tmoney'],
+    columns: {
+      branchcode: 'text', buy_no: 'text', reg_date: 'text', chit_date: 'text', bizcode: 'text', commit_tea: 'int', commit_tmoney: 'money',
+      sellout_tea: 'int', sellout_tmoney: 'money', cashbuy_tea: 'int', cashbuy_tmoney: 'money',
+    },
+  },
+  {
+    name: 'buyde', mode: 'monthly', dateColumn: 'reg_date', branchColumn: 'branchcode', sums: ['buy_ea', 'buy_money', 'buy_tax'],
+    sourceSql: '(select d.*, h.reg_date from buyde d join buy h on h.branchcode = d.branchcode and h.buy_no = d.buy_no) buyde',
+    columns: {
+      branchcode: 'text', buy_no: 'text', reg_date: 'text', goods_index: 'int', goodscode: 'text', goods_price: 'money', buy_rate: 'rate',
+      buy_cost: 'money', buy_ea: 'int', buy_money: 'money', buydiv_flag: 'text', buy_tax: 'money',
+    },
+  },
   // 특판: 건수가 적어 매일 전부 받는다
   {
     name: 'delivery', mode: 'full', dateColumn: 'complete_date', branchColumn: 'branchcode',

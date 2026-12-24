@@ -7,6 +7,7 @@ import { Bm593, Bm594, Bm595, Bm596, Bm597 } from './screens/trade.tsx';
 import * as trend from './screens/trend.tsx';
 import { Bm153, Bm154, Bm155, Bm562, Bm584, Bm585 } from './screens/category.tsx';
 import { Bm191, Bm192, Bm193, Bm194, Bm195, Bm196, Bm197 } from './screens/member.tsx';
+import { Bm251, Bm252, Bm254, Bm255, Bm256, Bm257 } from './screens/purchase.tsx';
 import { Bm151 } from './screens/Bm151.tsx';
 import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
@@ -16,7 +17,8 @@ import { Bm551, Bm560, Bm561, Bm571, Bm573, Bm660 } from './screens/branch.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
 
-const PAGES = { bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661,
+const PAGES = { bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
+  bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661,
   bm552: Bm552, bm553: Bm553, bm554: Bm554, bm555: Bm555, bm556: Bm556, bm557: Bm557, bm558: Bm558, bm559: Bm559,
   bm572: Bm572, bm574: Bm574, bm575: Bm575,
   bm551: Bm551, bm560: Bm560, bm561: Bm561, bm571: Bm571, bm573: Bm573, bm660: Bm660,

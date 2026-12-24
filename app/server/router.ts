@@ -10,6 +10,13 @@ import type { Warehouse } from './etl/warehouse.ts';
  *        조회 결과를 키별로 더해 합치는 화면에만 켠다
  */
 export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean }> = {
+  // 매입(2단계)
+  bm251: { duckdb: true },
+  bm252: { duckdb: true },
+  bm254: { duckdb: true },
+  bm255: { duckdb: true },
+  bm256: { duckdb: true },
+  bm257: { duckdb: true },
   bm151: { duckdb: true },
   bm152: { duckdb: true },
   bm651: { duckdb: true },
@@ -143,7 +150,8 @@ export async function route(
     const stored = await warehouse.current();
     // 적재가 실패해 기준일이 오래되면 그만큼 업무 DB로 가는 조회가 늘어난다
     if (stored && split && stored.complete) return { ...splitSource(live, stored.source, stored.asOf), asOf: stored.asOf };
-    if (stored && duckdb && params.to! <= stored.asOf) return { source: stored.source, asOf: stored.asOf, origin: () => 'duckdb' };
+    // 새 테이블·컬럼이 없는 이전 파일은 다음 적재 전까지 쓰지 않는다
+    if (stored && duckdb && stored.complete && params.to! <= stored.asOf) return { source: stored.source, asOf: stored.asOf, origin: () => 'duckdb' };
   } catch (error) {
     log.warn(error, '저장소를 열 수 없어 업무 DB에서 조회합니다');
   }

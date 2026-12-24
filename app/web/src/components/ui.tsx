@@ -36,9 +36,9 @@ export function BranchSelect(props: { me: Me; value: string; onChange: (v: strin
 export const defaultBranch = (me: Me) =>
   me.branches.find((b) => b.code === me.branchCode)?.code ?? me.branches.find((b) => b.code !== ALL_BRANCHES)?.code ?? '';
 
-export function Period(props: { from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void }) {
+export function Period(props: { from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void; label?: string }) {
   return (
-    <Field label="판매일자">
+    <Field label={props.label ?? '판매일자'}>
       <input className="field" type="date" required value={props.from} onChange={(e) => props.onFrom(e.target.value)} />
       ~
       <input className="field" type="date" required value={props.to} onChange={(e) => props.onTo(e.target.value)} />

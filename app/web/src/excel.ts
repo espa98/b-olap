@@ -102,6 +102,26 @@ export function bm152Workbook(condition: string, columns: { main: Column[]; good
   return book;
 }
 
+/** 매입 화면: 목록 줄마다 그 아래 상세를 펼친 시트(원본 grdExcel 배치). 열은 화면과 같다 */
+export function nestedWorkbook(
+  sheetName: string, condition: string, columns: { main: Column[]; detail: Column[] }, main: Row[], detail: Row[], key: string,
+) {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet(sheetName);
+  sheet.addRow([condition]);
+  addHeader(sheet, columns.main);
+  const groups = Map.groupBy(detail, (r) => r[key]);
+  main.forEach((row, i) => {
+    addData(sheet, columns.main, row, i + 1).font = { bold: true };
+    addHeader(sheet, columns.detail, 1);
+    (groups.get(row[key]) ?? []).forEach((d, k) => addData(sheet, columns.detail, d, k + 1, 1));
+  });
+  addData(sheet, columns.main, totals(columns.main, main), '').font = { bold: true };
+  setWidths(sheet, columns.main);
+  setWidths(sheet, columns.detail, 1);
+  return book;
+}
+
 export async function download(book: ExcelJS.Workbook, name: string) {
   const blob = new Blob([await book.xlsx.writeBuffer()], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

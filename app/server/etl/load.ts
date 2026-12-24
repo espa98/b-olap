@@ -102,22 +102,25 @@ function monthUnit(t: TableConfig, month: string, asOf: string): Unit {
   };
 }
 
+/** 원천에서 읽을 곳 */
+const origin = (t: TableConfig) => t.sourceSql ?? t.name;
+
 async function months(query: DataSource['query'], t: TableConfig, asOf: string): Promise<string[]> {
   const rows = await query(
-    `select distinct substr(${t.dateColumn}, 1, 6) as m from ${t.name} where ${t.dateColumn} <= :asOf`,
+    `select distinct substr(${t.dateColumn}, 1, 6) as m from ${origin(t)} where ${t.dateColumn} <= :asOf`,
     { asOf },
   );
   return rows.map((r) => String(r.m)).sort();
 }
 
 /** 월·지점별 행 수와 금액 합계. 일자가 없는 테이블은 행 수만. since를 주면 그 일자부터만 */
-async function summary(query: DataSource['query'], t: TableConfig, asOf: string, since?: string): Promise<Map<string, string>> {
+async function summary(query: DataSource['query'], t: TableConfig, asOf: string, since?: string, from = t.name): Promise<Map<string, string>> {
   const sums = (t.sums ?? []).map((c, i) => `sum(${c}) as s${i}`);
   const keys = t.dateColumn ? [`substr(${t.dateColumn}, 1, 6)`, ...(t.branchColumn ? [t.branchColumn] : [])] : [];
   const select = [...keys.map((k, i) => `${k} as k${i}`), 'count(*) as n', ...sums].join(', ');
   const unit = allUnit(t, asOf);
   const where = since ? `${unit.where} and ${t.dateColumn} >= :since` : unit.where;
-  const rows = await query(`select ${select} from ${t.name}${clause(where)}${keys.length ? ` group by ${keys.join(', ')}` : ''}`, {
+  const rows = await query(`select ${select} from ${from}${clause(where)}${keys.length ? ` group by ${keys.join(', ')}` : ''}`, {
     ...unit.params,
     ...(since ? { since } : {}),
   });
@@ -157,7 +160,7 @@ async function loadUnit(source: DataSource, db: DuckDBConnection, t: TableConfig
   try {
     await local(`delete from ${t.name}${clause(unit.where)}`, unit.params);
     const appender = await db.createAppender(t.name);
-    await source.stream(`select ${names} from ${t.name}${clause(unit.where)}`, unit.params, async (rows) => {
+    await source.stream(`select ${names} from ${origin(t)}${clause(unit.where)}`, unit.params, async (rows) => {
       append(appender, columns, rows);
       count += rows.length;
     });
@@ -181,7 +184,7 @@ async function reloadChanged(
   source: DataSource, local: DataSource['query'], t: TableConfig, asOf: string,
   run: (unit: Unit) => Promise<void>, log: RunLog, skip = new Set<string>(),
 ) {
-  const changed = differing(await summary(source.query, t, asOf), await summary(local, t, asOf));
+  const changed = differing(await summary(source.query, t, asOf, undefined, origin(t)), await summary(local, t, asOf));
   for (const m of new Set(changed.map((k) => k.split('/')[0]).filter((m) => !skip.has(m)))) {
     await run(monthUnit(t, m, asOf));
     log.reloaded.push(`${t.name}:${m}`);
@@ -230,7 +233,7 @@ async function verify(
   source: DataSource, local: DataSource['query'], t: TableConfig, asOf: string, job: Job, initial: boolean,
 ): Promise<string | null> {
   const compare = async (since?: string) => {
-    const diff = differing(await summary(source.query, t, asOf, since), await summary(local, t, asOf, since));
+    const diff = differing(await summary(source.query, t, asOf, since, origin(t)), await summary(local, t, asOf, since));
     return diff.length ? `${t.name}: ${diff.slice(0, 3).join(', ') || '행 수'}` : null;
   };
   if (initial || job === 'weekly' || t.mode === 'full') return compare();

@@ -1,0 +1,87 @@
+// 매입 화면(2단계 1번 묶음): 목록·전표·상세 합계가 서로 맞고, 저장소와 업무 DB 결과가 같다
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { loadUser, type User } from '../server/auth.ts';
+import { sampleSetup, ymd } from '../server/db/sample.ts';
+import { duckDbSource, type DataSource } from '../server/db/source.ts';
+import { runLoad } from '../server/etl/load.ts';
+import { openWarehouse } from '../server/etl/warehouse.ts';
+import { REPORTS } from '../server/reports.ts';
+import { openWebDb } from '../server/webdb.ts';
+import type { Row } from '../shared/screens.ts';
+
+const today = new Date(2026, 11, 13);
+const d = (offset: number) => ymd(new Date(2026, 11, 13 + offset));
+let source: DataSource;
+let user: User;
+const dir = mkdtempSync(join(tmpdir(), 'bolap-buy-'));
+
+before(async () => {
+  source = await duckDbSource(sampleSetup(today));
+  const webdb = openWebDb(':memory:');
+  user = await loadUser(source, webdb, 'S0001');
+  webdb.close();
+});
+after(() => rmSync(dir, { recursive: true, force: true }));
+
+const run = (path: string, params: Record<string, string>, on = source) =>
+  REPORTS[path].run(on, user, REPORTS[path].params.parse(params));
+const total = (rows: Row[], field: string) => rows.reduce((a, r) => a + Number(r[field] ?? 0), 0);
+const period = { branch: '203', from: d(-60), to: d(0) };
+
+test('매입처·출판사·도서별: 목록, 전표, 상세 줄의 합계가 같다', async () => {
+  const biz = await run('bm251', { ...period, kind: '0' });
+  assert.ok(biz.length > 1);
+  const slips = await run('bm251/slips', { ...period, bizCode: String(biz[0].bizcode) });
+  assert.equal(total(slips, 'total_money'), Number(biz[0].buy_money));
+  const lines = await run('bm251/lines', { ...period, buyNo: String(slips[0].buy_no) });
+  assert.equal(total(lines, 'buy_money'), Number(slips[0].total_money));
+  assert.equal(total(await run('bm251/export', { ...period, kind: '0' }), 'total_money'), total(biz, 'buy_money'));
+
+  const pubs = await run('bm252', { ...period, kind: '0' });
+  assert.equal(total(pubs, 'buy_money'), total(biz, 'buy_money'));
+  const pubSlips = await run('bm252/slips', { ...period, kind: '0', pubCode: String(pubs[0].pubcode) });
+  assert.equal(total(pubSlips, 'total_money'), Number(pubs[0].buy_money));
+  const pubLines = await run('bm252/lines', { ...period, kind: '0', pubCode: String(pubs[0].pubcode), buyNo: String(pubSlips[0].buy_no) });
+  assert.equal(total(pubLines, 'buy_money'), Number(pubSlips[0].total_money));
+
+  const goods = await run('bm254', { ...period, kind: '0' });
+  assert.equal(total(goods, 'buy_money'), total(biz, 'buy_money'));
+  const goodsLines = await run('bm254/lines', { ...period, goodscode: String(goods[0].goodscode) });
+  assert.equal(total(goodsLines, 'buy_money'), Number(goods[0].buy_money));
+});
+
+test('전표별·일보·월보: 하루의 전표와 일·월 합계가 맞는다', async () => {
+  const day = { branch: '203', from: d(-1), to: d(-1) };
+  const slips = await run('bm255', day);
+  assert.equal(slips.length, 1);
+  assert.equal(total(await run('bm255/lines', { ...day, buyNo: String(slips[0].buy_no) }), 'buy_money'), Number(slips[0].buy_money));
+  assert.equal((await run('bm255', { ...day, buyNo: '없는전표' })).length, 0);
+
+  const days = await run('bm256', { ...period, kind: '0' });
+  const daySlips = await run('bm256/slips', { ...period, from: String(days[0].key), to: String(days[0].key), kind: '0' });
+  assert.equal(total(daySlips, 'total_money'), Number(days[0].total_money));
+
+  const months = await run('bm257', { ...period, kind: '0' });
+  assert.equal(total(months, 'total_money'), total(days, 'total_money'));
+  assert.equal(total(months, 'buycnt'), total(days, 'buycnt'));
+});
+
+test('저장소 적재 뒤 매입 화면 결과가 업무 DB와 같다', async () => {
+  await runLoad({ source, dir, today });
+  const warehouse = openWarehouse(dir);
+  const stored = (await warehouse.current())!.source;
+  const past = { branch: '203', from: d(-60), to: d(-1) };
+  for (const path of ['bm251', 'bm252', 'bm254', 'bm256', 'bm257']) {
+    const params = { ...past, kind: '0' };
+    const live = await run(path, params);
+    assert.ok(live.length > 0, path);
+    assert.deepEqual(await run(path, params, stored), live, path);
+  }
+  const day = { ...past, from: d(-1) };
+  assert.deepEqual(await run('bm255', day, stored), await run('bm255', day));
+  warehouse.close();
+});

@@ -8,6 +8,7 @@ import { TREND_REPORTS } from './reports-trend.ts';
 import { CATEGORY_REPORTS } from './reports-category.ts';
 import { goodsDetailReports } from './reports-goods.ts';
 import { MEMBER_REPORTS } from './reports-member.ts';
+import { PURCHASE_REPORTS } from './reports-purchase.ts';
 import { POS_REPORTS } from './reports-pos.ts';
 
 export { MAX_DAYS, type Report } from './report-kit.ts';
@@ -68,6 +69,7 @@ const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), $
 
 export const REPORTS: Record<string, Report> = {
   ...POS_REPORTS,
+  ...PURCHASE_REPORTS,
   ...BRANCH_REPORTS, ...ANALYSIS_REPORTS, ...TREND_REPORTS, ...CATEGORY_REPORTS, ...goodsDetailReports('bm154'), ...goodsDetailReports('bm584'), ...MEMBER_REPORTS,
   // ── uBM659 상품별 판매현황 ──
   'bm659': define('bm659', period({ branch: code, bizName: text, bizCode: code.optional(), kind: code }), async (source, user, p) => {
