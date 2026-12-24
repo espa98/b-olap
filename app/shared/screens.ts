@@ -845,6 +845,20 @@ export function flowTotal(rows: Row[], fixed: Row = {}): Row {
   return { ...out, ...fixed };
 }
 
+// ── 예금 입금현황 (3단계 1번 묶음) ──
+const depositMain = (header: string, width: number): Column[] => [
+  rowno, c('nickname', '지점명', 'text', 110), c('label', header, 'code', width), money('deposit_money', '합계금액', undefined, 140),
+];
+export const DEPOSIT_COLUMNS = {
+  bm486: depositMain('계좌구분', 200),
+  bm487: depositMain('적요', 180),
+  bm488: depositMain('분류', 180),
+  lines: [
+    rowno, c('deposit_at', '입금일자', 'text', 160), c('deposit_remark', '적요', 'code', 150), money('deposit_money', '금액', undefined, 120),
+    c('deposit_kind', '분류', 'code', 150),
+  ],
+} satisfies Record<string, Column[]>;
+
 /** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
 export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -929,6 +943,9 @@ export const SCREENS = {
   bm973: { progId: '9703', title: '일자별 재고추이현황' },
   bm974: { progId: '9704', title: '월별 재고추이현황' },
   bm978: { progId: '9712', title: '매입처별 로스현황' },
+  bm486: { progId: '6286', title: '계좌별 입금현황' },
+  bm487: { progId: '6287', title: '적요별 입금현황' },
+  bm488: { progId: '6288', title: '분류별 입금현황' },
   bm251: { progId: '6011', title: '매입처별 매입현황' },
   bm351: { progId: '6111', title: '매입처별 반품현황' },
   bm391: { progId: '6191', title: '매입처별 반품현황(II)' },
@@ -1036,6 +1053,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
     { title: '재고로스현황', screens: ['bm977', 'bm978'] },
   ] },
   { category: '정산관리', groups: [{ title: '정산관리', screens: ['bm571', 'bm573', 'bm572', 'bm574', 'bm575'] }] },
+  { category: '예금관리', groups: [{ title: '입금현황', screens: ['bm486', 'bm487', 'bm488'] }] },
   {
     category: '분석관리',
     groups: [

@@ -343,3 +343,24 @@ test('8번 묶음(재고추이): 현재고 식, 네 화면의 합이 맞고 전�
   assert.equal(pairs.at(-2)!.stock, total(biz, 'stock_ea'));
 });
 
+test('예금 입금현황: 목록과 상세 합계가 맞고, 지점 권한을 지킨다', async () => {
+  const q = { branch: '200', from: d(-29), to: d(0) };
+  let all = 0;
+  for (const path of ['bm486', 'bm487', 'bm488']) {
+    const rows = await run(path, q);
+    assert.ok(rows.length > 0, path);
+    for (const row of rows) {
+      const lines = await run(`${path}/lines`, { ...q, branch: String(row.branchcode), key: String(row.key) });
+      assert.equal(total(lines, 'deposit_money'), Number(row.deposit_money), path);
+    }
+    all ||= total(rows, 'deposit_money');
+    assert.equal(total(rows, 'deposit_money'), all, path);
+  }
+  assert.ok((await run('bm486', { ...q, branch: '202' })).every((r) => r.branchcode === '202'));
+  // 지점 하나만 허용된 사용자는 전 지점과 다른 지점을 볼 수 없다
+  const one = { ...user, branches: [{ code: '201', name: '' }] };
+  for (const branch of ['200', '202']) {
+    await assert.rejects(REPORTS.bm486.run(source, one, REPORTS.bm486.params.parse({ ...q, branch })));
+  }
+});
+

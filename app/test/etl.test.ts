@@ -68,7 +68,7 @@ test('초기 적재: 기준일(전날)까지만 받고, 모든 화면 조회가 
   const warehouse = openWarehouse(dir);
   const target = (await warehouse.current())!.source;
   // 저장소를 쓰는 화면만 비교한다
-  for (const [path, report] of Object.entries(REPORTS).filter(([, r]) => SCREEN_ROUTING[r.screen].duckdb && !/^bm(2[59]|3[59]|97)/.test(r.screen))) { // 매입 화면은 purchase.test
+  for (const [path, report] of Object.entries(REPORTS).filter(([, r]) => SCREEN_ROUTING[r.screen].duckdb && !/^bm(2[59]|3[59]|48|97)/.test(r.screen))) { // 매입 화면은 purchase.test
     // 매입처별 집계 상세는 그 매입처의 제작사로 조회해야 결과가 있다
     const own = path === 'bm661/goods' ? (await REPORTS.bm661.run(source, user, { ...all, kind: '0' }))[0] : undefined;
     const params = { ...all, kind: path === 'bm651' || own ? '0' : '4', ...(own ? { bizCode: own.bizcode, pubCode: own.pubcode } : {}) };

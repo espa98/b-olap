@@ -40,6 +40,9 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm973: { duckdb: true },
   bm974: { duckdb: true },
   bm978: { duckdb: false },
+  bm486: { duckdb: false }, // 예금 테이블은 적재하지 않는다
+  bm487: { duckdb: false },
+  bm488: { duckdb: false },
   bm251: { duckdb: true },
   bm291: { duckdb: true },
   bm295: { duckdb: true },
