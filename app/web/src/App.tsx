@@ -15,6 +15,7 @@ import { Bm923, Bm931, Bm954, Bm955, Bm956, Bm977, Bm978 } from './screens/stock
 import { Bm971, Bm972, Bm973, Bm974 } from './screens/stockflow.tsx';
 import { Bm486, Bm487, Bm488 } from './screens/deposit.tsx';
 import { Bm451, Bm453, Bm454, Bm455, Bm456, Bm457, Bm458 } from './screens/special.tsx';
+import { Bm452, Bm459, Bm460, Bm461 } from './screens/ledger.tsx';
 import { Bm151 } from './screens/Bm151.tsx';
 import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
@@ -24,7 +25,7 @@ import { Bm551, Bm560, Bm561, Bm571, Bm573, Bm660 } from './screens/branch.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
 
-const PAGES = { bm451: Bm451, bm453: Bm453, bm454: Bm454, bm455: Bm455, bm456: Bm456, bm457: Bm457, bm458: Bm458, bm486: Bm486, bm487: Bm487, bm488: Bm488, bm971: Bm971, bm972: Bm972, bm973: Bm973, bm974: Bm974, bm954: Bm954, bm955: Bm955, bm956: Bm956, bm923: Bm923, bm931: Bm931, bm977: Bm977, bm978: Bm978, bm951: Bm951, bm952: Bm952, bm953: Bm953, bm957: Bm957, bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
+const PAGES = { bm452: Bm452, bm459: Bm459, bm460: Bm460, bm461: Bm461, bm451: Bm451, bm453: Bm453, bm454: Bm454, bm455: Bm455, bm456: Bm456, bm457: Bm457, bm458: Bm458, bm486: Bm486, bm487: Bm487, bm488: Bm488, bm971: Bm971, bm972: Bm972, bm973: Bm973, bm974: Bm974, bm954: Bm954, bm955: Bm955, bm956: Bm956, bm923: Bm923, bm931: Bm931, bm977: Bm977, bm978: Bm978, bm951: Bm951, bm952: Bm952, bm953: Bm953, bm957: Bm957, bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
   bm351: Bm351, bm352: Bm352, bm354: Bm354, bm356: Bm356, bm357: Bm357,
   bm253: Bm253, bm258: Bm258, bm291: Bm291, bm295: Bm295,
   bm353: Bm353, bm355: Bm355, bm358: Bm358, bm359: Bm359, bm391: Bm391, bm395: Bm395,

@@ -47,13 +47,14 @@ const setWidths = (sheet: ExcelJS.Worksheet, columns: Column[], offset = 0) =>
     column.width = Math.max(column.width ?? 0, c.width / 7);
   });
 
-export function gridWorkbook(sheetName: string, condition: string, columns: Column[], rows: Row[]) {
+/** `noTotals`: 합계 줄이 이미 자료에 들어 있는 표 */
+export function gridWorkbook(sheetName: string, condition: string, columns: Column[], rows: Row[], noTotals = false) {
   const book = new ExcelJS.Workbook();
   const sheet = book.addWorksheet(sheetName.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));
   sheet.addRow([condition]);
   addHeader(sheet, columns);
   rows.forEach((r, i) => addData(sheet, columns, r, i + 1));
-  addData(sheet, columns, totals(columns, rows), '').font = { bold: true };
+  if (!noTotals) addData(sheet, columns, totals(columns, rows), '').font = { bold: true };
   setWidths(sheet, columns);
   return book;
 }

@@ -897,6 +897,33 @@ export const SPECIAL_COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 특판 집계·잔액·원장 (3단계 3번 묶음) ──
+const inGroup = (group: string, field: string, header: string) => money(field, header, group, 105);
+const flowOf = (p: string, group: string): Column[] => [
+  inGroup(group, `${p}_out`, '매출금액'), inGroup(group, `${p}_in`, '반입금액'), inGroup(group, `${p}_sales`, '실매출액'),
+  inGroup(group, `${p}_paid`, '수금액'), inGroup(group, `${p}_fee`, '조정금액'),
+];
+/** 합계 줄을 서버가 만드는 표(잔액이 이어져 열 합계를 낼 수 없음) */
+const plain = (field: string, header: string) => c(field, header, 'money', 110);
+export const LEDGER_COLUMNS = {
+  bm459: [
+    rowno, c('name', '매출처명', 'text', 180), inGroup('(년)매출내역', 'prev', '전년미수금'), ...flowOf('y', '(년)매출내역'),
+    inGroup('(년)매출내역', 'balance', '미수금액'), ...flowOf('m', '(월)매출내역'),
+  ],
+  bm461: [
+    rowno, c('name', '매출처명', 'text', 180), money('prev', '전잔액'), money('out_money', '매출금액'), money('in_money', '반입금액'),
+    money('sales', '실매출액'), money('paid', '수금액'), money('fee', '장부조정'), money('balance', '현잔액'),
+  ],
+  bm460: [
+    c('month', '일자(월)', 'code', 80), plain('prev', '전월잔액'), plain('out_money', '매출금액'), plain('in_money', '반입금액'),
+    plain('paid', '수금액'), plain('fee', '장부조정'), plain('balance', '금월잔액'),
+  ],
+  bm452: [
+    c('day', '일자', 'code', 100), c('description', '도서명(외)', 'text', 260), plain('out_money', '매출금액'), plain('in_money', '반입금액'),
+    plain('paid', '수금액'), plain('fee', '장부조정'), plain('balance', '현잔액'),
+  ],
+} satisfies Record<string, Column[]>;
+
 /** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
 export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -985,6 +1012,10 @@ export const SCREENS = {
   bm487: { progId: '6287', title: '적요별 입금현황' },
   bm488: { progId: '6288', title: '분류별 입금현황' },
   bm451: { progId: '6251', title: '기간별 매출현황' },
+  bm452: { progId: '6252', title: '매출처별 거래원장' },
+  bm459: { progId: '6259', title: '매출집계현황' },
+  bm460: { progId: '6260', title: '매출처/월별 잔액현황' },
+  bm461: { progId: '6261', title: '외상매출현황' },
   bm453: { progId: '6253', title: '매출일보' },
   bm454: { progId: '6254', title: '매출월보' },
   bm455: { progId: '6255', title: '매입처별 매출현황' },
@@ -1091,7 +1122,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
       { title: '정산현황', screens: ['bm551', 'bm552', 'bm553', 'bm554', 'bm555', 'bm556', 'bm557', 'bm558', 'bm559'] },
     ],
   },
-  { category: '특판관리', groups: [{ title: '특판현황', screens: ['bm451', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458'] }] },
+  { category: '특판관리', groups: [{ title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },

@@ -45,6 +45,10 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm488: { duckdb: false },
   // 특판 매출: 업무 DB(자료가 작다)
   bm451: { duckdb: false },
+  bm452: { duckdb: false },
+  bm459: { duckdb: false },
+  bm460: { duckdb: false },
+  bm461: { duckdb: false },
   bm453: { duckdb: false },
   bm454: { duckdb: false },
   bm455: { duckdb: false },

@@ -18,6 +18,7 @@ import { STOCK2_REPORTS } from './reports-stock2.ts';
 import { STOCKFLOW_REPORTS } from './reports-stockflow.ts';
 import { DEPOSIT_REPORTS } from './reports-deposit.ts';
 import { SPECIAL_REPORTS } from './reports-special.ts';
+import { SPECIAL2_REPORTS } from './reports-special2.ts';
 import { POS_REPORTS } from './reports-pos.ts';
 
 export { MAX_DAYS, pivotByBranch, type Report } from './report-kit.ts';
@@ -80,6 +81,7 @@ export const REPORTS: Record<string, Report> = {
   ...STOCK2_REPORTS,
   ...DEPOSIT_REPORTS,
   ...SPECIAL_REPORTS,
+  ...SPECIAL2_REPORTS,
   ...STOCKFLOW_REPORTS, ...goodsDetailReports('bm971'),
   ...STOCK_REPORTS, ...goodsDetailReports('bm951'), ...goodsDetailReports('bm952'), ...goodsDetailReports('bm953'), ...goodsDetailReports('bm957'),
   ...BRANCH_REPORTS, ...ANALYSIS_REPORTS, ...TREND_REPORTS, ...CATEGORY_REPORTS, ...goodsDetailReports('bm154'), ...goodsDetailReports('bm584'), ...MEMBER_REPORTS,

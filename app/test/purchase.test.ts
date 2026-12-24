@@ -394,3 +394,24 @@ test('특판 매출: 일보·월보·매입처·매출처·출판사·상품의 
   assert.equal(total(lines, 'deli_ea') + total(lines, 'return_ea'), Number(goods[0].deli_ea));
 });
 
+test('특판 집계·잔액·원장: 네 화면과 451의 잔액이 같다', async () => {
+  const q = { branch: '201', from: d(-40), to: d(0) };
+  const credit = await run('bm461', { ...q, noZero: '0', onlySales: '0', bizName: '' });
+  const summaryRows = await run('bm459', q);
+  const period451 = await run('bm451', q);
+  assert.ok(credit.length > 0);
+  assert.equal(total(credit, 'balance'), total(period451, 'balance'));
+  assert.equal(total(summaryRows, 'balance'), total(credit, 'balance'));
+  assert.equal(total(summaryRows, 'm_sales'), total(credit, 'sales'));
+  const one = credit.find((r) => Number(r.sales) !== 0)!;
+  const key = { ...q, bizCode: String(one.bizcode) };
+  const book = await run('bm452', key);
+  assert.equal(book[0].balance, one.prev);
+  assert.equal(book.at(-1)!.balance, one.balance);
+  assert.ok(book.slice(1, -1).every((r) => r.description));
+  const months = await run('bm460', { ...key, from: `${d(0).slice(0, 4)}0101`, to: d(0) });
+  assert.equal(months.length, 13);
+  assert.equal(months.at(-1)!.balance, one.balance);
+  assert.ok((await run('bm461', { ...q, noZero: '1', onlySales: '1', bizName: '' })).every((r) => Number(r.balance) !== 0));
+});
+
