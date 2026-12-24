@@ -171,3 +171,49 @@ test('3번 묶음(반품): 확정 전표만, 목록·전표·상세 합계가 �
   warehouse.close();
 });
 
+test('4번 묶음(반품 II): 지점별 목록, 팝업, 분류, 평균의 합계가 맞는다', async () => {
+  const all = { ...period, branch: '200', kind: '0' };
+  const list = await run('bm391', all);
+  const one = list.find((r) => r.branchcode === '203')!;
+  const key = { ...period, bizCode: String(one.bizcode) };
+  const slips = await run('bm391/slips', key);
+  assert.equal(total(slips, 'total_money'), Number(one.total_money));
+  assert.equal(total(await run('bm391/lines', { ...period, buyNo: String(slips[0].buy_no) }), 'buy_money'), Number(slips[0].total_money));
+  const books = await run('bm391/by-branch', { from: period.from, to: period.to, bizCode: String(one.bizcode) });
+  assert.equal(total(books, 'total'), total(list.filter((r) => r.bizcode === one.bizcode), 'total_ea'));
+  // 등록일자 기준은 팝업에도 같이 걸린다
+  const registered = { ...period, from: d(-2), to: d(-2) };
+  const [r] = await run('bm391', { ...registered, kind: '0', basis: '1' });
+  assert.equal(total(await run('bm391/slips', { ...registered, bizCode: String(r.bizcode), basis: '1' }), 'total_money'), Number(r.total_money));
+
+  const pubs = await run('bm395', all);
+  assert.equal(total(pubs, 'total_money'), total(list, 'total_money'));
+  const pub = pubs.find((x) => x.branchcode === '203')!;
+  const pubKey = { ...period, kind: '0', pubCode: String(pub.pubcode) };
+  const pubSlips = await run('bm395/slips', pubKey);
+  assert.equal(total(pubSlips, 'total_money'), Number(pub.total_money));
+  assert.equal(total(await run('bm395/lines', { ...pubKey, buyNo: String(pubSlips[0].buy_no) }), 'buy_money'), Number(pubSlips[0].total_money));
+  const pubBooks = await run('bm395/by-branch', { from: period.from, to: period.to, pubCode: String(pub.pubcode) });
+  assert.equal(total(pubBooks, 'total'), total(pubs.filter((x) => x.pubcode === pub.pubcode), 'total_ea'));
+
+  const cats = await run('bm353', { ...period, kind: '0' });
+  assert.equal(total(cats, 'total_money'), total(list.filter((x) => x.branchcode === '203'), 'total_money'));
+  for (const c of cats) {
+    const sub = await run('bm353/sub', { ...period, bookKind: String(c.book_kind), cate1: String(c.cate1) });
+    assert.equal(total(sub, 'total_money'), Number(c.total_money), String(c.name));
+  }
+  const long = await run('bm358', { from: period.from, to: period.to, kind: '0' });
+  const pivot = averagePivot(long);
+  assert.equal(totals(pivot.columns, pivot.rows).c203, total(long.filter((x) => x.branchcode === '203'), 'cost_amount'));
+
+  const warehouse = openWarehouse(dir);
+  const stored = (await warehouse.current())!.source;
+  const past = { from: d(-60), to: d(-1) };
+  for (const [path, params] of [['bm395', { ...past, branch: '200', kind: '0' }], ['bm358', { ...past, kind: '0' }]] as const) {
+    const live = await run(path, params);
+    assert.ok(live.length > 0, path);
+    assert.deepEqual(await run(path, params, stored), live, path);
+  }
+  warehouse.close();
+});
+

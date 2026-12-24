@@ -731,14 +731,20 @@ export const RETURN_COLUMNS = {
   bm356Lines: asReturn(BUY_COLUMNS.bm255Lines),
   bm357Main: asReturn(BUY_COLUMNS.bm257Main),
   bm357Days: asReturn(BUY_COLUMNS.bm257Days),
+  bm391: asReturn(BUY_COLUMNS.bm291),
+  bm393: asReturn(BUY_COLUMNS.bm293),
+  bm395: asReturn(BUY_COLUMNS.bm295),
+  bm397: asReturn(BUY_COLUMNS.bm297),
+  bm353: asReturn(BUY_COLUMNS.bm253),
+  bm353_1: asReturn(BUY_COLUMNS.bm253_1),
 } satisfies Record<string, Column[]>;
 
-/** uBM294·298: 도서별 매입 수량을 지점 열로. 열은 운영 중인 지점 전체(원본은 9곳 고정) */
-export const buyByBranchColumns = (branches: { code: string; name: string }[]): Column[] => [
+/** uBM294·298(반품은 394·398): 도서별 수량을 지점 열로. 열은 운영 중인 지점 전체(원본은 9곳 고정) */
+export const buyByBranchColumns = (branches: { code: string; name: string }[], group = '매입현황'): Column[] => [
   rowno, goodsName, pubName, c('writer', '저자명', 'text', 100), c('price', '정가', 'money', 80),
   c('buydiv_text', '구분', 'code', 60), c('buy_rate', '(%)', 'code', 60), c('buy_cost', '단가', 'money', 80),
-  ...branches.map((b) => c(`b${b.code}`, b.name, 'qty', 80, { group: '매입현황', ...sum })),
-  c('total', '합계', 'qty', 80, { group: '매입현황', ...sum }),
+  ...branches.map((b) => c(`b${b.code}`, b.name, 'qty', 80, { group, ...sum })),
+  c('total', '합계', 'qty', 80, { group, ...sum }),
 ];
 
 /** uBM258: 매입처가 행, 지점마다 정가금액·단가금액·(%). (%)는 단가 ÷ 정가 */
@@ -775,6 +781,10 @@ export function averagePivot(long: Row[]): { columns: Column[]; rows: Row[] } {
 export const SCREENS = {
   bm251: { progId: '6011', title: '매입처별 매입현황' },
   bm351: { progId: '6111', title: '매입처별 반품현황' },
+  bm391: { progId: '6191', title: '매입처별 반품현황(II)' },
+  bm395: { progId: '6195', title: '출판사별 반품현황(II)' },
+  bm353: { progId: '6113', title: '분류별 반품현황' },
+  bm358: { progId: '6118', title: '반품평균현황' },
   bm352: { progId: '6112', title: '출판사별 반품현황' },
   bm354: { progId: '6114', title: '도서별 반품현황' },
   bm356: { progId: '6116', title: '반품일보' },
@@ -859,7 +869,7 @@ export type ScreenId = keyof typeof SCREENS;
 /** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같다 */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
   { category: '매입관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] }] },
-  { category: '반품관리', groups: [{ title: '반품현황', screens: ['bm351', 'bm352', 'bm354', 'bm356', 'bm357'] }] },
+  { category: '반품관리', groups: [{ title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm356', 'bm357', 'bm358'] }] },
   {
     category: '판매관리',
     groups: [

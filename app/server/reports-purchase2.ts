@@ -46,9 +46,9 @@ function byBranch(screen: ScreenId, shape: z.ZodRawShape, cond: string) {
 const bizList = { branch: code, kind: code, bizName: text, bizCode: code.optional() };
 const pubList = { branch: code, kind: code, pubName: text };
 const lines = period({ branch: code, buyNo: slipNo });
-const categoryCode = z.union([code, z.literal('-')]);
+export const categoryCode = z.union([code, z.literal('-')]);
 /** 분류 코드는 CHAR(2). 없거나 비면 '-' */
-const cate = (column: string) => `coalesce(nullif(trim(${column}), ''), '-')`;
+export const cate = (column: string) => `coalesce(nullif(trim(${column}), ''), '-')`;
 
 export const PURCHASE2_REPORTS: Record<string, Report> = {
   // ── uBM291 매입처별 매입현황(II): 지점 × 매입처 ──

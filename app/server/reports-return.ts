@@ -14,24 +14,24 @@ const dashed = (v: unknown) => {
 };
 const goodsCode = z.string().regex(/^\w{1,13} *$/);
 /** uBM351의 일자 기준: 0 확정일자, 1 등록일자 */
-const basis = z.enum(['0', '1']).default('0');
+export const basis = z.enum(['0', '1']).default('0');
 
 /** 전표(r)의 지점·기간 조건 */
 const head = (dateColumn = 'decision_date') =>
   `r.branchcode = :branchCode and r.${dateColumn} between :fromDate and :toDate and r.decision_flag = '1'`;
-const HEAD = head();
-const dateBasis = (v: '0' | '1') => head(v === '1' ? 'reg_date' : 'decision_date');
-const bizJoin = 'left join biz z on z.bizcode = r.bizcode';
-const bizKind = (kind: string) => (kind === '0' ? '' : 'and z.biz_kind = :kind');
-const biz = (p: { bizName: string; bizCode?: string }) => bizCond(p).replace('b.bizcode', 'r.bizcode');
-const bizName = BIZNAME.replace('b.bizcode', 'r.bizcode');
+export const HEAD = head();
+export const dateBasis = (v: '0' | '1') => head(v === '1' ? 'reg_date' : 'decision_date');
+export const bizJoin = 'left join biz z on z.bizcode = r.bizcode';
+export const bizKind = (kind: string) => (kind === '0' ? '' : 'and z.biz_kind = :kind');
+export const biz = (p: { bizName: string; bizCode?: string }) => bizCond(p).replace('b.bizcode', 'r.bizcode');
+export const bizName = BIZNAME.replace('b.bizcode', 'r.bizcode');
 /** 출판사가 없는 상품(원본 이름 그대로) */
-const PUB_NAME = PUBNAME.replace('(미등록)', '미지정출판사');
-const PUB_CODE = "coalesce(g.pubcode, '-')";
+export const PUB_NAME = PUBNAME.replace('(미등록)', '미지정출판사');
+export const PUB_CODE = "coalesce(g.pubcode, '-')";
 
-const LINES = `return r join returnde d on d.branchcode = r.branchcode and d.return_no = r.return_no
+export const LINES = `return r join returnde d on d.branchcode = r.branchcode and d.return_no = r.return_no
   left join goods g on g.goodscode = d.goodscode left join pub p on p.pubcode = g.pubcode`;
-const LINE_COLUMNS = `d.buydiv_flag, d.price as goods_price, d.buy_rate, d.return_cost as buy_cost, d.return_ea as buy_ea,
+export const LINE_COLUMNS = `d.buydiv_flag, d.price as goods_price, d.buy_rate, d.return_cost as buy_cost, d.return_ea as buy_ea,
   d.return_price as buy_money, coalesce(g.name, 'BK::' || trim(d.goodscode)) as goodsname, ${PUB_NAME} as pubname`;
 
 const slipText = (v: unknown) => {
@@ -40,15 +40,15 @@ const slipText = (v: unknown) => {
 };
 /** 전표 줄. `buy_no`는 상세를 찾는 키, `slip`은 보이는 전표번호 */
 const slip = (r: Row): Row => ('return_no' in r ? { ...r, buy_no: s(r.return_no), slip: slipText(r.return_no) } : r);
-const lineRow = (r: Row): Row => slip({ ...r, reg_date: dashed(r.reg_date), buydiv_text: BUYDIV[s(r.buydiv_flag)] ?? '' });
-const withTotal = (r: Row): Row => slip({
+export const lineRow = (r: Row): Row => slip({ ...r, reg_date: dashed(r.reg_date), buydiv_text: BUYDIV[s(r.buydiv_flag)] ?? '' });
+export const withTotal = (r: Row): Row => slip({
   ...r, reg_date: dashed(r.reg_date),
   total_ea: n(r.commit_ea) + n(r.sellout_ea) + n(r.cashbuy_ea),
   total_money: n(r.commit_money) + n(r.sellout_money) + n(r.cashbuy_money),
 });
-const HEAD_SUMS = ['commit', 'sellout', 'cashbuy']
+export const HEAD_SUMS = ['commit', 'sellout', 'cashbuy']
   .flatMap((k) => [`sum(r.${k}_ea) as ${k}_ea`, `sum(r.${k}_tmoney) as ${k}_money`]).join(', ');
-const SLIP_GROUP = 'r.return_no, r.decision_date, r.reg_date, r.bizcode';
+export const SLIP_GROUP = 'r.return_no, r.decision_date, r.reg_date, r.bizcode';
 
 /** 반품일보·월보의 요약 줄. `key`는 일자 또는 월 */
 const summary = (key: string, kind: string) => `
@@ -60,7 +60,7 @@ const summary = (key: string, kind: string) => `
 const summaryRow = (r: Row): Row => withTotal({ ...r, key: s(r.reg_date) });
 
 /** 한 전표의 도서. `cond`는 출판사 조건 */
-const slipLines = (cond = '') => `
+export const slipLines = (cond = '') => `
   select ${LINE_COLUMNS}
   from ${LINES}
   where r.branchcode = :branchCode and r.return_no = :buyNo and r.decision_flag = '1' ${cond}
