@@ -576,3 +576,20 @@ test('잔액 추이: 772·773·774의 잔액이 같고, 월·일 팝업의 합�
   // 전 지점은 지점 하나의 합보다 크거나 같다
   assert.ok(total(await run('bm772', { ...q, branch: '200', bizName: '' }), 'paid') >= total(bySupplier, 'paid'));
 });
+
+test('장부대조·조정: 합이 잔액 화면과 같고, 원장의 상세 창도 같은 조회를 쓴다', async () => {
+  const q = { branch: '201', from: d(-40), to: d(0) };
+  const settles = await run('bm709', q);
+  const compares = await run('bm706', q);
+  const last = (await run('bm773', { ...q, kind: '0' })).at(-1)!;
+  assert.ok(settles.length > 0 && compares.length > 0);
+  assert.equal(total(settles, 'money'), Number(last.settle));
+  assert.equal(total(compares, 'dd_settle_money'), Number(last.account));
+  // 이름 일부와 고른 코드
+  assert.equal((await run('bm709', { ...q, bizName: '없는매입처' })).length, 0);
+  const mine = await run('bm709', { ...q, bizCode: '10001' });
+  for (const screen of ['bm751', 'bm760', 'bm752', 'bm772']) {
+    assert.deepEqual(await run(`${screen}/settles`, { ...q, bizCode: '10001' }), mine, screen);
+    assert.equal((await run(`${screen}/compares`, { ...q, bizCode: '10001' })).length, compares.length, screen);
+  }
+});

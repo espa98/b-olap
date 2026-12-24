@@ -5,6 +5,7 @@ import type { Row, ScreenId } from '../shared/screens.ts';
 import { requireBranch, type User } from './auth.ts';
 import type { DataSource, Params } from './db/source.ts';
 import { base, code, define, period, type Report } from './report-kit.ts';
+import { ADJUST_REPORTS } from './reports-adjust.ts';
 import { PURCHASE2_REPORTS } from './reports-purchase2.ts';
 import { s } from './reports-purchase.ts';
 import { RETURN2_REPORTS } from './reports-return2.ts';
@@ -105,6 +106,8 @@ const popups = (screen: ScreenId): Record<string, Report> => ({
   [`${screen}/returns`]: { ...RETURN2_REPORTS['bm391/slips'], screen },
   [`${screen}/return-lines`]: { ...RETURN2_REPORTS['bm391/lines'], screen },
   [`${screen}/pays`]: pays(screen),
+  [`${screen}/settles`]: { ...ADJUST_REPORTS.bm709, screen },
+  [`${screen}/compares`]: { ...ADJUST_REPORTS.bm706, screen },
 });
 
 // ── uBM760 매입거래원장(상세): 전표·지불·조정·대조를 한 줄씩 ──

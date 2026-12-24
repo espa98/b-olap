@@ -8,14 +8,13 @@ import { DataGrid } from '../components/DataGrid.tsx';
 import { ExcelButton } from '../components/ExcelButton.tsx';
 import { PrintButtons, type PrintDoc } from '../components/PrintView.tsx';
 import { ConditionBar, dashed, Field, GridBox, Modal, Period, StatusLine, todayIso, toYmd } from '../components/ui.tsx';
-import { DetailButtons, Popups, type Detail } from './biz-ledger.tsx';
+import { DetailButtons, Popups, type Detail, type Kind } from './biz-ledger.tsx';
 import { Excel, useBranch } from './pay.tsx';
 import { useKind, usePicked, useSearch } from './purchase.tsx';
 import { ListPopup } from './purchase2.tsx';
 
 interface Props { me: Me; active: boolean }
 type Params = Record<string, string>;
-type Kind = 'buy' | 'return' | 'pay';
 const NO_ROWS: Row[] = [];
 
 /** 지점·지점 구분·상품 구분과 조회일자(오늘) */
@@ -65,6 +64,7 @@ export function Bm772({ me, active }: Props) {
       <StatusLine result={report.data} error={report.error} count={rows.length}>
         <DetailButtons open={open} on={{
           buy: one && !!row && Number(row.buy) !== 0, return: one && !!row && Number(row.ret) !== 0, pay: one && !!row && Number(row.paid) !== 0,
+          settle: one && !!row && Number(row.settle) !== 0, compare: one && !!row && Number(row.account) !== 0,
         }} />
         <Excel screen="bm772" label={search?.label ?? ''} columns={BALANCE_COLUMNS.bm772} rows={rows} />
       </StatusLine>

@@ -1,6 +1,6 @@
-// 거래원장 (3단계 7번 묶음: uBM751, 760, 752). 장부조정·대조 상세 창은 9번 묶음(uBM709, 706)에서 연결한다
+// 거래원장 (3단계 7번 묶음: uBM751, 760, 752). 장부조정·대조 상세 창은 uBM709, 706의 조회를 쓴다
 import { useCallback, useState, type ReactNode } from 'react';
-import { ALL_BRANCHES, BUY_COLUMNS, LEDGER2_COLUMNS, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row } from '../../../shared/screens.ts';
+import { ADJUST_COLUMNS, ALL_BRANCHES, BUY_COLUMNS, compareColumns, LEDGER2_COLUMNS, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { CodeField, type CodeValue } from '../components/Find.tsx';
@@ -13,7 +13,7 @@ import { ListPopup } from './purchase2.tsx';
 interface Props { me: Me; active: boolean }
 type Params = Record<string, string>;
 type Screen = 'bm751' | 'bm760' | 'bm752' | 'bm772';
-type Kind = 'buy' | 'return' | 'pay';
+export type Kind = 'buy' | 'return' | 'pay' | 'settle' | 'compare';
 
 /** 원본 기본값: 한 달 전부터 오늘 */
 const monthAgo = () => {
@@ -49,7 +49,7 @@ export function Popups({ screen, detail, onClose }: { screen: Screen; detail: De
   const { kind, branch, branchName, bizCode, bizName, from, to, slip } = detail;
   const [picked, setPicked] = useState<string>();
   const close = useCallback(() => setPicked(undefined), []);
-  const word = kind === 'buy' ? '매입' : kind === 'return' ? '반품' : '지불';
+  const word = { buy: '매입', return: '반품', pay: '지불', settle: '장부조정', compare: '장부대조' }[kind];
   const when = from === to ? dashed(from) : `${dashed(from)} ~ ${dashed(to)}`;
   const label = `지점: ${branchName} / 매입처: ${bizName} / ${word}일자: ${when}`;
   const params: Params = { branch, bizCode, from, to };
@@ -57,6 +57,10 @@ export function Popups({ screen, detail, onClose }: { screen: Screen; detail: De
   if (kind === 'pay') {
     return <ListPopup screen={screen} title="매입처별 지불현황" label={label} onClose={onClose} path={`${screen}/pays`} params={params}
       columns={LEDGER2_COLUMNS.pays} print={print} />;
+  }
+  if (kind === 'settle' || kind === 'compare') {
+    return <ListPopup screen={screen} title={`${word}현황`} label={label} onClose={onClose} path={`${screen}/${kind}s`} params={params}
+      columns={kind === 'settle' ? ADJUST_COLUMNS.bm709 : compareColumns(branchName)} print={print} />;
   }
   const lines = (no: string, done: () => void) => (
     <ListPopup screen={screen} title={`${word} 도서현황`} label={`${label} / 전표번호: ${no}`} onClose={done}
@@ -79,7 +83,7 @@ const has = (row: Row | undefined, ...fields: string[]) => !!row?.key && fields.
 export function DetailButtons({ on, open }: { on: Record<Kind, boolean>; open: (kind: Kind) => void }) {
   return (
     <>
-      {([['buy', '매입상세'], ['return', '반품상세'], ['pay', '지불상세']] as const).map(([kind, label]) => (
+      {([['buy', '매입상세'], ['return', '반품상세'], ['pay', '지불상세'], ['settle', '장부조정상세'], ['compare', '장부대조상세']] as const).map(([kind, label]) => (
         <button key={kind} type="button" className="btn" disabled={!on[kind]} onClick={() => open(kind)}>{label}</button>
       ))}
     </>
@@ -119,7 +123,7 @@ function Single({ me, active, screen }: Props & { screen: 'bm751' | 'bm760' }) {
     const day = String(bySlip ? row.recDate : row.key);
     setDetail({
       kind, branch: search.params.branch, branchName: search.branchName, bizCode: search.params.bizCode, bizName: String(search.bizName),
-      from: day, to: day, ...(bySlip && kind !== 'pay' ? { slip: String(row.slip) } : {}),
+      from: day, to: day, ...(bySlip && (kind === 'buy' || kind === 'return') ? { slip: String(row.slip) } : {}),
     });
   };
   return (
@@ -134,6 +138,7 @@ function Single({ me, active, screen }: Props & { screen: 'bm751' | 'bm760' }) {
       <StatusLine result={report.data} error={report.error} count={rows.length}>
         <DetailButtons open={open} on={{
           buy: has(row, ...(bySlip ? ['buy'] : ['buy1', 'buy2'])), return: has(row, 'ret'), pay: has(row, 'paid'),
+          settle: has(row, 'settle'), compare: has(row, 'account'),
         }} />
         {!bySlip && <PrintButtons doc={search ? ledgerDoc(screen, search.label, search.branchName, columns, rows) : null} />}
         <Excel screen={screen} label={search?.label ?? ''} columns={columns} rows={rows} />
@@ -214,7 +219,7 @@ export function Bm752({ me, active }: Props) {
       <StatusLine result={report.data} error={report.error ?? lines.error} count={rows.length}>
         <DetailButtons open={open} on={{
           buy: !!line && (Number(line.buy1) !== 0 || Number(line.buy2) !== 0), return: !!line && Number(line.ret) !== 0,
-          pay: !!line && Number(line.paid) !== 0,
+          pay: !!line && Number(line.paid) !== 0, settle: !!line && Number(line.settle) !== 0, compare: !!line && Number(line.account) !== 0,
         }} />
         <PrintButtons doc={search ? ledgerDoc('bm752', search.label, search.branchName, columns, rows) : null} />
         <Excel screen="bm752" label={search?.label ?? ''} columns={columns} rows={rows} />

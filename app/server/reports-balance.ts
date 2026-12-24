@@ -8,6 +8,7 @@ import { base, code, define, period, text, type Report } from './report-kit.ts';
 import { groupList } from './reports-branch.ts';
 import { PAY_REPORTS, scope } from './reports-pay.ts';
 import { PURCHASE_REPORTS, s } from './reports-purchase.ts';
+import { ADJUST_REPORTS } from './reports-adjust.ts';
 import { PURCHASE2_REPORTS } from './reports-purchase2.ts';
 import { RETURN_REPORTS, withTotal as returnSlip } from './reports-return.ts';
 import { RETURN2_REPORTS } from './reports-return2.ts';
@@ -98,13 +99,15 @@ const bm772 = define('bm772', period({ ...where, bizName: text }), async (source
   }));
 });
 
-/** uBM772의 상세 창(uBM292, 392, 753_1). 지점 하나를 골라 조회했을 때만 */
+/** uBM772의 상세 창(uBM292, 392, 753_1, 709, 706). 지점 하나를 골라 조회했을 때만 */
 const tradePopups = (screen: ScreenId): Record<string, Report> => ({
   [`${screen}/buys`]: { ...PURCHASE2_REPORTS['bm291/slips'], screen },
   [`${screen}/buy-lines`]: { ...PURCHASE2_REPORTS['bm291/lines'], screen },
   [`${screen}/returns`]: { ...RETURN2_REPORTS['bm391/slips'], screen },
   [`${screen}/return-lines`]: { ...RETURN2_REPORTS['bm391/lines'], screen },
   [`${screen}/pays`]: pays(screen),
+  [`${screen}/settles`]: { ...ADJUST_REPORTS.bm709, screen },
+  [`${screen}/compares`]: { ...ADJUST_REPORTS.bm706, screen },
 });
 
 // ── uBM774의 팝업 ──

@@ -64,6 +64,8 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm772: { duckdb: false },
   bm773: { duckdb: false },
   bm774: { duckdb: false },
+  bm706: { duckdb: false },
+  bm709: { duckdb: false },
   bm451: { duckdb: false },
   bm452: { duckdb: false },
   bm459: { duckdb: false },
