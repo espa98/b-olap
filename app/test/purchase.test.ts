@@ -415,3 +415,24 @@ test('특판 집계·잔액·원장: 네 화면과 451의 잔액이 같다', asy
   assert.ok((await run('bm461', { ...q, noZero: '1', onlySales: '1', bizName: '' })).every((r) => Number(r.balance) !== 0));
 });
 
+test('특판 진행현황: 목록의 금액과 전표 도서의 합이 같고, 수금·견적이 조회된다', async () => {
+  const q = { branch: '201', from: d(-100), to: d(0), bizName: '' };
+  for (const [path, money, sign] of [['bm450', 'out_totalmoney', '2'], ['bm419', 'in_totalmoney', '4']] as const) {
+    const list = await run(path, q);
+    assert.ok(list.length > 0, path);
+    const one = list.find((r) => r.state === sign)!;
+    const lines = await run(`${path}/lines`, { ...q, no: String(one.no) });
+    assert.equal(total(lines, 'amount'), Number(one[money]), path);
+    assert.equal(total(lines, 'supply') + total(lines, 'vat'), total(lines, 'amount'));
+    assert.ok((await run(`${path}/head`, { ...q, no: String(one.no) }))[0].branch_name);
+  }
+  assert.ok((await run('bm415', q)).every((r) => r.state === '1' || r.state === '3'));
+  const quotes = await run('bm410', q);
+  assert.equal(total(await run('bm410/lines', { ...q, no: String(quotes[0].no) }), 'amount'), Number(quotes[0].totalmoney));
+  const bills = await run('bm423', q);
+  assert.equal(total(bills, 'cash_money'), total(await run('bm451', { branch: '201', from: q.from, to: q.to }), 'money1') / 3);
+  const name = String(bills[0].name);
+  assert.ok((await run('bm423', { ...q, bizName: name.slice(0, 3) })).length > 0);
+  assert.equal((await run('bm423', { ...q, bizName: name.slice(1) })).length, 0);
+});
+

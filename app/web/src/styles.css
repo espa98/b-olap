@@ -24,6 +24,8 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 .print-table th { background: #f3f4f6; text-align: center; font-weight: 700; }
 .print-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .print-table td.mid { text-align: center; }
+/* 긴 도서명·저자명이 있어도 표가 종이를 넘지 않게 */
+.print-table td:not(.num):not(.mid) { max-width: 45mm; overflow: hidden; text-overflow: ellipsis; }
 .print-sum td { font-weight: 700; background: #f9fafb; }
 .print-page-no { position: absolute; bottom: 0; width: 100%; text-align: center; font-size: 8pt; }
 

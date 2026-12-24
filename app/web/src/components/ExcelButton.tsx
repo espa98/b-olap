@@ -8,6 +8,8 @@ export function ExcelButton(props: {
   rows: number;
   condition: string;
   name: string;
+  /** 단추가 둘 이상일 때의 이름 */
+  label?: string;
   build?: (x: typeof import('../excel.ts')) => Workbook;
   /** 저장 전에 더 읽어야 하는 자료가 있으면 */
   prepare?: () => Promise<(x: typeof import('../excel.ts')) => Workbook>;
@@ -30,7 +32,7 @@ export function ExcelButton(props: {
     <>
       {error && <span role="alert" className="self-center text-red-700">{error}</span>}
       <button type="button" className="btn" disabled={!props.rows || busy} onClick={save}>
-        {busy ? '만드는 중…' : '엑셀저장'}
+        {busy ? '만드는 중…' : (props.label ?? '엑셀저장')}
       </button>
     </>
   );

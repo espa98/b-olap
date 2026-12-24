@@ -924,6 +924,31 @@ export const LEDGER_COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 특판 진행현황 (3단계 4번 묶음) ──
+const slipHead = (dateLabel: string, rateLabel: string, amounts: Column[], stateLabel: string, numberLabel: string): Column[] => [
+  rowno, c('name', '매출처명', 'text', 170), c('slip_date', dateLabel, 'code', 95), c('biz_offerrate', rateLabel, 'code', 70), ...amounts,
+  c('state_text', stateLabel, 'code', 85), c('no', numberLabel, 'code', 125), c('memo', '비고', 'text', 200),
+];
+const slipBook = (label: string, rateLabel: string, amounts: Column[]): Column[] => [
+  rowno, c('goodsname', label, 'text', 240), c('pubname', '출판사명', 'text', 130), c('writer', '저자명', 'text', 90), c('price', '정가', 'money', 80),
+  c('offerrate', rateLabel, 'code', 65), c('offercost', '단가', 'money', 85), ...amounts,
+];
+const deliveryQty = [qty('deli_ea', '매출수량'), qty('summary_ea', '집책수량'), money('amount', '매출금액')];
+export const SLIP_COLUMNS = {
+  bm410: slipHead('작성일자', '견적율', [money('totalmoney', '견적금액')], '견적상태', '견적번호'),
+  bm410Lines: slipBook('도서명', '견적율', [qty('ea', '수량'), money('amount', '견적금액')]),
+  bm415: slipHead('작성일자', '매출율', [money('out_totalmoney', '매출금액')], '납품상태', '납품번호'),
+  bm415Lines: slipBook('도서명', '매출율', deliveryQty),
+  bm450: slipHead('작성일자', '매출율', [money('out_totalmoney', '매출금액'), money('in_totalmoney', '반입금액')], '납품상태', '납품번호'),
+  bm450Lines: slipBook('도서명', '매출율', [...deliveryQty, money('supply', '공급가액'), money('vat', '부가세액')]),
+  bm419: slipHead('반입일자', '매출율', [money('in_totalmoney', '반입금액')], '반입상태', '납품번호'),
+  bm419Lines: slipBook('상품명', '매출율', [qty('deli_ea', '수량'), money('amount', '반입금액')]),
+  bm423: [
+    rowno, c('name', '매출처명', 'text', 180), c('bill_date', '수금일자', 'code', 95), money('cash_money', '현금'), money('online_money', '무통장'),
+    money('card_money', '카드'), money('coupon_money', '교환권'), money('dc_money', '할인금액'), money('fee', '장부조정'), c('memo', '비고', 'text', 220),
+  ],
+} satisfies Record<string, Column[]>;
+
 /** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
 export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -1011,6 +1036,11 @@ export const SCREENS = {
   bm486: { progId: '6286', title: '계좌별 입금현황' },
   bm487: { progId: '6287', title: '적요별 입금현황' },
   bm488: { progId: '6288', title: '분류별 입금현황' },
+  bm410: { progId: '6201', title: '견적현황' },
+  bm415: { progId: '6206', title: '납품대기현황' },
+  bm450: { progId: '6250', title: '납품완료현황' },
+  bm419: { progId: '6210', title: '특판 반입현황' },
+  bm423: { progId: '6213', title: '특판 수금현황' },
   bm451: { progId: '6251', title: '기간별 매출현황' },
   bm452: { progId: '6252', title: '매출처별 거래원장' },
   bm459: { progId: '6259', title: '매출집계현황' },
@@ -1122,7 +1152,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
       { title: '정산현황', screens: ['bm551', 'bm552', 'bm553', 'bm554', 'bm555', 'bm556', 'bm557', 'bm558', 'bm559'] },
     ],
   },
-  { category: '특판관리', groups: [{ title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] }] },
+  { category: '특판관리', groups: [{ title: '진행현황', screens: ['bm410', 'bm415', 'bm450', 'bm419', 'bm423'] }, { title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },
