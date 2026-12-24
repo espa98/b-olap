@@ -16,7 +16,9 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 .ag-cell.mid { text-align: center; }
 /* 강조 열(수불현황의 매입금액): 연한 형광색 */
 .ag-cell.hl, .ag-header-cell.hl { background-color: #f7ffb3; }
-.center-heads .ag-header-cell-label, .center-heads .ag-header-group-cell-label { justify-content: center; }
+/* 모든 표의 머리글(윗단·아랫단): 가운데, 굵게 */
+.ag-header-cell-label, .ag-header-group-cell-label { justify-content: center; }
+.ag-header-cell-text, .ag-header-group-text { font-weight: 700; }
 
 /* 인쇄·미리보기 (uBM651): A4 가로, 여백 10mm, 한 쪽 23행 */
 .print-sheet { width: 277mm; height: 189mm; background: #fff; color: #000; font-size: 9pt; position: relative; overflow: hidden; }

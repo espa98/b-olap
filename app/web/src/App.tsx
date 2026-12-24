@@ -126,14 +126,14 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
         <button type="button" className="cursor-pointer whitespace-nowrap hover:underline" onClick={onLogout}>로그아웃</button>
       </header>
       <div className="flex min-h-0 flex-1">
-        <nav aria-label="메뉴 묶음" className="flex w-36 shrink-0 flex-col overflow-auto border-r border-gray-300 bg-gray-100 py-1">
+        <nav aria-label="메뉴 묶음" className="flex w-max shrink-0 flex-col overflow-x-hidden overflow-y-auto whitespace-nowrap text-right [scrollbar-width:none] border-r border-gray-300 bg-gray-100 py-1">
           {menu.map((m) => (
             <div key={m.category} className="flex flex-col pb-2">
-              <span className="px-3 py-1.5 font-bold text-blue-900">{m.category}</span>
+              <span className="px-[22px] py-1.5 text-left font-bold text-blue-900">{m.category}</span>
               {m.groups.map((g) => (
                 <button
                   key={g.title} type="button" aria-current={g.title === group}
-                  className={`cursor-pointer px-6 py-1.5 text-left ${g.title === group ? 'bg-blue-900 font-bold text-white' : 'hover:bg-gray-200'}`}
+                  className={`cursor-pointer px-[22px] py-1.5 text-right ${g.title === group ? 'bg-blue-900 font-bold text-white' : 'hover:bg-gray-200'}`}
                   onClick={() => setGroup(g.title)}
                 >
                   {g.title}

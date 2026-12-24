@@ -1309,7 +1309,7 @@ export const SCREENS = {
 } as const;
 export type ScreenId = keyof typeof SCREENS;
 
-/** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같고, 매입·반품 분류는 "수불관리"로, 특판현황 묶음은 판매현황으로 합쳤다(2026-12-24 요청) */
+/** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같고, 매입·반품 분류는 "수불관리"로, 특판관리 분류는 판매관리로 합쳤다(2026-12-24 요청) */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
   { category: '수불관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] },
     { title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm355', 'bm356', 'bm357', 'bm358', 'bm359'] },
@@ -1317,12 +1317,12 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
   {
     category: '판매관리',
     groups: [
-      { title: '판매현황', screens: ['bm151', 'bm651', 'bm152', 'bm654', 'bm153', 'bm154', 'bm155', 'bm659', 'bm660', 'bm661',
-        'bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] },
+      { title: '판매현황', screens: ['bm151', 'bm651', 'bm152', 'bm654', 'bm153', 'bm154', 'bm155', 'bm659', 'bm660', 'bm661'] },
       { title: '정산현황', screens: ['bm551', 'bm552', 'bm553', 'bm554', 'bm555', 'bm556', 'bm557', 'bm558', 'bm559'] },
+      { title: '진행현황', screens: ['bm410', 'bm415', 'bm450', 'bm419', 'bm423'] },
+      { title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] },
     ],
   },
-  { category: '특판관리', groups: [{ title: '진행현황', screens: ['bm410', 'bm415', 'bm450', 'bm419', 'bm423'] }] },
   { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753', 'bm758', 'bm759', 'bm757', 'bm761'] }, { title: '거래원장', screens: ['bm751', 'bm760', 'bm752'] }, { title: '잔액추이', screens: ['bm772', 'bm773', 'bm774'] }, { title: '장부대조·조정', screens: ['bm706', 'bm709'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },

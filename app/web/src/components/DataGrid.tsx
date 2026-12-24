@@ -48,8 +48,6 @@ export function DataGrid(props: {
   noSort?: boolean;
   /** 결과가 오면 첫 행에 포커스(키보드로 고르기) */
   focusFirst?: boolean;
-  /** 머리글(윗단·아랫단)을 가운데로 */
-  centerHeaders?: boolean;
 }) {
   const grid = useRef<AgGridReact<Row>>(null);
   const selected = useRef(props.selected);
@@ -71,7 +69,6 @@ export function DataGrid(props: {
 
   return (
     <AgGridReact<Row>
-      className={props.centerHeaders ? 'center-heads' : undefined}
       ref={grid}
       theme={theme}
       columnDefs={columnDefs}
