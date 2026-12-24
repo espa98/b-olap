@@ -11,7 +11,8 @@ export interface Column {
   type: ColumnType;
   width: number;
   /** 합계 행: 더하기(sum) 또는 합계 값에서 다시 계산 */
-  total?: 'sum' | ((totals: Row) => number);
+  /** 'last'는 잔액처럼 마지막 값 */
+  total?: 'sum' | 'last' | ((totals: Row) => number);
 }
 
 /** 원가(%) 표시: 0이면 "0"(원본과 같음, 담당자 확인 2026-12-23), 아니면 소수 둘째 자리까지 */
@@ -657,6 +658,7 @@ export function totals(columns: Column[], rows: Row[]): Row {
     // `nosum` 행(취소 줄)은 합계에서 뺀다
     if (col.total === 'sum') out[col.field] = rows.every((r) => r[col.field] == null) ? null : rows.reduce((a, r) => a + (r.nosum ? 0 : Number(r[col.field] ?? 0)), 0);
   }
+  for (const col of columns) if (col.total === 'last') out[col.field] = rows.findLast((r) => r[col.field] != null)?.[col.field] ?? null;
   for (const col of columns) if (typeof col.total === 'function') out[col.field] = col.total(out);
   const label = columns.find((x) => x.type === 'text');
   if (label) out[label.field] = '합  계';
@@ -992,6 +994,25 @@ export const PAY_COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 거래원장 (3단계 7번 묶음). 전월잔액·합계 줄은 서버가 만든다 ──
+const balanceColumn: Column = c('balance', '잔액', 'money', 120, { total: 'last' });
+const moved: Column[] = [
+  money('buy1', '위탁', '매입금액'), money('buy2', '현매', '매입금액'), money('ret', '반품금액'), money('paid', '지불금액'),
+  money('settle', '장부조정'), money('account', '장부대조'),
+];
+const payParts = ([['co', '위탁지불내역'], ['ca', '현매지불내역']] as const).flatMap(([k, group]) =>
+  ([['ca', '현금'], ['dr', '어음'], ['on', '송금']] as const).map(([m, header]) => money(`${k}_${m}_decisionmoney`, header, group)));
+export const LEDGER2_COLUMNS = {
+  daily: [c('day', '일자', 'code', 100), ...moved, balanceColumn, c('memo', '비고', 'text', 100)],
+  branches: [c('branchname', '지점명', 'text', 100), ...moved, c('memo', '비고', 'text', 100)],
+  slips: [
+    c('no', 'No', 'code', 55), c('day', '거래일자', 'code', 100), c('rec', 'Rec', 'code', 60), c('kind', '구분', 'code', 60),
+    c('remark', '적요', 'text', 230), qty('qty', '부수', 70), money('buy', '매입금액'), money('ret', '반품금액'), money('paid', '지불금액'),
+    money('settle', '장부조정'), money('account', '장부대조'), balanceColumn,
+  ],
+  pays: [rowno, c('day', '지불일자', 'text', 100), ...payParts, money('total', '합계'), c('memo', '지불내역', 'text', 220)],
+} satisfies Record<string, Column[]>;
+
 /** uBM757·761: 매입처가 행, 합계와 지점마다 (매입 또는 매출)·지불·(%). (%)는 지불 ÷ 기준 금액, 하나라도 0이면 0 */
 export function ratioPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -1121,6 +1142,9 @@ export const SCREENS = {
   bm758: { progId: '7508', title: '매입처별 잔액현황' },
   bm759: { progId: '7509', title: '거래집계현황' },
   bm761: { progId: '7511', title: '매출대비 지불현황' },
+  bm751: { progId: '7501', title: '매입처별 거래원장' },
+  bm760: { progId: '7510', title: '매입처별 상세 거래원장' },
+  bm752: { progId: '7502', title: '매입처별 통합원장' },
   bm410: { progId: '6201', title: '견적현황' },
   bm415: { progId: '6206', title: '납품대기현황' },
   bm450: { progId: '6250', title: '납품완료현황' },
@@ -1238,7 +1262,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
     ],
   },
   { category: '특판관리', groups: [{ title: '진행현황', screens: ['bm410', 'bm415', 'bm450', 'bm419', 'bm423'] }, { title: '특판현황', screens: ['bm451', 'bm452', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458', 'bm459', 'bm460', 'bm461'] }] },
-  { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753', 'bm758', 'bm759', 'bm757', 'bm761'] }] },
+  { category: '지불관리', groups: [{ title: '지불현황', screens: ['bm713', 'bm7113', 'bm755', 'bm756', 'bm753', 'bm758', 'bm759', 'bm757', 'bm761'] }, { title: '거래원장', screens: ['bm751', 'bm760', 'bm752'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },

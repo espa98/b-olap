@@ -10,7 +10,7 @@ import { bizParams, BranchSelect, ConditionBar, dashed, defaultBranch, Field, Gr
 
 interface Props { me: Me; active: boolean }
 type Params = Record<string, string>;
-interface Search { params: Params; label: string; branchName: string; run: number }
+interface Search { params: Params; label: string; branchName: string; run: number; bizName?: string }
 
 /** 조회 버튼을 누른 때의 조건 */
 export function useSearch() {

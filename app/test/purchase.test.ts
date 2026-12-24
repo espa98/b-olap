@@ -12,7 +12,7 @@ import { openWarehouse } from '../server/etl/warehouse.ts';
 import { REPORTS } from '../server/reports.ts';
 import { openWebDb } from '../server/webdb.ts';
 import { hangulNumber } from '../shared/print.ts';
-import { averagePivot, flowPairs, flowTotal, ratioPivot, stockPivot, totals, type Row } from '../shared/screens.ts';
+import { averagePivot, flowPairs, flowTotal, LEDGER2_COLUMNS, ratioPivot, stockPivot, totals, type Row } from '../shared/screens.ts';
 
 const today = new Date(2026, 11, 13);
 const d = (offset: number) => ymd(new Date(2026, 11, 13 + offset));
@@ -501,4 +501,44 @@ test('지불 잔액·집계·대비: 758의 잔액과 759의 현잔액이 같고
   assert.equal(t.r, (Number(t.p) / Number(t.b)) * 100);
   // 지점 분류 2는 '3'으로 시작하는 지점이라 샘플에 없다
   assert.equal((await run('bm757', { ...range, group: '2' })).length, 0);
+});
+
+test('거래원장: 751·760·752의 잔액이 759와 같고, 상세 창의 합이 원장과 같다', async () => {
+  const q = { branch: '201', bizCode: '10001', from: d(-60), to: d(0) };
+  const daily = await run('bm751', q);
+  const last = daily.at(-1)!;
+  const body = daily.slice(1, -1);
+  assert.equal(daily[0].day, '전월잔액');
+  assert.ok(body.length > 1);
+  for (const f of ['buy1', 'buy2', 'ret', 'paid', 'settle', 'account']) assert.equal(total(body, f), Number(last[f]), f);
+  assert.equal(last.balance, body.at(-1)!.balance);
+  const year = (await run('bm759', { branch: '201', from: q.from, to: q.to, kind: '0', noEmpty: '0' })).find((r) => r.bizcode === '10001')!;
+  assert.equal(last.balance, year.balance);
+  // 앞 기간의 잔액이 다음 기간의 전월잔액
+  assert.equal((await run('bm751', { ...q, from: d(-30) }))[0].balance, (await run('bm751', { ...q, to: d(-31) })).at(-1)!.balance);
+
+  const slipRows = await run('bm760', q);
+  assert.equal(slipRows[0].balance, daily[0].balance);
+  assert.equal(slipRows.at(-1)!.balance, last.balance);
+  assert.equal(slipRows.at(-1)!.buy, Number(last.buy1) + Number(last.buy2));
+  const bought = slipRows.find((r) => r.gubun === '10')!;
+  assert.match(String(bought.remark), / \d+종$/);
+  const lines = await run('bm760/buy-lines', { ...q, from: String(bought.recDate), to: String(bought.recDate), buyNo: String(bought.slip) });
+  assert.ok(lines.length > 0);
+
+  const day = body.find((r) => Number(r.paid) > 0)!;
+  const at = { ...q, from: String(day.key), to: String(day.key) };
+  assert.equal(total(await run('bm751/pays', at), 'total'), Number(day.paid));
+  const buyDay = body.find((r) => Number(r.buy1) + Number(r.buy2) > 0)!;
+  const buys = await run('bm751/buys', { ...q, from: String(buyDay.key), to: String(buyDay.key) });
+  assert.equal(total(buys, 'total_money'), Number(buyDay.buy1) + Number(buyDay.buy2));
+
+  const all = { branches: '201,203', bizCode: '10001', from: q.from, to: q.to };
+  const merged = await run('bm752', all);
+  assert.ok(Number(merged.at(-1)!.paid) >= Number(last.paid));
+  const d2 = merged.slice(1, -1).find((r) => Number(r.paid) > 0)!;
+  const byBranch = await run('bm752/branches', { ...all, from: String(d2.key), to: String(d2.key) });
+  for (const f of ['buy1', 'buy2', 'ret', 'paid', 'settle', 'account']) assert.equal(total(byBranch, f), Number(d2[f]), f);
+  // 마지막 값 합계: 인쇄의 누계 잔액
+  assert.equal(totals(LEDGER2_COLUMNS.daily, daily.slice(0, -1)).balance, last.balance);
 });

@@ -31,7 +31,7 @@ interface PopupProps {
 }
 
 /** 표 하나짜리 팝업 */
-function ListPopup({ screen, title, label, path, params, columns, onClose, print, next }: PopupProps) {
+export function ListPopup({ screen, title, label, path, params, columns, onClose, print, next }: PopupProps) {
   const report = useReport(path, params);
   const rows = report.data?.rows ?? [];
   const [row, pick] = usePicked(rows);
