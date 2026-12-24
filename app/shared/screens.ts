@@ -702,10 +702,59 @@ export const BUY_COLUMNS = {
   bm256Slips: [rowno, bizNameCol, chitDate, ...buyPairs],
   bm257Main: [c('reg_date', '일자(월)', 'text', 90), ...dayCounts],
   bm257Days: [c('reg_date', '일자(일)', 'text', 95), ...dayCounts],
+  bm291: [rowno, c('branchname', '지점명', 'text', 100), bizNameCol, c('bizcode', '코드', 'code', 80), ...buyPairs],
+  bm293: [rowno, goodsName, pubName, c('writer', '저자명', 'text', 100), ...buyLine],
+  bm295: [rowno, c('branchname', '지점명', 'text', 100), pubName, c('pubcode', '코드', 'code', 80), ...buyPairs],
+  bm297: [rowno, goodsName, bizNameCol, c('writer', '저자명', 'text', 100), ...buyLine],
+  bm253: [rowno, c('name', '대분류명', 'text', 180), ...buyPairs],
+  bm253_1: [rowno, c('name', '중분류명', 'text', 180), ...buyPairs],
 } satisfies Record<string, Column[]>;
+
+/** uBM294·298: 도서별 매입 수량을 지점 열로. 열은 운영 중인 지점 전체(원본은 9곳 고정) */
+export const buyByBranchColumns = (branches: { code: string; name: string }[]): Column[] => [
+  rowno, goodsName, pubName, c('writer', '저자명', 'text', 100), c('price', '정가', 'money', 80),
+  c('buydiv_text', '구분', 'code', 60), c('buy_rate', '(%)', 'code', 60), c('buy_cost', '단가', 'money', 80),
+  ...branches.map((b) => c(`b${b.code}`, b.name, 'qty', 80, { group: '매입현황', ...sum })),
+  c('total', '합계', 'qty', 80, { group: '매입현황', ...sum }),
+];
+
+/** uBM258: 매입처가 행, 지점마다 정가금액·단가금액·(%). (%)는 단가 ÷ 정가 */
+export function averagePivot(long: Row[]): { columns: Column[]; rows: Row[] } {
+  const branches = new Map<string, string>();
+  const rows = new Map<string, Row>();
+  for (const r of long) {
+    const code = String(r.branchcode);
+    branches.set(code, String(r.branchname));
+    const row = rows.get(String(r.bizcode)) ?? { bizcode: r.bizcode, bizname: r.bizname };
+    row[`p${code}`] = Number(row[`p${code}`] ?? 0) + Number(r.list_amount);
+    row[`c${code}`] = Number(row[`c${code}`] ?? 0) + Number(r.cost_amount);
+    rows.set(String(r.bizcode), row);
+  }
+  const codes = [...branches.keys()].sort();
+  for (const row of rows.values()) {
+    for (const code of codes) {
+      row[`p${code}`] ??= 0;
+      row[`c${code}`] ??= 0;
+      row[`r${code}`] = ratio(Number(row[`c${code}`]), Number(row[`p${code}`]));
+    }
+  }
+  const columns: Column[] = [c('bizname', '매입처명', 'text', 170), ...codes.flatMap((code) => {
+    const group = branches.get(code)!;
+    return [
+      c(`p${code}`, '정가금액', 'money', 110, { group, ...sum }),
+      c(`c${code}`, '단가금액', 'money', 110, { group, ...sum }),
+      c(`r${code}`, '(%)', 'percent', 65, { group, total: (t: Row) => ratio(Number(t[`c${code}`]), Number(t[`p${code}`])) }),
+    ];
+  })];
+  return { columns, rows: [...rows.values()] };
+}
 
 export const SCREENS = {
   bm251: { progId: '6011', title: '매입처별 매입현황' },
+  bm291: { progId: '6091', title: '매입처별 매입현황(II)' },
+  bm295: { progId: '6095', title: '출판사별 매입현황(II)' },
+  bm253: { progId: '6013', title: '분류별 매입현황' },
+  bm258: { progId: '6018', title: '매입평균현황' },
   bm252: { progId: '6012', title: '출판사별 매입현황' },
   bm254: { progId: '6014', title: '도서별 매입현황' },
   bm255: { progId: '6015', title: '전표별 매입현황' },
@@ -781,7 +830,7 @@ export type ScreenId = keyof typeof SCREENS;
 
 /** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같다 */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
-  { category: '매입관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm252', 'bm254', 'bm255', 'bm256', 'bm257'] }] },
+  { category: '매입관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] }] },
   {
     category: '판매관리',
     groups: [

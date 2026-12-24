@@ -12,6 +12,10 @@ import type { Warehouse } from './etl/warehouse.ts';
 export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean }> = {
   // 매입(2단계)
   bm251: { duckdb: true },
+  bm291: { duckdb: true },
+  bm295: { duckdb: true },
+  bm258: { duckdb: true },
+  bm253: { duckdb: false }, // 분류 테이블은 적재하지 않는다
   bm252: { duckdb: true },
   bm254: { duckdb: true },
   bm255: { duckdb: true },

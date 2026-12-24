@@ -1,7 +1,7 @@
 // 조회 정의의 공통 부분: 조건 검증, 지점 조건, 정의 함수
 import { z } from 'zod';
 import { ALL_BRANCHES, type Row, type ScreenId } from '../shared/screens.ts';
-import type { User } from './auth.ts';
+import { HttpError, type User } from './auth.ts';
 import type { DataSource, Params } from './db/source.ts';
 
 export const MAX_DAYS = 366; // (제안) 화면별 조회 기간 상한
@@ -39,3 +39,30 @@ export const define = <S extends z.ZodType>(screen: ScreenId, params: S, run: (s
 });
 
 export const base = (p: { from: string; to: string }): Params => ({ fromDate: p.from, toDate: p.to });
+
+/** 지점을 열로 펼칠 때의 허용 지점과 열(uBM653, uBM656) */
+export function pivotBranches(user: User) {
+  const allowed = user.branches.map((b) => b.code).filter((c) => c !== ALL_BRANCHES);
+  if (!allowed.length) throw new HttpError(403, '조회할 수 있는 지점이 없습니다');
+  return { allowed, columns: user.operating.map((b) => b.code).filter((c) => c !== ALL_BRANCHES) };
+}
+/**
+ * 지점 피벗: 행 키가 같은 세로 행을 모아 `b<지점코드>` 열로 펼친다.
+ * 열은 `columns`(운영 중인 지점 전체)이고, 허용되지 않은 지점의 값은 null로 가린다(담당자 확인).
+ * 허용 지점의 자료가 하나도 없는 행은 뺀다(다른 지점에만 팔린 상품이 있다는 사실도 숨김).
+ */
+export function pivotByBranch(long: Row[], columns: string[], allowed: string[], keys: string[]): Row[] {
+  const out = new Map<string, Row>();
+  const branches = allowed;
+  for (const { branchcode, ea, ...rest } of long) {
+    if (!branches.includes(String(branchcode))) continue;
+    const key = JSON.stringify(keys.map((k) => rest[k]));
+    let row = out.get(key);
+    if (!row) {
+      row = { ...rest, ...Object.fromEntries(columns.map((b) => [`b${b}`, allowed.includes(b) ? 0 : null])) };
+      out.set(key, row);
+    }
+    row[`b${branchcode}`] = Number(row[`b${branchcode}`]) + Number(ea);
+  }
+  return [...out.values()];
+}

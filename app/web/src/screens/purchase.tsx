@@ -13,14 +13,14 @@ type Params = Record<string, string>;
 interface Search { params: Params; label: string; branchName: string; run: number }
 
 /** 조회 버튼을 누른 때의 조건 */
-function useSearch() {
+export function useSearch() {
   const [search, setSearch] = useState<Search | null>(null);
   const start = (next: Omit<Search, 'run'>) => setSearch((s) => ({ ...next, run: (s?.run ?? 0) + 1 }));
   return [search, start] as const;
 }
 
 /** 목록에서 고른 줄. 고르지 않았거나 다시 조회했으면 첫 줄 */
-function usePicked(rows: Row[]) {
+export function usePicked(rows: Row[]) {
   const [picked, setPicked] = useState<Row>();
   return [picked && rows.includes(picked) ? picked : rows[0], setPicked] as const;
 }
@@ -32,7 +32,7 @@ function useDetail(path: string, search: Search | null, row: Row | undefined, pa
 }
 
 /** 상품 구분. `initial`은 원본이 처음 고르는 순번 */
-function useKind(me: Me, initial = 0) {
+export function useKind(me: Me, initial = 0) {
   const [kind, setKind] = useState(me.kinds[initial]?.kind ?? me.kinds[0]?.kind ?? '');
   const picked = me.kinds.find((k) => k.kind === kind) ?? { kind, name: '' };
   const select = (
@@ -47,13 +47,13 @@ function useKind(me: Me, initial = 0) {
   return { value: kindParam(picked), name: picked.name, select };
 }
 
-function useBranchPeriod(me: Me) {
+export function useBranchPeriod(me: Me) {
   const [branch, setBranch] = useState(defaultBranch(me));
   const [from, setFrom] = useState(todayIso);
   const [to, setTo] = useState(todayIso);
   const name = me.branches.find((b) => b.code === branch)?.name ?? branch;
   return {
-    branch, name,
+    branch, setBranch, name,
     params: { branch, from: toYmd(from), to: toYmd(to) },
     label: `지점: ${name} / 매입일자: ${from} ~ ${to}`,
     select: <BranchSelect me={me} value={branch} onChange={setBranch} />,

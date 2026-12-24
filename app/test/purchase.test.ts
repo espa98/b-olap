@@ -11,7 +11,7 @@ import { runLoad } from '../server/etl/load.ts';
 import { openWarehouse } from '../server/etl/warehouse.ts';
 import { REPORTS } from '../server/reports.ts';
 import { openWebDb } from '../server/webdb.ts';
-import type { Row } from '../shared/screens.ts';
+import { averagePivot, totals, type Row } from '../shared/screens.ts';
 
 const today = new Date(2026, 11, 13);
 const d = (offset: number) => ymd(new Date(2026, 11, 13 + offset));
@@ -85,3 +85,54 @@ test('저장소 적재 뒤 매입 화면 결과가 업무 DB와 같다', async (
   assert.deepEqual(await run('bm255', day, stored), await run('bm255', day));
   warehouse.close();
 });
+
+test('2번 묶음: 지점별 목록, 전표, 도서, 지점 열, 분류, 평균의 합계가 맞는다', async () => {
+  const all = { ...period, branch: '200', kind: '0' };
+  const list = await run('bm291', all);
+  assert.deepEqual([...new Set(list.map((r) => r.branchcode))].sort(), ['201', '203', '404']);
+  const one = list.find((r) => r.branchcode === '203')!;
+  const key = { ...period, bizCode: String(one.bizcode) };
+  const slips = await run('bm291/slips', key);
+  assert.equal(total(slips, 'total_money'), Number(one.total_money));
+  assert.equal(total(await run('bm291/lines', { ...period, buyNo: String(slips[0].buy_no) }), 'buy_money'), Number(slips[0].total_money));
+  const books = await run('bm291/by-branch', { from: period.from, to: period.to, bizCode: String(one.bizcode) });
+  assert.equal(total(books, 'total'), total(list.filter((r) => r.bizcode === one.bizcode), 'total_ea'));
+
+  const pubs = await run('bm295', all);
+  assert.equal(total(pubs, 'total_money'), total(list, 'total_money'));
+  const pub = pubs.find((r) => r.branchcode === '203')!;
+  const pubKey = { ...period, kind: '0', pubCode: String(pub.pubcode) };
+  const pubSlips = await run('bm295/slips', pubKey);
+  assert.equal(total(pubSlips, 'total_money'), Number(pub.total_money));
+  assert.equal(total(await run('bm295/lines', { ...pubKey, buyNo: String(pubSlips[0].buy_no) }), 'buy_money'), Number(pubSlips[0].total_money));
+  const pubBooks = await run('bm295/by-branch', { from: period.from, to: period.to, pubCode: String(pub.pubcode) });
+  assert.equal(total(pubBooks, 'total'), total(pubs.filter((r) => r.pubcode === pub.pubcode), 'total_ea'));
+
+  const cats = await run('bm253', { ...period, kind: '0' });
+  assert.equal(total(cats, 'total_money'), total(list.filter((r) => r.branchcode === '203'), 'total_money'));
+  for (const c of cats) {
+    const sub = await run('bm253/sub', { ...period, bookKind: String(c.book_kind), cate1: String(c.cate1) });
+    assert.equal(total(sub, 'total_money'), Number(c.total_money), String(c.name));
+  }
+
+  const long = await run('bm258', { from: period.from, to: period.to, kind: '0' });
+  const pivot = averagePivot(long);
+  const sums = totals(pivot.columns, pivot.rows);
+  assert.equal(sums.c203, total(long.filter((r) => r.branchcode === '203'), 'cost_amount'));
+  assert.ok(Number(sums.r203) > 0 && Number(sums.r203) <= 100);
+});
+
+test('2번 묶음: 저장소 결과가 업무 DB와 같다', async () => {
+  const warehouse = openWarehouse(dir);
+  const stored = (await warehouse.current())!.source;
+  const past = { from: d(-60), to: d(-1) };
+  for (const path of ['bm291', 'bm295']) {
+    const params = { ...past, branch: '200', kind: '0' };
+    const live = await run(path, params);
+    assert.ok(live.length > 0, path);
+    assert.deepEqual(await run(path, params, stored), live, path);
+  }
+  assert.deepEqual(await run('bm258', { ...past, kind: '0' }, stored), await run('bm258', { ...past, kind: '0' }));
+  warehouse.close();
+});
+

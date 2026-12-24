@@ -1,7 +1,7 @@
 // 시범 화면 3개의 조회. SQL은 Specs의 추출 결과를 바탕으로 표준 SQL로 다듬은 것.
 import { ALL_BRANCHES, ratio, type Row, type ScreenId } from '../shared/screens.ts';
-import { HttpError, requireBranch, type User } from './auth.ts';
-import { base, branchCond, code, define, period, pubCode, text, type Report } from './report-kit.ts';
+import { requireBranch } from './auth.ts';
+import { base, branchCond, code, define, period, pivotBranches, pivotByBranch, pubCode, text, type Report } from './report-kit.ts';
 import { ANALYSIS_REPORTS } from './reports-analysis.ts';
 import { BRANCH_REPORTS } from './reports-branch.ts';
 import { TREND_REPORTS } from './reports-trend.ts';
@@ -9,9 +9,10 @@ import { CATEGORY_REPORTS } from './reports-category.ts';
 import { goodsDetailReports } from './reports-goods.ts';
 import { MEMBER_REPORTS } from './reports-member.ts';
 import { PURCHASE_REPORTS } from './reports-purchase.ts';
+import { PURCHASE2_REPORTS } from './reports-purchase2.ts';
 import { POS_REPORTS } from './reports-pos.ts';
 
-export { MAX_DAYS, type Report } from './report-kit.ts';
+export { MAX_DAYS, pivotByBranch, type Report } from './report-kit.ts';
 
 const SALES = '(select * from salede union all select * from tsalede)';
 
@@ -58,18 +59,13 @@ const withRates = (r: Row): Row => ({
   rate_price: ratio(Number(r.sale_buy), Number(r.sale_price)),
   rate_cost: ratio(Number(r.sale_buy), Number(r.sale_cost)),
 });
-/** 지점을 열로 펼칠 때의 허용 지점과 열(uBM653, uBM656) */
-function pivotBranches(user: User) {
-  const allowed = user.branches.map((b) => b.code).filter((c) => c !== ALL_BRANCHES);
-  if (!allowed.length) throw new HttpError(403, '조회할 수 있는 지점이 없습니다');
-  return { allowed, columns: user.operating.map((b) => b.code).filter((c) => c !== ALL_BRANCHES) };
-}
 /** 이름이 비어 있는 매입처는 매입처코드로 대신한다(담당자 확인 2026-12-23) */
 const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), ${code})`;
 
 export const REPORTS: Record<string, Report> = {
   ...POS_REPORTS,
   ...PURCHASE_REPORTS,
+  ...PURCHASE2_REPORTS,
   ...BRANCH_REPORTS, ...ANALYSIS_REPORTS, ...TREND_REPORTS, ...CATEGORY_REPORTS, ...goodsDetailReports('bm154'), ...goodsDetailReports('bm584'), ...MEMBER_REPORTS,
   // ── uBM659 상품별 판매현황 ──
   'bm659': define('bm659', period({ branch: code, bizName: text, bizCode: code.optional(), kind: code }), async (source, user, p) => {
@@ -305,24 +301,3 @@ export const REPORTS: Record<string, Report> = {
     );
   }),
 };
-
-/**
- * 지점 피벗: 행 키가 같은 세로 행을 모아 `b<지점코드>` 열로 펼친다.
- * 열은 `columns`(운영 중인 지점 전체)이고, 허용되지 않은 지점의 값은 null로 가린다(담당자 확인).
- * 허용 지점의 자료가 하나도 없는 행은 뺀다(다른 지점에만 팔린 상품이 있다는 사실도 숨김).
- */
-export function pivotByBranch(long: Row[], columns: string[], allowed: string[], keys: string[]): Row[] {
-  const out = new Map<string, Row>();
-  const branches = allowed;
-  for (const { branchcode, ea, ...rest } of long) {
-    if (!branches.includes(String(branchcode))) continue;
-    const key = JSON.stringify(keys.map((k) => rest[k]));
-    let row = out.get(key);
-    if (!row) {
-      row = { ...rest, ...Object.fromEntries(columns.map((b) => [`b${b}`, allowed.includes(b) ? 0 : null])) };
-      out.set(key, row);
-    }
-    row[`b${branchcode}`] = Number(row[`b${branchcode}`]) + Number(ea);
-  }
-  return [...out.values()];
-}

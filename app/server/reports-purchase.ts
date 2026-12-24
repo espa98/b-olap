@@ -7,46 +7,46 @@ import type { Params } from './db/source.ts';
 import { base, code, define, period, text, type Report } from './report-kit.ts';
 import { goodsFilter } from './reports-category.ts';
 
-const n = (v: unknown) => Number(v ?? 0);
-const s = (v: unknown) => String(v ?? '').trimEnd();
-const dashed = (v: unknown) => {
+export const n = (v: unknown) => Number(v ?? 0);
+export const s = (v: unknown) => String(v ?? '').trimEnd();
+export const dashed = (v: unknown) => {
   const d = s(v);
   return d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` : d.length === 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}` : d;
 };
-const BUYDIV: Record<string, string> = { '1': '위탁', '2': '매절', '3': '현매' };
-const BIZNAME = "coalesce(nullif(z.name, ''), b.bizcode)";
-const PUBNAME = "coalesce(p.name, '(미등록)')";
-const PUBCODE = "coalesce(g.pubcode, '-')";
-const pubCode = z.union([code, z.literal('-')]);
+export const BUYDIV: Record<string, string> = { '1': '위탁', '2': '매절', '3': '현매' };
+export const BIZNAME = "coalesce(nullif(z.name, ''), b.bizcode)";
+export const PUBNAME = "coalesce(p.name, '(미등록)')";
+export const PUBCODE = "coalesce(g.pubcode, '-')";
+export const pubCode = z.union([code, z.literal('-')]);
 /** 상품코드는 CHAR(13)이라 12자리 코드는 뒤에 공백이 붙어 있다 */
 const goodsCode = z.string().regex(/^\w{1,13} *$/);
-const slipNo = z.string().regex(/^[\w-]{1,20}$/);
+export const slipNo = z.string().regex(/^[\w-]{1,20}$/);
 
-const check = (user: User, p: { branch: string }) => requireBranch(user, p.branch);
-const at = (p: { branch: string; from: string; to: string }, extra: Params = {}): Params => ({ ...base(p), branchCode: p.branch, ...extra });
+export const check = (user: User, p: { branch: string }) => requireBranch(user, p.branch);
+export const at = (p: { branch: string; from: string; to: string }, extra: Params = {}): Params => ({ ...base(p), branchCode: p.branch, ...extra });
 
 /** 전표(b)의 기간 조건 */
-const HEAD = 'b.branchcode = :branchCode and b.reg_date between :fromDate and :toDate';
-const LINES = `buy b join buyde d on d.branchcode = b.branchcode and d.buy_no = b.buy_no
+export const HEAD = 'b.branchcode = :branchCode and b.reg_date between :fromDate and :toDate';
+export const LINES = `buy b join buyde d on d.branchcode = b.branchcode and d.buy_no = b.buy_no
   left join goods g on g.goodscode = d.goodscode left join pub p on p.pubcode = g.pubcode`;
-const LINE_COLUMNS = `d.buydiv_flag, d.goods_price, d.buy_rate, d.buy_cost, d.buy_ea, d.buy_money, d.buy_tax,
+export const LINE_COLUMNS = `d.buydiv_flag, d.goods_price, d.buy_rate, d.buy_cost, d.buy_ea, d.buy_money, d.buy_tax,
   g.barcode, coalesce(g.name, d.goodscode) as goodsname, ${PUBNAME} as pubname`;
-const lineRow = (r: Row): Row => ({
+export const lineRow = (r: Row): Row => ({
   ...r, reg_date: dashed(r.reg_date), chit_date: s(r.chit_date), buydiv_text: BUYDIV[s(r.buydiv_flag)] ?? '',
 });
-const HEAD_SUMS = ['commit', 'sellout', 'cashbuy']
+export const HEAD_SUMS = ['commit', 'sellout', 'cashbuy']
   .flatMap((k) => [`sum(b.${k}_tea) as ${k}_ea`, `sum(b.${k}_tmoney) as ${k}_money`]).join(', ');
 /** 위탁·매절·현매를 더한 합계 열 */
-const withTotal = (r: Row): Row => ({
+export const withTotal = (r: Row): Row => ({
   ...r,
   total_ea: n(r.commit_ea) + n(r.sellout_ea) + n(r.cashbuy_ea),
   total_money: n(r.commit_money) + n(r.sellout_money) + n(r.cashbuy_money),
 });
-const slipRow = (r: Row): Row => withTotal({ ...r, reg_date: dashed(r.reg_date), chit_date: s(r.chit_date), buy_no: s(r.buy_no), bizcode: s(r.bizcode) });
+export const slipRow = (r: Row): Row => withTotal({ ...r, reg_date: dashed(r.reg_date), chit_date: s(r.chit_date), buy_no: s(r.buy_no), bizcode: s(r.bizcode) });
 
 /** 매입처 유형(원본 biz_kind). '0'은 전체 */
-const bizKind = (kind: string) => (kind === '0' ? '' : 'and z.biz_kind = :kind');
-const bizJoin = 'left join biz z on z.bizcode = b.bizcode';
+export const bizKind = (kind: string) => (kind === '0' ? '' : 'and z.biz_kind = :kind');
+export const bizJoin = 'left join biz z on z.bizcode = b.bizcode';
 
 /** 매입일보·월보의 요약 줄. `key`는 일자 또는 월 */
 const summary = (key: string, kind: string, where = HEAD) => `
@@ -58,7 +58,7 @@ const summary = (key: string, kind: string, where = HEAD) => `
 const summaryRow = (r: Row): Row => withTotal({ ...r, key: s(r.reg_date), reg_date: dashed(r.reg_date) });
 
 /** 전표 상세 줄(uBM251·256의 아래 표). `pubFilter`는 uBM252 */
-const slipLines = (pubFilter = '') => `
+export const slipLines = (pubFilter = '') => `
   select b.reg_date, b.chit_date, ${LINE_COLUMNS}
   from ${LINES}
   where ${HEAD} and b.buy_no = :buyNo ${pubFilter}
@@ -67,7 +67,7 @@ const oneSlip = period({ branch: code, buyNo: slipNo });
 
 const bizSearch = { branch: code, kind: code, bizName: text, bizCode: code.optional() };
 /** uBM251: 매입처 조건. 팝업에서 고르면 코드, 아니면 이름 일부 */
-const bizCond = (p: { bizName: string; bizCode?: string }) =>
+export const bizCond = (p: { bizName: string; bizCode?: string }) =>
   p.bizCode ? 'and b.bizcode = :bizCode' : p.bizName.trim() ? "and z.name like '%' || :bizName || '%'" : '';
 
 /** 상품별 화면의 조건: 도서명·코드, 상품 구분(book_or_not) */
@@ -258,7 +258,7 @@ export const PURCHASE_REPORTS: Record<string, Report> = {
 };
 
 /** uBM252의 전표 줄(출판사별). `cond`는 출판사 조건 */
-async function publisherSlips(query: (sql: string, params?: Params) => Promise<Row[]>, params: Params, kind: string, cond: string) {
+export async function publisherSlips(query: (sql: string, params?: Params) => Promise<Row[]>, params: Params, kind: string, cond: string) {
   const byKind = ['1', '2', '3'].flatMap((flag, i) => {
     const name = ['commit', 'sellout', 'cashbuy'][i];
     return [

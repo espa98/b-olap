@@ -42,6 +42,8 @@ export async function duckDbSource(setup: (run: (sql: string) => Promise<void>) 
   const { DuckDBInstance } = await import('@duckdb/node-api');
   const connection = await (await DuckDBInstance.create(':memory:')).connect();
   const exec = async (sql: string) => void (await connection.run(sql));
+  // DuckDB 2.0.1: 정수 집계를 좁은 타입으로 줄이다가 변환 오류가 나는 조회가 있다(uBM253_1)
+  await exec("set disabled_optimizers = 'compressed_materialization'");
   await setup(exec);
   const query = duckQuery(connection);
   return {
