@@ -859,6 +859,44 @@ export const DEPOSIT_COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 특판 매출 (3단계 2번 묶음) ──
+const costRate = (buy: string, sales: string): Column =>
+  c('rate', '(%)', 'percent', 70, { total: (t) => ratio(Number(t[buy]), Number(t[sales])) });
+const moveColumns = (outLabel: string, inLabel: string): Column[] => [
+  qty('out_cnt', outLabel, 85), money('out_money', '매출금액'), qty('in_cnt', inLabel, 85), money('in_money', '반입금액'), money('sales', '실매출액'),
+  qty('bill_cnt', '수금건수', 85), money('bill_money', '수금액'), money('fee_money', '장부조정'),
+];
+const ownerColumns = (label: string, list = false): Column[] => [
+  rowno, c('name', label, 'text', 180),
+  c('deli_ea', '수량', 'qty', 75, { group: list ? '매출내역(정가)' : '매출내역', ...sum }),
+  money('deli_money', '금액', list ? '매출내역(정가)' : '매출내역'),
+  c('return_ea', '수량', 'qty', 75, { group: list ? '반입내역(정가)' : '반입내역', ...sum }),
+  money('return_money', '금액', list ? '반입내역(정가)' : '반입내역'),
+  ...(list ? [money('discount', '할인금액')] : []),
+  c('sale_ea', '수량', 'qty', 75, { group: '실매출내역', ...sum }), money('sale_money', '금액', '실매출내역'),
+  money('buy_money', '매입원가'), costRate('buy_money', 'sale_money'),
+];
+export const SPECIAL_COLUMNS = {
+  bm451: [
+    rowno, c('name', '매출처명', 'text', 180), money('pmoney', '전미수금액'), money('omoney', '매출금액'), money('imoney', '반입금액'),
+    money('sales', '실매출액'), money('money1', '수금액'), money('money2', '장부조정'), money('balance', '미수금액'), money('smoney', '매출원가'),
+    costRate('smoney', 'sales'),
+  ],
+  bm453: [c('day', '일자', 'text', 100), ...moveColumns('매출건수', '반입건수')],
+  bm453Lines: [rowno, c('name', '매출처명', 'text', 160), ...moveColumns('매출수량', '반입수량')],
+  bm454: [c('day', '일자(월)', 'text', 90), ...moveColumns('매출건수', '반입건수')],
+  bm454Days: [c('day', '일자', 'text', 100), ...moveColumns('매출수량', '반입수량')],
+  bm455: ownerColumns('매입처명'),
+  bm456: ownerColumns('매출처명', true),
+  bm457: ownerColumns('출판사명'),
+  bm458: [rowno, c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 130), c('price', '정가', 'money', 80), qty('deli_ea', '수량')],
+  bm458Lines: [
+    rowno, c('complete_date', '매출일자', 'text', 95), c('name', '매출처명', 'text', 150), c('price', '정가', 'money', 80),
+    c('offerrate', '매출율', 'code', 65), c('offercost', '매출단가', 'money', 85), qty('deli_ea', '매출수량'), money('deli_money', '매출금액'),
+    qty('return_ea', '반입수량'), money('return_money', '반입금액'),
+  ],
+} satisfies Record<string, Column[]>;
+
 /** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
 export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
   const branches = new Map<string, string>();
@@ -946,6 +984,13 @@ export const SCREENS = {
   bm486: { progId: '6286', title: '계좌별 입금현황' },
   bm487: { progId: '6287', title: '적요별 입금현황' },
   bm488: { progId: '6288', title: '분류별 입금현황' },
+  bm451: { progId: '6251', title: '기간별 매출현황' },
+  bm453: { progId: '6253', title: '매출일보' },
+  bm454: { progId: '6254', title: '매출월보' },
+  bm455: { progId: '6255', title: '매입처별 매출현황' },
+  bm456: { progId: '6256', title: '매출처별 매출현황' },
+  bm457: { progId: '6257', title: '출판사별 매출현황' },
+  bm458: { progId: '6258', title: '상품별 매출현황' },
   bm251: { progId: '6011', title: '매입처별 매입현황' },
   bm351: { progId: '6111', title: '매입처별 반품현황' },
   bm391: { progId: '6191', title: '매입처별 반품현황(II)' },
@@ -1046,6 +1091,7 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
       { title: '정산현황', screens: ['bm551', 'bm552', 'bm553', 'bm554', 'bm555', 'bm556', 'bm557', 'bm558', 'bm559'] },
     ],
   },
+  { category: '특판관리', groups: [{ title: '특판현황', screens: ['bm451', 'bm453', 'bm454', 'bm455', 'bm456', 'bm457', 'bm458'] }] },
   { category: '재고관리', groups: [
     { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
     { title: '재고조정현황', screens: ['bm923', 'bm931'] },

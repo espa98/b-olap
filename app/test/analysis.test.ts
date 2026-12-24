@@ -172,7 +172,7 @@ test('반품현황: 수량·금액은 부호를 뒤집어 보인다', async () =
 
 test('담당자 답변(2차): 특판 반품 수량은 빼고, 특판 매출건수는 결재방법별·상품분류별이 같다', async () => {
   // 상품 줄이 없는 특판 전표도 건수에 들어간다
-  await source.exec!("insert into delivery values ('201', 'EMPTY1', '20001', '2', '20261101')");
+  await source.exec!("insert into delivery (branchcode, deli_no, bizcode, state_flag, complete_date) values ('201', 'EMPTY1', '20001', '2', '20261101')");
   const [pay, goods] = await Promise.all([rows('bm1011', { kind2: '2' }), rows('bm1012', { kind2: '2' })]);
   assert.equal(sum(pay, 'sale_count'), sum(goods, 'sale_count'));
   assert.equal(sum(pay, 'sale_ea'), sum(goods, 'sale_ea'));
@@ -180,8 +180,8 @@ test('담당자 답변(2차): 특판 반품 수량은 빼고, 특판 매출건�
 
 test('담당자 답변: 특판 순매출의 부가세는 모든 화면이 버림', async () => {
   // 과세 1,000원 × 1: 1000 / 1.1 = 909.09…, 15원: 13.6…은 버리면 13(반올림이면 14)
-  await source.exec!("insert into delivery values ('201', 'VAT1', '20001', '2', '20270101')");
-  await source.exec!("insert into deliveryde values ('201', 'VAT1', 1, 'G00001', 20, 15, 1, '10001', 60, '1', 'D', 80, 'P001')");
+  await source.exec!("insert into delivery (branchcode, deli_no, bizcode, state_flag, complete_date) values ('201', 'VAT1', '20001', '2', '20270101')");
+  await source.exec!("insert into deliveryde (branchcode, deli_no, deli_index, goodscode, price, offercost, deli_ea, bizcode, buyrate, buydiv_flag, vat_flag, offerrate, pubcode) values ('201', 'VAT1', 1, 'G00001', 20, 15, 1, '10001', 60, '1', 'D', 80, 'P001')");
   const q = { from: '20270101', to: '20270101', kind2: '2' };
   const [pay, goods] = await Promise.all([rows('bm1011', q), rows('bm1012', q)]);
   assert.equal(sum(pay, 'net'), 13);

@@ -364,3 +364,33 @@ test('예금 입금현황: 목록과 상세 합계가 맞고, 지점 권한을 �
   }
 });
 
+test('특판 매출: 일보·월보·매입처·매출처·출판사·상품의 합계가 서로 맞는다', async () => {
+  const q = { branch: '200', from: d(-100), to: d(0) };
+  const days = await run('bm453', q);
+  const months = await run('bm454', q);
+  for (const f of ['out_money', 'in_money', 'bill_money', 'fee_money']) assert.equal(total(months, f), total(days, f), f);
+  assert.ok(total(days, 'out_money') > 0 && total(days, 'in_money') > 0 && total(days, 'bill_money') > 0);
+  const day = String(days[0].key);
+  assert.equal(total(await run('bm453/lines', { ...q, from: day, to: day }), 'sales'), Number(days[0].sales));
+  assert.equal(total(await run('bm454/days', q), 'sales'), total(days, 'sales'));
+
+  const suppliers = await run('bm455', q);
+  const customersRows = await run('bm456', q);
+  const pubs = await run('bm457', q);
+  assert.equal(total(suppliers, 'sale_money'), total(days, 'sales'));
+  assert.equal(total(customersRows, 'sale_money'), total(days, 'sales'));
+  assert.equal(total(pubs, 'sale_money'), total(days, 'sales'));
+  assert.equal(total(suppliers, 'buy_money'), total(customersRows, 'buy_money'));
+
+  const balance = await run('bm451', q);
+  assert.equal(total(balance, 'sales'), total(days, 'sales'));
+  for (const r of balance) assert.equal(Number(r.balance), Number(r.pmoney) + Number(r.sales) - Number(r.money1) - Number(r.money2));
+  // 앞 기간의 미수금액이 다음 기간의 전미수금액이 된다
+  const before = await run('bm451', { ...q, from: d(-200), to: d(-101) });
+  assert.equal(total(before, 'balance'), total(balance, 'pmoney'));
+
+  const goods = await run('bm458', { ...q, goods: '' });
+  const lines = await run('bm458/lines', { ...q, goodscode: String(goods[0].goodscode) });
+  assert.equal(total(lines, 'deli_ea') + total(lines, 'return_ea'), Number(goods[0].deli_ea));
+});
+

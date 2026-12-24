@@ -43,6 +43,14 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm486: { duckdb: false }, // 예금 테이블은 적재하지 않는다
   bm487: { duckdb: false },
   bm488: { duckdb: false },
+  // 특판 매출: 업무 DB(자료가 작다)
+  bm451: { duckdb: false },
+  bm453: { duckdb: false },
+  bm454: { duckdb: false },
+  bm455: { duckdb: false },
+  bm456: { duckdb: false },
+  bm457: { duckdb: false },
+  bm458: { duckdb: false },
   bm251: { duckdb: true },
   bm291: { duckdb: true },
   bm295: { duckdb: true },

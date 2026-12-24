@@ -7,6 +7,6 @@ test('메뉴에는 모든 화면이 한 번씩 있고, 권한대로 분류가 �
   const listed = MENU.flatMap((m) => m.groups.flatMap((g) => g.screens));
   assert.equal(listed.length, new Set(listed).size);
   assert.deepEqual([...listed].sort(), (Object.keys(SCREENS) as ScreenId[]).sort());
-  assert.deepEqual(MENU.map((m) => m.category), ['매입관리', '반품관리', '판매관리', '재고관리', '정산관리', '예금관리', '분석관리']);
+  assert.deepEqual(MENU.map((m) => m.category), ['매입관리', '반품관리', '판매관리', '특판관리', '재고관리', '정산관리', '예금관리', '분석관리']);
   assert.deepEqual(menuFor(['bm151', 'bm191']).map((m) => [m.category, m.groups.map((g) => g.title)]), [['판매관리', ['판매현황']], ['분석관리', ['회원분석']]]);
 });
