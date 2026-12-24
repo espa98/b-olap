@@ -12,7 +12,7 @@ import { openWarehouse } from '../server/etl/warehouse.ts';
 import { REPORTS } from '../server/reports.ts';
 import { openWebDb } from '../server/webdb.ts';
 import { hangulNumber } from '../shared/print.ts';
-import { averagePivot, totals, type Row } from '../shared/screens.ts';
+import { averagePivot, stockPivot, totals, type Row } from '../shared/screens.ts';
 
 const today = new Date(2026, 11, 13);
 const d = (offset: number) => ymd(new Date(2026, 11, 13 + offset));
@@ -275,5 +275,34 @@ test('6번 묶음(재고): 목록과 상세 합계가 맞는다', async () => {
     assert.equal(total(await run('bm957/sub', key), 'total_ea'), Number(c.total_ea), String(c.name));
     assert.equal(total(await run('bm957/books', key), 'total_ea'), Number(c.total_ea), String(c.name));
   }
+});
+
+test('7번 묶음(시제·조사·조정·로스): 합계가 맞는다', async () => {
+  for (const [path, word] of [['bm954', '매입처'], ['bm955', '출판사']] as const) {
+    const long = await run(path, {});
+    const pivot = stockPivot(long, word);
+    assert.ok(pivot.rows.length > 0, path);
+    assert.equal(totals(pivot.columns, pivot.rows).q201, total(long.filter((r) => r.branchcode === '201'), 'ea'), path);
+  }
+  const pubs = await run('bm956', { branch: '201', bizCode: '10001' });
+  assert.ok(pubs.length > 0);
+  const books = await run('bm956/books', { branch: '201', pubCode: String(pubs[0].pubcode) });
+  const stock = await run('bm956/stock', { branch: '201', goodscode: String(books[0].goodscode) });
+  assert.equal(total(stock, 'total_ea'), Number(books[0].total_ea));
+
+  const q = { branch: '201', from: d(0), to: d(0) };
+  const surveys = await run('bm923', { ...q, checkDiv: '1' });
+  assert.ok(surveys.length > 0);
+  const s0 = surveys[0];
+  const lines = await run('bm923/lines', {
+    branch: '201', checkDiv: '1', deciKey: String(s0.deci_key), regKey: String(s0.reg_key), regIndex: String(s0.reg_index), pubbizCode: String(s0.pubbiz_code),
+  });
+  assert.equal(total(lines, 'differ_ea'), Number(s0.differ_ea));
+  assert.equal(total(await run('bm931', q), 'differ_ea'), total(surveys, 'differ_ea'));
+
+  const loss = await run('bm978', { branch: '201' });
+  const lost = await run('bm978/books', { branch: '201', bizCode: String(loss[0].bizcode) });
+  assert.equal(total(lost, 'loss_quty'), Number(loss[0].loss_quty));
+  assert.equal(total(await run('bm977', { branch: '201' }), 'loss_quty'), total(loss, 'loss_quty'));
 });
 

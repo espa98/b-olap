@@ -783,6 +783,60 @@ export const STOCK_COLUMNS = {
   ],
 } satisfies Record<string, Column[]>;
 
+// ── 재고 시제·조사·조정·로스 (2단계 7번 묶음) ──
+const surveyPairs: Column[] = [['stock', '재고현황'], ['real', '실사현황'], ['differ', '차감현황']].flatMap(([k, group]) => [
+  c(`${k}_ea`, '수량', 'qty', 70, { group, ...sum }),
+  c(`${k}_money`, '금액', 'money', 105, { group, ...sum }),
+]);
+const stockCounts = [qty('stock_ea', '재고수량'), qty('return_ea', '반품예정'), qty('deli_ea', '납품예정'), qty('total_ea', '재고합계'), money('stock_money', '재고금액', undefined, 110)];
+const lossValues = [c('price', '정가', 'money', 80), c('buy_rate', '(%)', 'code', 60), c('buy_cost', '매입가', 'money', 85),
+  qty('stock_ea', '재고수량'), qty('silsa_quty', '실사수량'), qty('loss_quty', '로스수량'), money('loss_money', '로스금액', undefined, 105)];
+
+export const SURVEY_COLUMNS = {
+  bm956Pubs: [rowno, c('pubname', '출판사명', 'text', 170), money('stock_money', '재고금액', undefined, 120)],
+  bm956Books: [rowno, c('goodsname', '도서명', 'text', 220), c('writer', '저자명', 'text', 90), c('price', '정가', 'money', 80), ...stockCounts],
+  bm956Stock: [rowno, c('bizname', '매입처명', 'text', 170), c('buydiv_text', '구분', 'code', 60), c('buy_rate', '(%)', 'code', 60), c('goods_cost', '단가금액', 'money', 90), ...stockCounts],
+  bm923: [rowno, c('name', '매입처·출판사명', 'text', 170), c('deci_date', '확정일자', 'code', 95), c('reg_date', '생성일자', 'code', 95), ...surveyPairs],
+  bm923Lines: [rowno, c('goodsname', '도서명', 'text', 220), pubName, c('writer', '저자명', 'text', 90), c('price', '정가', 'money', 80), ...surveyPairs],
+  bm931: [
+    rowno, c('goodsname', '도서명', 'text', 220), pubName, c('writer', '저자명', 'text', 90), c('price', '정가', 'money', 80),
+    c('deci_date', '조정일자', 'code', 95), c('check_text', '적용구분', 'code', 85), bizNameCol, c('buydiv_text', '구분', 'code', 60),
+    c('buy_rate', '(%)', 'code', 60), c('buy_cost', '단가', 'money', 80), qty('stock_ea', '재고수량'), qty('real_ea', '실사수량'), qty('differ_ea', '차감수량'),
+  ],
+  bm977: [rowno, bizNameCol, c('goodsname', '도서명', 'text', 220), pubName, ...lossValues],
+  bm978: [rowno, bizNameCol, qty('loss_quty', '로스수량', 90), money('loss_money', '로스금액', undefined, 120)],
+  bm978Books: [rowno, c('goodsname', '도서명', 'text', 220), pubName, ...lossValues],
+} satisfies Record<string, Column[]>;
+
+/** uBM954·955: 매입처·출판사가 행, 지점마다 수량·금액. 열은 재고가 있는 지점 */
+export function stockPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
+  const branches = new Map<string, string>();
+  const rows = new Map<string, Row>();
+  for (const r of long) {
+    const branch = String(r.branchcode);
+    branches.set(branch, String(r.branchname ?? branch));
+    const row = rows.get(String(r.code)) ?? { code: r.code, name: r.name };
+    row[`q${branch}`] = Number(row[`q${branch}`] ?? 0) + Number(r.ea);
+    row[`m${branch}`] = Number(row[`m${branch}`] ?? 0) + Number(r.money);
+    rows.set(String(r.code), row);
+  }
+  const codes = [...branches.keys()].sort();
+  for (const row of rows.values()) {
+    for (const branch of codes) {
+      row[`q${branch}`] ??= 0;
+      row[`m${branch}`] ??= 0;
+    }
+  }
+  const columns: Column[] = [
+    rowno, c('name', `${word}명`, 'text', 170), c('code', `${word}코드`, 'code', 90),
+    ...codes.flatMap((branch) => [
+      c(`q${branch}`, '수량', 'qty', 85, { group: branches.get(branch), ...sum }),
+      c(`m${branch}`, '금액', 'money', 105, { group: branches.get(branch), ...sum }),
+    ]),
+  ];
+  return { columns, rows: [...rows.values()] };
+}
+
 /** uBM294·298(반품은 394·398): 도서별 수량을 지점 열로. 열은 운영 중인 지점 전체(원본은 9곳 고정) */
 export const buyByBranchColumns = (branches: { code: string; name: string }[], group = '매입현황'): Column[] => [
   rowno, goodsName, pubName, c('writer', '저자명', 'text', 100), c('price', '정가', 'money', 80),
@@ -827,6 +881,13 @@ export const SCREENS = {
   bm952: { progId: '9502', title: '매입처별 재고현황' },
   bm953: { progId: '9503', title: '출판사별 재고현황' },
   bm957: { progId: '9507', title: '분류별 재고현황' },
+  bm954: { progId: '9504', title: '매입처별 재고시제현황' },
+  bm955: { progId: '9505', title: '출판사별 재고시제현황' },
+  bm956: { progId: '9506', title: '주매입처 재고시제현황' },
+  bm923: { progId: '9023', title: '재고조사 현황' },
+  bm931: { progId: '9031', title: '재고조정현황' },
+  bm977: { progId: '9711', title: '도서별 재고로스현황' },
+  bm978: { progId: '9712', title: '매입처별 로스현황' },
   bm251: { progId: '6011', title: '매입처별 매입현황' },
   bm351: { progId: '6111', title: '매입처별 반품현황' },
   bm391: { progId: '6191', title: '매입처별 반품현황(II)' },
@@ -927,7 +988,11 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
       { title: '정산현황', screens: ['bm551', 'bm552', 'bm553', 'bm554', 'bm555', 'bm556', 'bm557', 'bm558', 'bm559'] },
     ],
   },
-  { category: '재고관리', groups: [{ title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957'] }] },
+  { category: '재고관리', groups: [
+    { title: '재고현황', screens: ['bm951', 'bm952', 'bm953', 'bm957', 'bm954', 'bm955', 'bm956'] },
+    { title: '재고조정현황', screens: ['bm923', 'bm931'] },
+    { title: '재고로스현황', screens: ['bm977', 'bm978'] },
+  ] },
   { category: '정산관리', groups: [{ title: '정산관리', screens: ['bm571', 'bm573', 'bm572', 'bm574', 'bm575'] }] },
   {
     category: '분석관리',
