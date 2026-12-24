@@ -1,0 +1,391 @@
+{
+  "unit": "uBM774_5",
+  "title": "장부대조현황 (BM774-5.T.77045)",
+  "size": {
+    "width": 1024,
+    "height": 628
+  },
+  "conditions": [
+    {
+      "control": "cmbbxKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=PublicBranchBranchIndex",
+      "optionsFrom": "q5"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=PublicBranchCodeIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=PublicKindIndex",
+      "optionsFrom": "q4"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "대조일자"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "대조일자"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 150,
+          "align": "center",
+          "field": "bizname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "대조일자",
+          "width": 80,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('compare_date').AsString,1,4) + '-' + Copy(FieldByName('compare_date').asString,5,2) + '-' + Copy(FieldByName('compare_date').asString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "장부일자",
+          "width": 80,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('account_date').asString,1,4) + '-' + Copy(FieldByName('account_date').asString,5,2) + '-' + Copy(FieldByName('account_date').asString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "담당자",
+          "width": 90,
+          "align": "left",
+          "field": "dd_name"
+        },
+        {
+          "index": 5,
+          "title": "담당자>매입처",
+          "width": 90,
+          "align": "left",
+          "field": "biz_name"
+        },
+        {
+          "index": 6,
+          "title": "대조금액",
+          "width": 90,
+          "align": "right",
+          "field": "dd_account_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "대조금액>매입처",
+          "width": 90,
+          "align": "right",
+          "field": "biz_account_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "조정금액",
+          "width": 90,
+          "align": "right",
+          "field": "dd_settle_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "조정금액>매입처",
+          "width": 90,
+          "align": "right",
+          "field": "biz_settle_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "조정내역",
+          "width": 64,
+          "align": "left",
+          "field": "memo"
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 11,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "branchcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select a.branchcode, a.bizcode, z.name as bizname,   a.compare_date, a.account_date, a.dd_name, a.biz_name,   a.dd_account_money, a.biz_account_money, a.dd_settle_money, a.biz_settle_money,   a.memo from account_compare a, biz z where a.bizcode = z.bizcode "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and a.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and a.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and a.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "  and a.account_date between :fromDate and :toDate "
+        },
+        {
+          "sql": "order by account_date, compare_date, bizname"
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(cmbbxKind.ItemIndex)"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select a.branchcode, a.bizcode, z.name as bizname,   a.compare_date, a.account_date, a.dd_name, a.biz_name,   a.dd_account_money, a.biz_account_money, a.dd_settle_money, a.biz_settle_money,   a.memo from account_compare a, biz z where a.bizcode = z.bizcode "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and a.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and a.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and a.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "  and a.account_date between :fromDate and :toDate "
+        },
+        {
+          "sql": "order by account_date, compare_date, bizname"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "account_compare",
+        "biz"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormShow",
+      "fragments": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxBranch"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormShow",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode = :publicBranchCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "publicBranchCode",
+          "source": "PublicBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode = :publicBranchCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxBranch"
+    },
+    {
+      "id": "q4",
+      "procedure": "FormShow",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    },
+    {
+      "id": "q5",
+      "procedure": "FormShow",
+      "fragments": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_branch"
+      ],
+      "lookupFor": "cmbbxKind3"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report706"
+    ]
+  },
+  "warnings": []
+}

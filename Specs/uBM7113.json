@@ -1,0 +1,600 @@
+{
+  "unit": "uBM7113",
+  "title": "지불예정조회",
+  "progId": "7153",
+  "size": {
+    "width": 1384,
+    "height": 775
+  },
+  "conditions": [
+    {
+      "control": "cmbbxPayKind",
+      "type": "select",
+      "label": "지불형태",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "지점명",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "Date=StartOfTheMonth(Now())"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "cmbbxPayBill",
+      "type": "select",
+      "label": "지불일자",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "cmbbxBizKind",
+      "type": "select",
+      "label": "상품구분",
+      "default": "ItemIndex=1"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록      ( 금액은 매입원가 기준입니다.)",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "지불형태",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "FieldByName('지불형태').AsString"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 150,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "FieldByName('매입처명').AsString"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합계 : ' + FloatToStr(RowCount-2) + ' 건'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "한도금액",
+          "width": 92,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('한도금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "보증금액",
+          "width": 93,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('보증금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "총매입액",
+          "width": 105,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('매입금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "반품금액",
+          "width": 87,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('반품금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "순매입액",
+          "width": 99,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, i] - Floats[5, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "기초잔액",
+          "width": 96,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('전월잔액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "기말잔액",
+          "width": 97,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('금월잔액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "기초재고",
+          "width": 104,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('기초재고').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "기말재고",
+          "width": 124,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('재고금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(10,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "매출원가",
+          "width": 92,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('매출금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(11,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "총매출금액(판매가)",
+          "width": 124,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('판매가금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(12,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "지불예정",
+          "width": 87,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('매출금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(13,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "공간금액",
+          "width": 85,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('공간금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(14,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "지불금액",
+          "width": 81,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('지불금액').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(15,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "현매매입",
+          "width": 85,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('현매매입').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(16,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "현매매출",
+          "width": 83,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('현매매출').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(17,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "title": "현매재고",
+          "width": 87,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('현매재고').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(18,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "title": "위탁매입",
+          "width": 89,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('위탁매입').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(19,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "title": "위탁매출",
+          "width": 98,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('위탁매출').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(20,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "title": "위탁재고",
+          "width": 91,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('위탁재고').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(21,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "title": "매절매입",
+          "width": 105,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('매절매입').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(22,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "title": "매절매출",
+          "width": 75,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('매절매출').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(23,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "title": "매절재고",
+          "width": 99,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('매절재고').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(24,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "title": "코드",
+          "width": 34,
+          "align": "center",
+          "field": "bizcode"
+        },
+        {
+          "index": 26,
+          "title": "사업자번호",
+          "width": 127,
+          "align": "center",
+          "field": "biz_no"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.pay_div,   decode(b.pay_div,'1','공간','2','판매금액','3','한도금액','4','한도(%)','5','월말지불','6','잔고(%)','7','현매') as 지불형태,   b.name as 매입처명,   b.limit_money as 한도금액,   b.guaranty_money as 보증금액,   b.left_money as 기초잔액,   b.left_money + (m.buy_jmoney-m.return_jmoney-m.pay_jmoney+m.settle_jmoney+m.account_jmoney) as 전월잔액,   m.buy_money0 as 매입금액,   m.return_money0 as 반품금액,   m.pay_money0 as 지불금액,   m.settle_money0 as 장부조정,   m.account_money0 as 장부대조,   b.left_money + (m.buy_jmoney+m.buy_money0) - (m.return_jmoney+m.return_money0) -   (m.pay_jmoney+m.pay_money0) + (m.settle_jmoney+m.settle_money0) + (m.account_jmoney+m.account_money0) as 금월잔액,   s.sale_money0 as 매출금액,   s.sale_money9 as 판매가금액,   ss.prev_stock_money as 기초재고,   ss.stock_money0 as 재고금액,   b.left_money + (m.buy_jmoney+m.buy_money0) - (m.return_jmoney+m.return_money0) -   (m.pay_jmoney+m.pay_money0) + (m.settle_jmoney+m.settle_money0) + (m.account_jmoney+m.account_money0) - ss.stock_money0 as 공간금액,   m.buy_money1 as 위탁매입,   s.sale_money1 as 위탁매출,   ss.stock_money1 as 위탁재고,   m.buy_money2 as 매절매입,   s.sale_money2 as 매절매출,   ss.stock_money2 as 매절재고,   m.buy_money3 as 현매매입,   s.sale_money3 as 현매매출,   ss.stock_money3 as 현매재고,   b.bizcode,   b.biz_no from   (select b.bizcode, b.name, b.biz_div, b.biz_kind, b.pay_div, b.buy_div, nvl(bd.guaranty_money,0) as guaranty_money,      nvl(bd.limit_money,0) as limit_money, nvl(bd.pay_kind,'1') as pay_kind, b.sale_div, b.left_money, b.biz_no, b.sale_state    from biz b, (select * from bizde where branchcode = :branchCode) bd    where b.bizcode = bd.bizcode(+) "
+        },
+        {
+          "when": "cmbbxBizKind.ItemIndex <> 0",
+          "sql": "     and b.biz_kind = :bizKind "
+        },
+        {
+          "when": "cmbbxPayBill.ItemIndex = 1",
+          "sql": "     and b.paybill_date = :payBill "
+        },
+        {
+          "when": "cmbbxPayKind.ItemIndex <> 0",
+          "sql": "     and b.pay_div = :payKind "
+        },
+        {
+          "sql": "  ) b,  (select bizcode, nvl(sum(buy_jmoney),0) as buy_jmoney, nvl(sum(buy_money0),0) as buy_money0, nvl(sum(buy_money1),0) as buy_money1,     nvl(sum(buy_money2),0) as buy_money2, nvl(sum(buy_money3),0) as buy_money3, nvl(sum(return_jmoney),0) as return_jmoney,     nvl(sum(return_money0),0) as return_money0, nvl(sum(pay_jmoney),0) as pay_jmoney, nvl(sum(pay_money0),0) as pay_money0,     nvl(sum(settle_jmoney),0) as settle_jmoney, nvl(sum(settle_money0),0) as settle_money0, nvl(sum(account_jmoney),0) as account_jmoney,     nvl(sum(account_money0),0) as account_money0   from    (select bizcode, (commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money0, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from buy     where reg_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, (commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_money0, commit_tmoney as buy_money1, sellout_tmoney as buy_money2, cashbuy_tmoney as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from buy     where reg_date between :fromDate2 and :toDate2       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       (commit_tmoney+sellout_tmoney+cashbuy_tmoney)  as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from return     where decision_date between :fromDate1 and :toDate1       and decision_flag = '1'       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, (commit_tmoney+sellout_tmoney+cashbuy_tmoney)  as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from return     where decision_date between :fromDate2 and :toDate2       and decision_flag = '1'       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0,       (co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney + ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from pay     where pay_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0  as return_money0, 0  as pay_jmoney,       (co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney + ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as pay_money0, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from pay     where pay_date between :fromDate2 and :toDate2       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0  as pay_jmoney, 0 as pay_money, money as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from settle     where settle_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, money as settle_money0, 0 as account_jmoney, 0 as account_money0     from settle     where settle_date between :fromDate2 and :toDate2       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, dd_settle_money as account_jmoney, 0 as account_money0     from account_compare     where compare_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, dd_settle_money as account_money0     from account_compare     where compare_date between :fromDate2 and :toDate2       and branchcode = :branchCode    )    group by bizcode) m,   (select bizcode,      nvl(sum(sale_money0),0) as sale_money0, nvl(sum(sale_money1),0) as sale_money1,      nvl(sum(sale_money2),0) as sale_money2, nvl(sum(sale_money3),0) as Sale_money3,      nvl(sum(sale_money9),0) as sale_money9    from    (select bizcode,       sum(trunc(sale_money * buy_rate * 0.01)) as sale_money0,       decode(buydiv_flag,'1', sum(trunc(sale_money * buy_rate * 0.01)),0) as sale_money1,       decode(buydiv_flag,'2', sum(trunc(sale_money * buy_rate * 0.01)),0) as sale_money2,       decode(buydiv_flag,'3', sum(trunc(sale_money * buy_rate * 0.01)),0) as sale_money3,       sum(ea * dc_price) as sale_money9     from salede     where sale_date between :fromDate2 and :toDate2       and salediv_flag in ('1','2')       and branchcode = :branchCode     group by bizcode, buydiv_flag    union all     select de.bizcode,       sum(decode(d.state_flag,'2',trunc(de.deli_ea*de.price*de.buyrate*0.01),trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01))) as sale_money0,       decode(de.buydiv_flag,'1',sum(decode(d.state_flag,'2',trunc(de.deli_ea*de.price*de.buyrate*0.01),trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01))),0) as sale_money1,       decode(de.buydiv_flag,'2',sum(decode(d.state_flag,'2',trunc(de.deli_ea*de.price*de.buyrate*0.01),trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01))),0) as sale_money2,       decode(de.buydiv_flag,'3',sum(decode(d.state_flag,'2',trunc(de.deli_ea*de.price*de.buyrate*0.01),trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01))),0) as sale_money3,       sum(decode(d.state_flag,'2',trunc(de.deli_ea*de.price*de.offerrate*0.01),trunc((-1)*de.deli_ea*de.price*de.offerrate*0.01))) as sale_money9     from delivery d, deliveryde de     where d.branchcode = de.branchcode       and d.deli_no = de.deli_no       and d.branchcode = :branchCode       and d.state_flag in ('2','4')       and d.complete_date between :fromDate2 and :toDate2     group by de.bizcode, de.buydiv_flag)    group by bizcode) s,   (select bizcode,      (prev_co_money+prev_se_money+prev_ca_money) as prev_stock_money,      (stock_co_money+stock_se_money+stock_ca_money) as stock_money0,      stock_co_money as stock_money1, stock_se_money as stock_money2, stock_ca_money as stock_money3    from month_summary    where summary_date = :copy_xToDate2_1_6      and branchcode = :branchCode      and (stock_co_money+stock_se_money+stock_ca_money) <> 0) ss where b.bizcode = m.bizcode(+)   and b.bizcode = s.bizcode(+)   and b.bizcode = ss.bizcode(+)   and not (m.buy_money0 = 0 and m.return_money0 = 0 and m.pay_money0 = 0 and s.sale_money9 = 0 and ss.stock_money0 = 0) order by b.name, b.bizcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "bizKind",
+          "source": "IntToStr(cmbbxBizKind.ItemIndex)"
+        },
+        {
+          "name": "payBill",
+          "source": "cmbbxPayBill.Text"
+        },
+        {
+          "name": "payKind",
+          "source": "IntToStr(cmbbxPayKind.ItemIndex)"
+        },
+        {
+          "name": "fromDate1",
+          "source": "xFromDate1"
+        },
+        {
+          "name": "toDate1",
+          "source": "xToDate1"
+        },
+        {
+          "name": "fromDate2",
+          "source": "xFromDate2"
+        },
+        {
+          "name": "toDate2",
+          "source": "xToDate2"
+        },
+        {
+          "name": "copy_xToDate2_1_6",
+          "source": "Copy(xToDate2,1,6)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select b.pay_div,   case when b.pay_div = '1' then '공간' when b.pay_div = '2' then '판매금액' when b.pay_div = '3' then '한도금액' when b.pay_div = '4' then '한도(%)' when b.pay_div = '5' then '월말지불' when b.pay_div = '6' then '잔고(%)' when b.pay_div = '7' then '현매' end as 지불형태,   b.name as 매입처명,   b.limit_money as 한도금액,   b.guaranty_money as 보증금액,   b.left_money as 기초잔액,   b.left_money + (m.buy_jmoney-m.return_jmoney-m.pay_jmoney+m.settle_jmoney+m.account_jmoney) as 전월잔액,   m.buy_money0 as 매입금액,   m.return_money0 as 반품금액,   m.pay_money0 as 지불금액,   m.settle_money0 as 장부조정,   m.account_money0 as 장부대조,   b.left_money + (m.buy_jmoney+m.buy_money0) - (m.return_jmoney+m.return_money0) -   (m.pay_jmoney+m.pay_money0) + (m.settle_jmoney+m.settle_money0) + (m.account_jmoney+m.account_money0) as 금월잔액,   s.sale_money0 as 매출금액,   s.sale_money9 as 판매가금액,   ss.prev_stock_money as 기초재고,   ss.stock_money0 as 재고금액,   b.left_money + (m.buy_jmoney+m.buy_money0) - (m.return_jmoney+m.return_money0) -   (m.pay_jmoney+m.pay_money0) + (m.settle_jmoney+m.settle_money0) + (m.account_jmoney+m.account_money0) - ss.stock_money0 as 공간금액,   m.buy_money1 as 위탁매입,   s.sale_money1 as 위탁매출,   ss.stock_money1 as 위탁재고,   m.buy_money2 as 매절매입,   s.sale_money2 as 매절매출,   ss.stock_money2 as 매절재고,   m.buy_money3 as 현매매입,   s.sale_money3 as 현매매출,   ss.stock_money3 as 현매재고,   b.bizcode,   b.biz_no from   (select b.bizcode, b.name, b.biz_div, b.biz_kind, b.pay_div, b.buy_div, coalesce(bd.guaranty_money,0) as guaranty_money,      coalesce(bd.limit_money,0) as limit_money, coalesce(bd.pay_kind,'1') as pay_kind, b.sale_div, b.left_money, b.biz_no, b.sale_state    from biz b, (select * from bizde where branchcode = :branchCode) bd    where b.bizcode = bd.bizcode(+) "
+        },
+        {
+          "when": "cmbbxBizKind.ItemIndex <> 0",
+          "sql": "     and b.biz_kind = :bizKind "
+        },
+        {
+          "when": "cmbbxPayBill.ItemIndex = 1",
+          "sql": "     and b.paybill_date = :payBill "
+        },
+        {
+          "when": "cmbbxPayKind.ItemIndex <> 0",
+          "sql": "     and b.pay_div = :payKind "
+        },
+        {
+          "sql": "  ) b,  (select bizcode, coalesce(sum(buy_jmoney),0) as buy_jmoney, coalesce(sum(buy_money0),0) as buy_money0, coalesce(sum(buy_money1),0) as buy_money1,     coalesce(sum(buy_money2),0) as buy_money2, coalesce(sum(buy_money3),0) as buy_money3, coalesce(sum(return_jmoney),0) as return_jmoney,     coalesce(sum(return_money0),0) as return_money0, coalesce(sum(pay_jmoney),0) as pay_jmoney, coalesce(sum(pay_money0),0) as pay_money0,     coalesce(sum(settle_jmoney),0) as settle_jmoney, coalesce(sum(settle_money0),0) as settle_money0, coalesce(sum(account_jmoney),0) as account_jmoney,     coalesce(sum(account_money0),0) as account_money0   from    (select bizcode, (commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money0, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from buy     where reg_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, (commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_money0, commit_tmoney as buy_money1, sellout_tmoney as buy_money2, cashbuy_tmoney as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from buy     where reg_date between :fromDate2 and :toDate2       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       (commit_tmoney+sellout_tmoney+cashbuy_tmoney)  as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from return     where decision_date between :fromDate1 and :toDate1       and decision_flag = '1'       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, (commit_tmoney+sellout_tmoney+cashbuy_tmoney)  as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from return     where decision_date between :fromDate2 and :toDate2       and decision_flag = '1'       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0,       (co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney + ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from pay     where pay_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0  as return_money0, 0  as pay_jmoney,       (co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney + ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as pay_money0, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from pay     where pay_date between :fromDate2 and :toDate2       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0  as pay_jmoney, 0 as pay_money, money as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, 0 as account_money0     from settle     where settle_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, money as settle_money0, 0 as account_jmoney, 0 as account_money0     from settle     where settle_date between :fromDate2 and :toDate2       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, dd_settle_money as account_jmoney, 0 as account_money0     from account_compare     where compare_date between :fromDate1 and :toDate1       and branchcode = :branchCode    union all     select bizcode, 0 as buy_jmoney, 0 as buy_money0, 0 as buy_money1, 0 as buy_money2, 0 as buy_money3,       0 as return_jmoney, 0 as return_money0, 0 as pay_jmoney, 0 as pay_money, 0 as settle_jmoney, 0 as settle_money0, 0 as account_jmoney, dd_settle_money as account_money0     from account_compare     where compare_date between :fromDate2 and :toDate2       and branchcode = :branchCode    )    group by bizcode) m,   (select bizcode,      coalesce(sum(sale_money0),0) as sale_money0, coalesce(sum(sale_money1),0) as sale_money1,      coalesce(sum(sale_money2),0) as sale_money2, coalesce(sum(sale_money3),0) as Sale_money3,      coalesce(sum(sale_money9),0) as sale_money9    from    (select bizcode,       sum(trunc(sale_money * buy_rate * 0.01)) as sale_money0,       case when buydiv_flag = '1' then sum(trunc(sale_money * buy_rate * 0.01)) else 0 end as sale_money1,       case when buydiv_flag = '2' then sum(trunc(sale_money * buy_rate * 0.01)) else 0 end as sale_money2,       case when buydiv_flag = '3' then sum(trunc(sale_money * buy_rate * 0.01)) else 0 end as sale_money3,       sum(ea * dc_price) as sale_money9     from salede     where sale_date between :fromDate2 and :toDate2       and salediv_flag in ('1','2')       and branchcode = :branchCode     group by bizcode, buydiv_flag    union all     select de.bizcode,       sum(case when d.state_flag = '2' then trunc(de.deli_ea*de.price*de.buyrate*0.01) else trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01) end) as sale_money0,       case when de.buydiv_flag = '1' then sum(case when d.state_flag = '2' then trunc(de.deli_ea*de.price*de.buyrate*0.01) else trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01) end) else 0 end as sale_money1,       case when de.buydiv_flag = '2' then sum(case when d.state_flag = '2' then trunc(de.deli_ea*de.price*de.buyrate*0.01) else trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01) end) else 0 end as sale_money2,       case when de.buydiv_flag = '3' then sum(case when d.state_flag = '2' then trunc(de.deli_ea*de.price*de.buyrate*0.01) else trunc((-1)*de.deli_ea*de.price*de.buyrate*0.01) end) else 0 end as sale_money3,       sum(case when d.state_flag = '2' then trunc(de.deli_ea*de.price*de.offerrate*0.01) else trunc((-1)*de.deli_ea*de.price*de.offerrate*0.01) end) as sale_money9     from delivery d, deliveryde de     where d.branchcode = de.branchcode       and d.deli_no = de.deli_no       and d.branchcode = :branchCode       and d.state_flag in ('2','4')       and d.complete_date between :fromDate2 and :toDate2     group by de.bizcode, de.buydiv_flag)    group by bizcode) s,   (select bizcode,      (prev_co_money+prev_se_money+prev_ca_money) as prev_stock_money,      (stock_co_money+stock_se_money+stock_ca_money) as stock_money0,      stock_co_money as stock_money1, stock_se_money as stock_money2, stock_ca_money as stock_money3    from month_summary    where summary_date = :copy_xToDate2_1_6      and branchcode = :branchCode      and (stock_co_money+stock_se_money+stock_ca_money) <> 0) ss where b.bizcode = m.bizcode(+)   and b.bizcode = s.bizcode(+)   and b.bizcode = ss.bizcode(+)   and not (m.buy_money0 = 0 and m.return_money0 = 0 and m.pay_money0 = 0 and s.sale_money9 = 0 and ss.stock_money0 = 0) order by b.name, b.bizcode "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "account_compare",
+        "biz",
+        "bizde",
+        "buy",
+        "delivery",
+        "deliveryde",
+        "month_summary",
+        "pay",
+        "return",
+        "salede",
+        "settle"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

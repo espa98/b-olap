@@ -1,0 +1,311 @@
+{
+  "unit": "uBM709",
+  "title": "장부조정현황",
+  "progId": "7109",
+  "size": {
+    "width": 910,
+    "height": 628
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조정일자",
+      "default": "Date=IncMonth(Now(),-1)"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조정일자",
+      "default": "today"
+    },
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명",
+      "default": "Text=PublicBizName"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 150,
+          "align": "center",
+          "field": "bizname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "조정일자",
+          "width": 80,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('settle_date').AsString,1,4) + '-' + Copy(FieldByName('settle_date').asString,5,2) + '-' + Copy(FieldByName('settle_date').asString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "등록일자",
+          "width": 80,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('reg_date').asString,1,4) + '-' + Copy(FieldByName('reg_date').asString,5,2) + '-' + Copy(FieldByName('reg_date').asString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "조정금액",
+          "width": 90,
+          "align": "right",
+          "field": "money",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "조정내역",
+          "width": 335,
+          "align": "left",
+          "field": "memo"
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 6,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        },
+        {
+          "index": 7,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "branchcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnDeleteClick",
+      "fragments": [
+        {
+          "sql": "select m_flag from closing where branchcode = :branchCode    and yearmonth = ':grdMain_c2:grdMain_c2' "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "grdMain_c2",
+          "source": "Copy(grdMain.Cells[2, iRow],1,4)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select m_flag from closing where branchcode = :branchCode    and yearmonth = ':grdMain_c2:grdMain_c2' "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "closing"
+      ]
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select s.branchcode, s.settle_no, s.bizcode, z.name as bizname, s.settle_date,   s.reg_date, s.money, s.memo from settle s, biz z where s.branchcode = :branchCode   and s.bizcode = z.bizcode   and s.settle_date between :fromDate and :toDate "
+        },
+        {
+          "when": "Length(edtFindBizCode.Text) = 0 and Length(edtFindBizName.Text) <> 0",
+          "sql": "  and z.name like '%' || :bizName || '%' "
+        },
+        {
+          "when": "not (Length(edtFindBizCode.Text) = 0)",
+          "sql": "  and z.bizcode = :bizCode "
+        },
+        {
+          "sql": "order by settle_date, bizname "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "bizName",
+          "source": "edtFindBizName.Text"
+        },
+        {
+          "name": "bizCode",
+          "source": "edtFindBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select s.branchcode, s.settle_no, s.bizcode, z.name as bizname, s.settle_date,   s.reg_date, s.money, s.memo from settle s, biz z where s.branchcode = :branchCode   and s.bizcode = z.bizcode   and s.settle_date between :fromDate and :toDate "
+        },
+        {
+          "when": "Length(edtFindBizCode.Text) = 0 and Length(edtFindBizName.Text) <> 0",
+          "sql": "  and z.name like '%' || :bizName || '%' "
+        },
+        {
+          "when": "not (Length(edtFindBizCode.Text) = 0)",
+          "sql": "  and z.bizcode = :bizCode "
+        },
+        {
+          "sql": "order by settle_date, bizname "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "settle"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q3",
+      "procedure": "btnModifyClick",
+      "fragments": [
+        {
+          "sql": "select m_flag from closing where branchcode = :branchCode    and yearmonth = ':grdMain_c2:grdMain_c2' "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "grdMain_c2",
+          "source": "Copy(grdMain.Cells[2, iRow],1,4)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select m_flag from closing where branchcode = :branchCode    and yearmonth = ':grdMain_c2:grdMain_c2' "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "closing"
+      ]
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "btnRegist.OnClick \"등록\"",
+      "action": "popup",
+      "target": "uBM708",
+      "args": {}
+    },
+    {
+      "trigger": "btnModify.OnClick \"수정\"",
+      "action": "popup",
+      "target": "uBM710",
+      "args": {}
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "등록",
+      "handler": "btnRegistClick"
+    },
+    {
+      "caption": "수정",
+      "handler": "btnModifyClick"
+    },
+    {
+      "caption": "삭제",
+      "handler": "btnDeleteClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report709"
+    ],
+    "reportFile": "Report/bm709.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q3: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

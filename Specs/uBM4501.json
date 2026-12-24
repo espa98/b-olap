@@ -1,0 +1,513 @@
+{
+  "unit": "uBM4501",
+  "title": "출고현황",
+  "progId": "6350",
+  "size": {
+    "width": 1108,
+    "height": 621
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "",
+      "default": "today"
+    },
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매출처명"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "출고목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 33,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 263,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 150,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 91,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 60,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "출고율",
+          "width": 47,
+          "align": "center",
+          "field": "offerrate"
+        },
+        {
+          "index": 6,
+          "title": "단가",
+          "width": 65,
+          "align": "right",
+          "field": "offercost"
+        },
+        {
+          "index": 7,
+          "title": "출고수량",
+          "width": 60,
+          "align": "right",
+          "field": "deli_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "집책수량",
+          "width": 60,
+          "align": "right",
+          "field": "summary_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "출고금액",
+          "width": 97,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('offercost').AsFloat * FieldByName('deli_ea').AsInteger"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "공급가액",
+          "width": 86,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[9,i]",
+              "when": "(FieldByName('vat_flag').AsString = 'F')"
+            },
+            {
+              "expr": "0",
+              "when": "not ((FieldByName('vat_flag').AsString = 'F')) and (Floats[9,i] = 0)"
+            },
+            {
+              "expr": "Round(Floats[9,i] / 1.1)",
+              "when": "not ((FieldByName('vat_flag').AsString = 'F')) and not ((Floats[9,i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(10,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "부가세액",
+          "width": 64,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "0",
+              "when": "(FieldByName('vat_flag').AsString = 'F')"
+            },
+            {
+              "expr": "0",
+              "when": "not ((FieldByName('vat_flag').AsString = 'F')) and (Floats[9,i] = 0)"
+            },
+            {
+              "expr": "Floats[9,i] - Floats[10,i]",
+              "when": "not ((FieldByName('vat_flag').AsString = 'F')) and not ((Floats[9,i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(11,1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 21,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 22,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "pubcode"
+        },
+        {
+          "index": 23,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "force_flag"
+        },
+        {
+          "index": 24,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "org_index"
+        },
+        {
+          "index": 25,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "vat_flag"
+        }
+      ]
+    },
+    {
+      "name": "grdFind",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 26,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매출처명",
+          "width": 199,
+          "align": "left",
+          "field": "name",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "작성일자",
+          "width": 87,
+          "align": "center",
+          "field": "reg_date"
+        },
+        {
+          "index": 3,
+          "title": "출고율",
+          "width": 47,
+          "align": "center",
+          "field": "biz_offerrate"
+        },
+        {
+          "index": 4,
+          "title": "출고금액",
+          "width": 140,
+          "align": "right",
+          "field": "out_totalmoney",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "반입금액",
+          "width": 125,
+          "align": "right",
+          "field": "in_totalmoney",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "출고상태",
+          "width": 68,
+          "align": "center",
+          "field": "hstate"
+        },
+        {
+          "index": 7,
+          "title": "출고번호",
+          "width": 134,
+          "align": "center",
+          "field": "deli_no"
+        },
+        {
+          "index": 8,
+          "title": "비고",
+          "width": 64,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "StringReplace(FieldByName('memo').AsString,#10#10,#13,[rfReplaceAll])"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 9,
+          "title": "",
+          "width": 60,
+          "align": "left",
+          "field": "print_date",
+          "computed": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select decode(d.state_flag,'2','출고','4','반입','') hstate,   To_date(d.reg_date,'yyyy-mm-dd') reg_date, d.bizcode, b.name, d.memo, d.biz_offerrate,   d.out_totalmoney, d.in_totalmoney, To_date(d.print_date,'yyyy-mm-dd') as print_date, d.deli_no from delivery2 d, biz b where d.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(edtFindBizName.Text) <> 0",
+          "sql": " and b.name like '%' || :bizName || '%' "
+        },
+        {
+          "sql": "  and d.bizcode = b.bizcode   and d.state_flag in ('2','4')   and d.reg_date between :fromDate and :toDate  order by b.name, d.deli_no "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "bizName",
+          "source": "edtFindBizName.Text"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select case when d.state_flag = '2' then '출고' when d.state_flag = '4' then '반입' else '' end hstate,   To_date(d.reg_date,'yyyy-mm-dd') reg_date, d.bizcode, b.name, d.memo, d.biz_offerrate,   d.out_totalmoney, d.in_totalmoney, To_date(d.print_date,'yyyy-mm-dd') as print_date, d.deli_no from delivery2 d, biz b where d.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(edtFindBizName.Text) <> 0",
+          "sql": " and b.name like '%' || :bizName || '%' "
+        },
+        {
+          "sql": "  and d.bizcode = b.bizcode   and d.state_flag in ('2','4')   and d.reg_date between :fromDate and :toDate  order by b.name, d.deli_no "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "biz",
+        "delivery2"
+      ],
+      "grid": "grdFind"
+    },
+    {
+      "id": "q2",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select goodscode, goodsname, org_index, writer, price,   offercost, offerrate, pubcode, pubname, force_flag, vat_flag,   sum(deli_ea) as deli_ea, sum(summary_ea) as summary_ea from deliveryde2 where branchcode = :branchCode   and deli_no = :deli_no group by goodscode, goodsname, org_index, writer, price,   offercost, offerrate, pubcode, pubname, force_flag, vat_flag order by org_index "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "deli_no",
+          "source": "grdFind.Cells[7, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select goodscode, goodsname, org_index, writer, price,   offercost, offerrate, pubcode, pubname, force_flag, vat_flag,   sum(deli_ea) as deli_ea, sum(summary_ea) as summary_ea from deliveryde2 where branchcode = :branchCode   and deli_no = :deli_no group by goodscode, goodsname, org_index, writer, price,   offercost, offerrate, pubcode, pubname, force_flag, vat_flag order by org_index "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "deliveryde2"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q3",
+      "procedure": "GridPrint1",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode = :branchCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode = :branchCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "auxiliary": true
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "btnPrint1.OnClick \"출고서인쇄\"",
+      "action": "popup",
+      "target": "uBM410_1",
+      "args": {}
+    },
+    {
+      "trigger": "btnPreview1.OnClick \"미리보기\"",
+      "action": "popup",
+      "target": "uBM410_1",
+      "args": {}
+    },
+    {
+      "trigger": "grdFind.OnRowChanging",
+      "action": "query",
+      "target": "q2 → grdMain"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기(F9)",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "현황인쇄",
+      "handler": "btnPrint2Click"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreview2Click"
+    },
+    {
+      "caption": "출고서인쇄",
+      "handler": "btnPrint1Click"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreview1Click"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": true,
+    "reportComponents": [
+      "Report450_2",
+      "Report415_1"
+    ]
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q3: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

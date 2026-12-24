@@ -1,0 +1,361 @@
+{
+  "unit": "uBM458",
+  "title": "도서별 매출현황",
+  "progId": "6258",
+  "size": {
+    "width": 1358,
+    "height": 768
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "edtFindGoodsName",
+      "type": "text",
+      "label": "상 품 명"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "상세목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 38,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매출일자",
+          "width": 80,
+          "align": "center",
+          "field": "complete_date",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매출처명",
+          "width": 155,
+          "align": "left",
+          "field": "name"
+        },
+        {
+          "index": 3,
+          "title": "정가",
+          "width": 70,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 4,
+          "title": "매출율",
+          "width": 47,
+          "align": "center",
+          "field": "offerrate"
+        },
+        {
+          "index": 5,
+          "title": "매출단가",
+          "width": 70,
+          "align": "right",
+          "field": "offercost"
+        },
+        {
+          "index": 6,
+          "title": "매출수량",
+          "width": 60,
+          "align": "right",
+          "field": "deli_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "매출금액",
+          "width": 85,
+          "align": "right",
+          "field": "deli_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "반입수량",
+          "width": 60,
+          "align": "right",
+          "field": "return_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "반입금액",
+          "width": 64,
+          "align": "right",
+          "field": "return_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1,RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 27,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 340,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 109,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "정가",
+          "width": 65,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 4,
+          "title": "수량",
+          "width": 64,
+          "align": "right",
+          "field": "deli_ea"
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 10,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select de.goodsname, de.goodscode, de.pubname, de.price, sum(de.deli_ea) as deli_ea from delivery d, deliveryde de "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.complete_date between :fromDate and :toDate   and de.goodsname like '%' || :goodsName || '%' "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.branchcode = :branchCode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode)   and de.goodsname like '%' || :goodsName || '%' "
+        },
+        {
+          "sql": "group by de.goodsname, de.goodscode, de.pubname, de.price order by de.goodsname, de.pubname, de.price desc "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "goodsName",
+          "source": "StringReplace(edtFindGoodsName.Text,'''','''''',[rfReplaceAll])"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select de.goodsname, de.goodscode, de.pubname, de.price, sum(de.deli_ea) as deli_ea from delivery d, deliveryde de "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.complete_date between :fromDate and :toDate   and de.goodsname like '%' || :goodsName || '%' "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "where d.branchcode = de.branchcode   and d.deli_no = de.deli_no   and d.branchcode = :branchCode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode)   and de.goodsname like '%' || :goodsName || '%' "
+        },
+        {
+          "sql": "group by de.goodsname, de.goodscode, de.pubname, de.price order by de.goodsname, de.pubname, de.price desc "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "delivery",
+        "deliveryde"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select to_date(d.complete_date,'yyyy-mm-dd') as complete_date, d.bizcode, b.name,   de.price, de.offerrate, de.offercost,   decode(d.state_flag,'2',de.deli_ea,0) deli_ea,   decode(d.state_flag,'4',de.deli_ea,0) return_ea,   decode(d.state_flag,'2',de.offercost*de.deli_ea,0) deli_money,   decode(d.state_flag,'4',de.offercost*de.deli_ea,0) return_money from delivery d, deliveryde de, biz b "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "where de.branchcode = d.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and de.goodscode = :goodscode   and d.bizcode = b.bizcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode) "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "where d.branchcode = :branchCode   and de.branchcode = d.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and de.goodscode = :goodscode   and d.bizcode = b.bizcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode) "
+        },
+        {
+          "sql": "order by complete_date, b.name "
+        }
+      ],
+      "params": [
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[10, iRow]"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select to_date(d.complete_date,'yyyy-mm-dd') as complete_date, d.bizcode, b.name,   de.price, de.offerrate, de.offercost,   case when d.state_flag = '2' then de.deli_ea else 0 end deli_ea,   case when d.state_flag = '4' then de.deli_ea else 0 end return_ea,   case when d.state_flag = '2' then de.offercost*de.deli_ea else 0 end deli_money,   case when d.state_flag = '4' then de.offercost*de.deli_ea else 0 end return_money from delivery d, deliveryde de, biz b "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "where de.branchcode = d.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and de.goodscode = :goodscode   and d.bizcode = b.bizcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode) "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "where d.branchcode = :branchCode   and de.branchcode = d.branchcode   and d.deli_no = de.deli_no   and d.state_flag in ('2','4')   and de.goodscode = :goodscode   and d.bizcode = b.bizcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode) "
+        },
+        {
+          "sql": "order by complete_date, b.name "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "biz",
+        "delivery",
+        "deliveryde"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q2 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

@@ -1,0 +1,635 @@
+{
+  "unit": "uBM756",
+  "title": "지불월보",
+  "progId": "7506",
+  "size": {
+    "width": 1465,
+    "height": 734
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "cmbbxKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "edtSpinYear",
+      "type": "number",
+      "label": "지불일자",
+      "default": "Text=FormatDateTime('yyyy', Now())"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "지불일보",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "일자(일)",
+          "width": 73,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('pay_date').AsString,1,4) + '-' + Copy(FieldByName('pay_date').AsString,5,2) + '-' + Copy(FieldByName('pay_date').AsString,7,2)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처수",
+          "width": 60,
+          "align": "center",
+          "field": "bizcnt"
+        },
+        {
+          "index": 2,
+          "title": "수시지불",
+          "width": 107,
+          "align": "right",
+          "field": "cash_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "지불공제",
+          "width": 93,
+          "align": "right",
+          "field": "draft_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "정기지불",
+          "width": 99,
+          "align": "right",
+          "field": "online_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "지불합계",
+          "width": 105,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, i] + Floats[3, i] + Floats[4, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "장부조정",
+          "width": 89,
+          "align": "right",
+          "field": "settle_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "장부대조",
+          "width": 78,
+          "align": "right",
+          "field": "account_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMain",
+      "heading": "지불월보",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "일자(월)",
+          "width": 58,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('pay_date').AsString,1,4) + '-' + Copy(FieldByName('pay_date').AsString,5,2)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처수",
+          "width": 60,
+          "align": "center",
+          "field": "bizcnt",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "수시지불",
+          "width": 102,
+          "align": "right",
+          "field": "cash_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "지불공제",
+          "width": 101,
+          "align": "right",
+          "field": "draft_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "정기지불",
+          "width": 108,
+          "align": "right",
+          "field": "online_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "지불합계",
+          "width": 120,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, i] + Floats[3, i] + Floats[4, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "장부조정",
+          "width": 84,
+          "align": "right",
+          "field": "settle_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "장부대조",
+          "width": 94,
+          "align": "right",
+          "field": "account_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select substr(p.pay_date,1,6) as pay_date, count(distinct p.bizcode) as bizcnt,   sum(p.cash_money) as cash_money, sum(p.draft_money) as draft_money, sum(p.online_money) as online_money,   sum(p.settle_money) as settle_money, sum(p.account_money) as account_money from (select pay_date, bizcode,          sum(co_ca_decisionmoney + ca_ca_decisionmoney) as cash_money,          sum(co_dr_decisionmoney + ca_dr_decisionmoney) as draft_money,          sum(co_on_decisionmoney + ca_on_decisionmoney) as online_money,          0 as settle_money, 0 as account_money        from pay        where pay_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by pay_date, bizcode       union all        select settle_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          sum(money) settle_money, 0 as account_money        from settle        where settle_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by settle_date, bizcode       union all        select compare_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          0 as settle_money, sum(dd_settle_money) as account_money        from account_compare        where compare_date between :fromDate and :toDate          and dd_settle_money <> 0 "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by compare_date, bizcode       ) p, biz z where p.bizcode = z.bizcode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "group by substr(p.pay_date,1,6) order by pay_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(cmbbxKind.ItemIndex)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select substr(p.pay_date,1,6) as pay_date, count(distinct p.bizcode) as bizcnt,   sum(p.cash_money) as cash_money, sum(p.draft_money) as draft_money, sum(p.online_money) as online_money,   sum(p.settle_money) as settle_money, sum(p.account_money) as account_money from (select pay_date, bizcode,          sum(co_ca_decisionmoney + ca_ca_decisionmoney) as cash_money,          sum(co_dr_decisionmoney + ca_dr_decisionmoney) as draft_money,          sum(co_on_decisionmoney + ca_on_decisionmoney) as online_money,          0 as settle_money, 0 as account_money        from pay        where pay_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by pay_date, bizcode       union all        select settle_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          sum(money) settle_money, 0 as account_money        from settle        where settle_date between :fromDate and :toDate "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by settle_date, bizcode       union all        select compare_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          0 as settle_money, sum(dd_settle_money) as account_money        from account_compare        where compare_date between :fromDate and :toDate          and dd_settle_money <> 0 "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by compare_date, bizcode       ) p, biz z where p.bizcode = z.bizcode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "group by substr(p.pay_date,1,6) order by pay_date "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "account_compare",
+        "biz",
+        "pay",
+        "settle"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_branch"
+      ],
+      "lookupFor": "cmbbxKind3"
+    },
+    {
+      "id": "q4",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select p.pay_date, count(distinct p.bizcode) as bizcnt,   sum(p.cash_money) as cash_money, sum(p.draft_money) as draft_money, sum(p.online_money) as online_money,   sum(p.settle_money) as settle_money, sum(p.account_money) as account_money from (select pay_date, bizcode,          sum(co_ca_decisionmoney + ca_ca_decisionmoney) as cash_money,          sum(co_dr_decisionmoney + ca_dr_decisionmoney) as draft_money,          sum(co_on_decisionmoney + ca_on_decisionmoney) as online_money,          0 as settle_money, 0 as account_money        from pay        where pay_date like :pay_date || '%' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by pay_date, bizcode       union all        select settle_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          sum(money) settle_money, 0 as account_money        from settle        where settle_date like :pay_date || '%' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by settle_date, bizcode       union all        select compare_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          0 as settle_money, sum(dd_settle_money) as account_money        from account_compare        where compare_date like :pay_date || '%'          and dd_settle_money <> 0 "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by compare_date, bizcode       ) p, biz z where p.bizcode = z.bizcode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "group by p.pay_date order by pay_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "pay_date",
+          "source": "grdMain.Cells[10, iRow]"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(cmbbxKind.ItemIndex)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select p.pay_date, count(distinct p.bizcode) as bizcnt,   sum(p.cash_money) as cash_money, sum(p.draft_money) as draft_money, sum(p.online_money) as online_money,   sum(p.settle_money) as settle_money, sum(p.account_money) as account_money from (select pay_date, bizcode,          sum(co_ca_decisionmoney + ca_ca_decisionmoney) as cash_money,          sum(co_dr_decisionmoney + ca_dr_decisionmoney) as draft_money,          sum(co_on_decisionmoney + ca_on_decisionmoney) as online_money,          0 as settle_money, 0 as account_money        from pay        where pay_date like :pay_date || '%' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by pay_date, bizcode       union all        select settle_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          sum(money) settle_money, 0 as account_money        from settle        where settle_date like :pay_date || '%' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by settle_date, bizcode       union all        select compare_date as pay_date, bizcode,          0 as cash_money, 0 as draft_money, 0 as online_money,          0 as settle_money, sum(dd_settle_money) as account_money        from account_compare        where compare_date like :pay_date || '%'          and dd_settle_money <> 0 "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "         and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "         and branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "         and branchcode = :branchCode "
+        },
+        {
+          "sql": "       group by compare_date, bizcode       ) p, biz z where p.bizcode = z.bizcode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "group by p.pay_date order by pay_date "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "account_compare",
+        "biz",
+        "pay",
+        "settle"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q4 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장/월보",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "엑셀저장/일보",
+      "handler": "btnExcelDetailClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain",
+      "grdDetail"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report756"
+    ],
+    "reportFile": "Report/bm756.fr3"
+  },
+  "warnings": []
+}

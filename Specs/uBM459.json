@@ -1,0 +1,324 @@
+{
+  "unit": "uBM459",
+  "title": "매출집계현황",
+  "progId": "6259",
+  "size": {
+    "width": 1411,
+    "height": 715
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 42,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(n-1)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매출처명",
+          "width": 170,
+          "align": "center",
+          "field": "name",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "(년)매출내역>전년미수금",
+          "width": 100,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('jun_money').AsFloat + FieldByName('jun_ymoney').AsFloat - FieldByName('bill_jymoney').AsFloat"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "(년)매출내역>매출금액",
+          "width": 100,
+          "align": "right",
+          "field": "out_ymoney",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "(년)매출내역>반입금액",
+          "width": 100,
+          "align": "right",
+          "field": "in_ymoney",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "(년)매출내역>실매출액",
+          "width": 100,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[3, n] - Floats[4, n]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "(년)매출내역>수금액",
+          "width": 100,
+          "align": "right",
+          "field": "bill_ymoney1",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "(년)매출내역>조정금액",
+          "width": 100,
+          "align": "right",
+          "field": "bill_ymoney2",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "(년)매출내역>미수금액",
+          "width": 90,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[2, n] + Floats[5, n] - Floats[6, n]- Floats[7, n]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "(월)매출내역>매출금액",
+          "width": 90,
+          "align": "right",
+          "field": "out_mmoney",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "(월)매출내역>반입금액",
+          "width": 90,
+          "align": "right",
+          "field": "in_mmoney",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "(월)매출내역>실매출액",
+          "width": 96,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[9, n] - Floats[10, n]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(11,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "(월)매출내역>수금액",
+          "width": 105,
+          "align": "right",
+          "field": "bill_mmoney1",
+          "footer": [
+            {
+              "expr": "ColumnSum(12,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "(월)매출내역>조정금액",
+          "width": 96,
+          "align": "right",
+          "field": "bill_mmoney2",
+          "footer": [
+            {
+              "expr": "ColumnSum(13,2,RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select bizcode, name,   sum(nvl(jun_money,0)) as jun_money,   sum(nvl(jun_ymoney,0)) as jun_ymoney,   sum(nvl(out_ymoney,0)) as out_ymoney,   sum(nvl(in_ymoney,0)) as in_ymoney,   sum(nvl(jun_mmoney,0)) as jun_mmoney,   sum(nvl(out_mmoney,0)) as out_mmoney,   sum(nvl(in_mmoney,0)) as in_mmoney,   sum(nvl(bill_jymoney,0)) as bill_jymoney,   sum(nvl(bill_ymoney1,0)) as bill_ymoney1,   sum(nvl(bill_ymoney2,0)) as bill_ymoney2,   sum(nvl(bill_jmmoney,0)) as bill_jmmoney,   sum(nvl(bill_mmoney1,0)) as bill_mmoney1,   sum(nvl(bill_mmoney2,0)) as bill_mmoney2 "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "from (        select d.bizcode, b.name,          nvl(sum(d.money),0) as jun_money,          0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery_jank d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money,          nvl(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date < :prevToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          nvl(sum(d.out_totalmoney),0) as out_ymoney,          nvl(sum(d.in_totalmoney),0) as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date between :currFromDate and :currToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_money,          0 as out_ymoney, 0 as in_ymoney,          nvl(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_mmoney,          0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date < :fromDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney, 0 as jun_mmoney,          nvl(sum(d.out_totalmoney),0) as out_mmoney,          nvl(sum(d.in_totalmoney),0) as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date between :fromDate and :toDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jymoney,          0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date < :prevToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney,          sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_ymoney1,          sum(nvl(bi.fee,0)) as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date between :currFromDate and :currToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,               0 as jun_money, 0 as jun_ymoney,               0 as out_ymoney, 0 as in_ymoney,               0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,               0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,               sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jmmoney,               0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date < :fromDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney,          sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_mmoney1,          sum(nvl(bi.fee,0)) as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date between :fromDate and :toDate        group by bi.bizcode, b.name       ) "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "from (        select d.bizcode, b.name,          nvl(sum(d.money),0) as jun_money,          0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery_jank d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money,          nvl(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date < :prevToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          nvl(sum(d.out_totalmoney),0) as out_ymoney,          nvl(sum(d.in_totalmoney),0) as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date between :currFromDate and :currToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_money,          0 as out_ymoney, 0 as in_ymoney,          nvl(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_mmoney,          0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date < :fromDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney, 0 as jun_mmoney,          nvl(sum(d.out_totalmoney),0) as out_mmoney,          nvl(sum(d.in_totalmoney),0) as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date between :fromDate and :toDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jymoney,          0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date < :prevToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney,          sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_ymoney1,          sum(nvl(bi.fee,0)) as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date between :currFromDate and :currToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,               0 as jun_money, 0 as jun_ymoney,               0 as out_ymoney, 0 as in_ymoney,               0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,               0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,               sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jmmoney,               0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date < :fromDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney,          sum(nvl(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_mmoney1,          sum(nvl(bi.fee,0)) as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date between :fromDate and :toDate        group by bi.bizcode, b.name       ) "
+        },
+        {
+          "sql": "group by bizcode, name order by name "
+        }
+      ],
+      "params": [
+        {
+          "name": "prevToDate",
+          "source": "PrevToDate"
+        },
+        {
+          "name": "currFromDate",
+          "source": "CurrFromDate"
+        },
+        {
+          "name": "currToDate",
+          "source": "CurrToDate"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bizcode, name,   sum(coalesce(jun_money,0)) as jun_money,   sum(coalesce(jun_ymoney,0)) as jun_ymoney,   sum(coalesce(out_ymoney,0)) as out_ymoney,   sum(coalesce(in_ymoney,0)) as in_ymoney,   sum(coalesce(jun_mmoney,0)) as jun_mmoney,   sum(coalesce(out_mmoney,0)) as out_mmoney,   sum(coalesce(in_mmoney,0)) as in_mmoney,   sum(coalesce(bill_jymoney,0)) as bill_jymoney,   sum(coalesce(bill_ymoney1,0)) as bill_ymoney1,   sum(coalesce(bill_ymoney2,0)) as bill_ymoney2,   sum(coalesce(bill_jmmoney,0)) as bill_jmmoney,   sum(coalesce(bill_mmoney1,0)) as bill_mmoney1,   sum(coalesce(bill_mmoney2,0)) as bill_mmoney2 "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "from (        select d.bizcode, b.name,          coalesce(sum(d.money),0) as jun_money,          0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery_jank d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money,          coalesce(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date < :prevToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          coalesce(sum(d.out_totalmoney),0) as out_ymoney,          coalesce(sum(d.in_totalmoney),0) as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date between :currFromDate and :currToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_money,          0 as out_ymoney, 0 as in_ymoney,          coalesce(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_mmoney,          0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date < :fromDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney, 0 as jun_mmoney,          coalesce(sum(d.out_totalmoney),0) as out_mmoney,          coalesce(sum(d.in_totalmoney),0) as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.state_flag in ('2','4')          and d.complete_date between :fromDate and :toDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jymoney,          0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date < :prevToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney,          sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_ymoney1,          sum(coalesce(bi.fee,0)) as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date between :currFromDate and :currToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,               0 as jun_money, 0 as jun_ymoney,               0 as out_ymoney, 0 as in_ymoney,               0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,               0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,               sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jmmoney,               0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date < :fromDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney,          sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_mmoney1,          sum(coalesce(bi.fee,0)) as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.bizcode = b.bizcode          and bi.bill_date between :fromDate and :toDate        group by bi.bizcode, b.name       ) "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "from (        select d.bizcode, b.name,          coalesce(sum(d.money),0) as jun_money,          0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery_jank d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money,          coalesce(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date < :prevToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          coalesce(sum(d.out_totalmoney),0) as out_ymoney,          coalesce(sum(d.in_totalmoney),0) as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date between :currFromDate and :currToDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_money,          0 as out_ymoney, 0 as in_ymoney,          coalesce(sum(d.out_totalmoney-d.in_totalmoney),0) as jun_mmoney,          0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date < :fromDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select d.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney, 0 as jun_mmoney,          coalesce(sum(d.out_totalmoney),0) as out_mmoney,          coalesce(sum(d.in_totalmoney),0) as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from delivery d, (select * from biz where biz_div = '2' and biz_style <> '2') b        where d.branchcode = :branchCode          and d.state_flag in ('2','4')          and d.complete_date between :fromDate and :toDate          and d.bizcode = b.bizcode        group by d.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jymoney,          0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date < :prevToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney,          sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_ymoney1,          sum(coalesce(bi.fee,0)) as bill_ymoney2,          0 as bill_jmmoney, 0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date between :currFromDate and :currToDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,               0 as jun_money, 0 as jun_ymoney,               0 as out_ymoney, 0 as in_ymoney,               0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,               0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,               sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money+bi.fee,0)) as bill_jmmoney,               0 as bill_mmoney1, 0 as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date < :fromDate        group by bi.bizcode, b.name       union all        select bi.bizcode, b.name,          0 as jun_money, 0 as jun_ymoney,          0 as out_ymoney, 0 as in_ymoney,          0 as jun_mmoney, 0 as out_mmoney, 0 as in_mmoney,          0 as bill_jymoney, 0 as bill_ymoney1, 0 as bill_ymoney2,          0 as bill_jmmoney,          sum(coalesce(bi.cash_money+bi.online_money+bi.card_money+bi.coupon_money+bi.dc_money,0)) as bill_mmoney1,          sum(coalesce(bi.fee,0)) as bill_mmoney2        from bill bi, (select * from biz where biz_div = '2' and biz_style <> '2') b        where bi.branchcode = :branchCode          and bi.bizcode = b.bizcode          and bi.bill_date between :fromDate and :toDate        group by bi.bizcode, b.name       ) "
+        },
+        {
+          "sql": "group by bizcode, name order by name "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bill",
+        "biz",
+        "delivery",
+        "delivery_jank"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

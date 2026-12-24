@@ -1,0 +1,261 @@
+{
+  "unit": "uBM487",
+  "title": "입금현황-적요",
+  "progId": "6287",
+  "size": {
+    "width": 1175,
+    "height": 752
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 49,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "입금일자",
+          "width": 149,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('deposit_date').AsString,1,4) + '-' + COpy(FieldByName('deposit_date').AsString,5,2) + '-' + Copy(FieldByName('deposit_date').AsString,7,2) + ' ' + Copy(FieldByName('deposit_time').AsString,1,2) + ':' + Copy(FieldByName('deposit_time').AsString,3,2) + ':' + Copy(FieldByName('deposit_time').AsString,5,2)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "적요",
+          "width": 212,
+          "align": "left",
+          "field": "deposit_remark"
+        },
+        {
+          "index": 3,
+          "title": "금액",
+          "width": 93,
+          "align": "right",
+          "field": "deposit_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "분류",
+          "width": 141,
+          "align": "left",
+          "field": "deposit_kind"
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 38,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "지점명",
+          "width": 91,
+          "align": "left",
+          "field": "nickname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "적요",
+          "width": 261,
+          "align": "left",
+          "field": "deposit_remark"
+        },
+        {
+          "index": 3,
+          "title": "합계금액",
+          "width": 126,
+          "align": "right",
+          "field": "deposit_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select bk.branchcode, bh.nickname, db.remark_code, dr.deposit_remark,   sum(db.deposit_money) as deposit_money from deposit_book db, deposit_bank bk, deposit_remark dr, branch bh where db.bank_code = bk.bank_code   and db.remark_code = dr.remark_code   and bk.branchcode = bh.branchcode   and db.deposit_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxBranch.ItemIndex <> 0",
+          "sql": "  and bk.branchcode = :branchCode "
+        },
+        {
+          "sql": "group by bk.branchcode, bh.nickname, dr.deposit_remark, db.remark_code order by bk.branchcode, dr.deposit_remark "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bk.branchcode, bh.nickname, db.remark_code, dr.deposit_remark,   sum(db.deposit_money) as deposit_money from deposit_book db, deposit_bank bk, deposit_remark dr, branch bh where db.bank_code = bk.bank_code   and db.remark_code = dr.remark_code   and bk.branchcode = bh.branchcode   and db.deposit_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxBranch.ItemIndex <> 0",
+          "sql": "  and bk.branchcode = :branchCode "
+        },
+        {
+          "sql": "group by bk.branchcode, bh.nickname, dr.deposit_remark, db.remark_code order by bk.branchcode, dr.deposit_remark "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch",
+        "deposit_bank",
+        "deposit_book",
+        "deposit_remark"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select bk.branchcode, bk.bank_code, bk.bank_account, db.deposit_date,   db.deposit_time, db.remark_code, db.deposit_money, db.reg_date,   dr.deposit_remark, db.deposit_kind from deposit_book db, deposit_bank bk, deposit_remark dr where db.bank_code = bk.bank_code   and db.remark_code = dr.remark_code   and db.remark_code = :remark_code   and bk.branchcode = :branchcode   and db.deposit_date between :fromDate and :toDate order by db.deposit_date, db.deposit_time "
+        }
+      ],
+      "params": [
+        {
+          "name": "remark_code",
+          "source": "grdMain.Cells[4, iRow]"
+        },
+        {
+          "name": "branchcode",
+          "source": "grdMain.Cells[5, iRow]"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bk.branchcode, bk.bank_code, bk.bank_account, db.deposit_date,   db.deposit_time, db.remark_code, db.deposit_money, db.reg_date,   dr.deposit_remark, db.deposit_kind from deposit_book db, deposit_bank bk, deposit_remark dr where db.bank_code = bk.bank_code   and db.remark_code = dr.remark_code   and db.remark_code = :remark_code   and bk.branchcode = :branchcode   and db.deposit_date between :fromDate and :toDate order by db.deposit_date, db.deposit_time "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "deposit_bank",
+        "deposit_book",
+        "deposit_remark"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q2 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

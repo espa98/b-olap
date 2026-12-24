@@ -1,0 +1,235 @@
+{
+  "unit": "uBM457",
+  "title": "출판사별 매출현황",
+  "progId": "6257",
+  "size": {
+    "width": 983,
+    "height": 593
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 42,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i-1)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "출판사명",
+          "width": 259,
+          "align": "center",
+          "field": "pubname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매출내역>수량",
+          "width": 60,
+          "align": "right",
+          "field": "deli_ea"
+        },
+        {
+          "index": 3,
+          "title": "매출내역>금액",
+          "width": 100,
+          "align": "right",
+          "field": "deli_money"
+        },
+        {
+          "index": 4,
+          "title": "반입내역>수량",
+          "width": 60,
+          "align": "right",
+          "field": "return_ea"
+        },
+        {
+          "index": 5,
+          "title": "반입내역>금액",
+          "width": 100,
+          "align": "right",
+          "field": "return_money"
+        },
+        {
+          "index": 6,
+          "title": "실매출내역>수량",
+          "width": 60,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('sale_ea1').AsCurrency - FieldByName('sale_ea2').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "실매출내역>금액",
+          "width": 100,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('sale_money1').AsCurrency - FieldByName('sale_money2').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "매입원가",
+          "width": 96,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('buy_money1').AsCurrency - FieldByName('buy_money2').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "(%)",
+          "width": 68,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[7, i] = 0) or (Floats[8, i] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[8, i] / Floats[7, i]) * 100))",
+              "when": "not ((Floats[7, i] = 0) or (Floats[8, i] = 0))"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'0'",
+              "when": "(Floats[7, RowCount-1] = 0) or (Floats[8, RowCount-1] = 0)"
+            },
+            {
+              "expr": "FormatFloat('#,##0.00',((Floats[8, RowCount-1] / Floats[7, RowCount-1]) * 100))",
+              "when": "not ((Floats[7, RowCount-1] = 0) or (Floats[8, RowCount-1] = 0))"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select p.pubcode, p.name as pubname,   sum(decode(de.carryin_flag,'0',de.deli_ea,0)) deli_ea,   sum(decode(de.carryin_flag,'1',de.deli_ea,0)) return_ea,   sum(decode(de.carryin_flag,'0',de.deli_ea,0)) sale_ea1,   sum(decode(de.carryin_flag,'1',de.deli_ea,0)) sale_ea2,   sum(decode(de.carryin_flag,'0',de.offercost*de.deli_ea,0)) deli_money,   sum(decode(de.carryin_flag,'1',de.offercost*de.deli_ea,0)) return_money,   sum(decode(de.carryin_flag,'0',de.offercost*de.deli_ea,0)) sale_money1,   sum(decode(de.carryin_flag,'1',de.offercost*de.deli_ea,0)) sale_money2,   sum(decode(de.carryin_flag,'0',de.price*de.buyrate*de.deli_ea*0.01,0)) buy_money1,   sum(decode(de.carryin_flag,'1',de.price*de.buyrate*de.deli_ea*0.01,0)) buy_money2 "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "from delivery d, deliveryde de, goods g, pub p where de.branchcode = d.branchcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode)   and d.state_flag in ('2','4')   and de.goodscode = g.goodscode   and g.pubcode = p.pubcode   and d.deli_no = de.deli_no "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "from delivery d, deliveryde de, goods g, pub p where d.branchcode = :branchCode   and de.branchcode = d.branchcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode)   and d.state_flag in ('2','4')   and de.goodscode = g.goodscode   and g.pubcode = p.pubcode   and d.deli_no = de.deli_no "
+        },
+        {
+          "sql": "group by p.name, p.pubcode order by p.name, p.pubcode"
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select p.pubcode, p.name as pubname,   sum(case when de.carryin_flag = '0' then de.deli_ea else 0 end) deli_ea,   sum(case when de.carryin_flag = '1' then de.deli_ea else 0 end) return_ea,   sum(case when de.carryin_flag = '0' then de.deli_ea else 0 end) sale_ea1,   sum(case when de.carryin_flag = '1' then de.deli_ea else 0 end) sale_ea2,   sum(case when de.carryin_flag = '0' then de.offercost*de.deli_ea else 0 end) deli_money,   sum(case when de.carryin_flag = '1' then de.offercost*de.deli_ea else 0 end) return_money,   sum(case when de.carryin_flag = '0' then de.offercost*de.deli_ea else 0 end) sale_money1,   sum(case when de.carryin_flag = '1' then de.offercost*de.deli_ea else 0 end) sale_money2,   sum(case when de.carryin_flag = '0' then de.price*de.buyrate*de.deli_ea*0.01 else 0 end) buy_money1,   sum(case when de.carryin_flag = '1' then de.price*de.buyrate*de.deli_ea*0.01 else 0 end) buy_money2 "
+        },
+        {
+          "when": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200'",
+          "sql": "from delivery d, deliveryde de, goods g, pub p where de.branchcode = d.branchcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode)   and d.state_flag in ('2','4')   and de.goodscode = g.goodscode   and g.pubcode = p.pubcode   and d.deli_no = de.deli_no "
+        },
+        {
+          "when": "not (IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex])) = '200')",
+          "sql": "from delivery d, deliveryde de, goods g, pub p where d.branchcode = :branchCode   and de.branchcode = d.branchcode   and d.complete_date between :fromDate and :toDate   and exists (select bizcode from biz where biz_style <> '2' and bizcode = d.bizcode)   and d.state_flag in ('2','4')   and de.goodscode = g.goodscode   and g.pubcode = p.pubcode   and d.deli_no = de.deli_no "
+        },
+        {
+          "sql": "group by p.name, p.pubcode order by p.name, p.pubcode"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "delivery",
+        "deliveryde",
+        "goods",
+        "pub"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

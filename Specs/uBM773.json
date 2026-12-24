@@ -1,0 +1,419 @@
+{
+  "unit": "uBM773",
+  "title": "일자별 잔액추이현황",
+  "progId": "7703",
+  "size": {
+    "width": 1007,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 45,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'1'"
+            },
+            {
+              "expr": "IntToStr(i+1)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "일자",
+          "width": 121,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'전월잔액'"
+            },
+            {
+              "expr": "Copy(FieldByName('reg_date').AsString,1,4) + '-' + Copy(FieldByName('reg_date').AsString,5,2) + '-' + Copy(FieldByName('reg_date').AsString,7,2)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "' 합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매입현황",
+          "width": 166,
+          "align": "right",
+          "field": "buy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(2,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "반품현황",
+          "width": 134,
+          "align": "right",
+          "field": "return_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "지불현황",
+          "width": 132,
+          "align": "right",
+          "field": "pay_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(4,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "장부조정현황",
+          "width": 128,
+          "align": "right",
+          "field": "settle_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(5,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "장부대조현황",
+          "width": 110,
+          "align": "right",
+          "field": "compare_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(6,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "현잔액",
+          "width": 140,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "PrevLeftMoney"
+            },
+            {
+              "expr": "Floats[7,i]+Floats[2,i+1]-Floats[3,i+1]-Floats[4,i+1]+Floats[5,i+1]+Floats[6,i+1]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "Floats[7, RowCount-2]"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 20,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "reg_date"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select p.reg_date,   sum(decode(gubun,11,s_money,0)) as buy_money, sum(decode(gubun,21,s_money,0)) as return_money,   sum(decode(gubun,31,s_money,0)) as pay_money, sum(decode(gubun,41,s_money,0)) as settle_money,   sum(decode(gubun,51,s_money,0)) as compare_money from branch b, biz z,  (select 11 as gubun, branchcode, reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from buy   where reg_date between :fromDate and :toDate   group by branchcode, reg_date, bizcode  union all   select 21 as gubun, branchcode, decision_date as reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from return   where decision_date between :fromDate and :toDate     and decision_flag = '1'   group by branchcode, decision_date, bizcode  union all   select 31 as gubun, branchcode, pay_date as reg_date, bizcode,     sum(co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney+ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as s_money   from pay   where pay_date between :fromDate and :toDate   group by branchcode, pay_date, bizcode  union all   select 41 as gubun, branchcode, settle_date as reg_date, bizcode, sum(money) as s_money   from settle   where settle_date between :fromDate and :toDate   group by branchcode, settle_date, bizcode  union all   select 51 as gubun, branchcode, compare_date as reg_date, bizcode, sum(dd_settle_money) as s_money  from account_compare   where compare_date between :fromDate and :toDate   group by branchcode, compare_date, bizcode ) p where p.branchcode = b.branchcode   and p.bizcode = z.bizcode "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and b.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and b.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and b.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "group by p.reg_date order by p.reg_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(cmbbxKind.ItemIndex)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select p.reg_date,   sum(case when gubun = 11 then s_money else 0 end) as buy_money, sum(case when gubun = 21 then s_money else 0 end) as return_money,   sum(case when gubun = 31 then s_money else 0 end) as pay_money, sum(case when gubun = 41 then s_money else 0 end) as settle_money,   sum(case when gubun = 51 then s_money else 0 end) as compare_money from branch b, biz z,  (select 11 as gubun, branchcode, reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from buy   where reg_date between :fromDate and :toDate   group by branchcode, reg_date, bizcode  union all   select 21 as gubun, branchcode, decision_date as reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from return   where decision_date between :fromDate and :toDate     and decision_flag = '1'   group by branchcode, decision_date, bizcode  union all   select 31 as gubun, branchcode, pay_date as reg_date, bizcode,     sum(co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney+ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as s_money   from pay   where pay_date between :fromDate and :toDate   group by branchcode, pay_date, bizcode  union all   select 41 as gubun, branchcode, settle_date as reg_date, bizcode, sum(money) as s_money   from settle   where settle_date between :fromDate and :toDate   group by branchcode, settle_date, bizcode  union all   select 51 as gubun, branchcode, compare_date as reg_date, bizcode, sum(dd_settle_money) as s_money  from account_compare   where compare_date between :fromDate and :toDate   group by branchcode, compare_date, bizcode ) p where p.branchcode = b.branchcode   and p.bizcode = z.bizcode "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and b.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and b.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and b.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        },
+        {
+          "sql": "group by p.reg_date order by p.reg_date "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "account_compare",
+        "biz",
+        "branch",
+        "buy",
+        "pay",
+        "return",
+        "settle"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_branch order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_branch"
+      ],
+      "lookupFor": "cmbbxKind3"
+    },
+    {
+      "id": "q4",
+      "procedure": "PrevLeftDataFetch",
+      "fragments": [
+        {
+          "sql": "select   sum(decode(gubun,0,s_money,0)) as prev_left_money, sum(decode(gubun,1,s_money,0)) as prev_buy_money,   sum(decode(gubun,2,s_money,0)) as prev_return_money, sum(decode(gubun,3,s_money,0)) as prev_pay_money,   sum(decode(gubun,4,s_money,0)) as prev_settle_money, sum(decode(gubun,5,s_money,0)) as prev_compare_money,   sum(decode(gubun,0,s_money,1,s_money,2,-s_money,3,-s_money,4,s_money,5,s_money,0)) as left_money from branch b, biz z,  (select 0 as gubun, branchcode, summary_date||'00' as reg_date, bizcode, sum(prev_left_money) as s_money   from month_summary   where summary_date = :copy_xPrevFromDate_1_6   group by branchcode, summary_date, bizcode  union all   select 1 as gubun, branchcode, reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from buy   where reg_date between :prevFromDate and :prevToDate   group by branchcode, reg_date, bizcode  union all   select 2 as gubun, branchcode, decision_date as reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from return   where decision_date between :prevFromDate and :prevToDate     and decision_flag = '1'   group by branchcode, decision_date, bizcode  union all   select 3 as gubun, branchcode, pay_date as reg_date, bizcode,     sum(co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney+ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as s_money   from pay   where pay_date between :prevFromDate and :prevToDate   group by branchcode, pay_date, bizcode  union all   select 4 as gubun, branchcode, settle_date as reg_date, bizcode, sum(money) as s_money   from settle   where settle_date between :prevFromDate and :prevToDate   group by branchcode, settle_date, bizcode  union all   select 5 as gubun, branchcode, compare_date as reg_date, bizcode, sum(dd_settle_money) as s_money   from account_compare   where compare_date between :prevFromDate and :prevToDate   group by branchcode, compare_date, bizcode ) p where p.branchcode = b.branchcode   and p.bizcode = z.bizcode "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and b.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and b.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and b.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        }
+      ],
+      "params": [
+        {
+          "name": "copy_xPrevFromDate_1_6",
+          "source": "Copy(xPrevFromDate,1,6)"
+        },
+        {
+          "name": "prevFromDate",
+          "source": "xPrevFromDate"
+        },
+        {
+          "name": "prevToDate",
+          "source": "xPrevToDate"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "kind3",
+          "source": "IntToStr(Integer(cmbbxKind3.Items.Objects[cmbbxKind3.ItemIndex])+1)"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(cmbbxKind.ItemIndex)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select   sum(case when gubun = 0 then s_money else 0 end) as prev_left_money, sum(case when gubun = 1 then s_money else 0 end) as prev_buy_money,   sum(case when gubun = 2 then s_money else 0 end) as prev_return_money, sum(case when gubun = 3 then s_money else 0 end) as prev_pay_money,   sum(case when gubun = 4 then s_money else 0 end) as prev_settle_money, sum(case when gubun = 5 then s_money else 0 end) as prev_compare_money,   sum(case when gubun = 0 then s_money when gubun = 1 then s_money when gubun = 2 then -s_money when gubun = 3 then -s_money when gubun = 4 then s_money when gubun = 5 then s_money else 0 end) as left_money from branch b, biz z,  (select 0 as gubun, branchcode, summary_date||'00' as reg_date, bizcode, sum(prev_left_money) as s_money   from month_summary   where summary_date = :copy_xPrevFromDate_1_6   group by branchcode, summary_date, bizcode  union all   select 1 as gubun, branchcode, reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from buy   where reg_date between :prevFromDate and :prevToDate   group by branchcode, reg_date, bizcode  union all   select 2 as gubun, branchcode, decision_date as reg_date, bizcode, sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as s_money   from return   where decision_date between :prevFromDate and :prevToDate     and decision_flag = '1'   group by branchcode, decision_date, bizcode  union all   select 3 as gubun, branchcode, pay_date as reg_date, bizcode,     sum(co_ca_decisionmoney+co_dr_decisionmoney+co_on_decisionmoney+ca_ca_decisionmoney+ca_dr_decisionmoney+ca_on_decisionmoney) as s_money   from pay   where pay_date between :prevFromDate and :prevToDate   group by branchcode, pay_date, bizcode  union all   select 4 as gubun, branchcode, settle_date as reg_date, bizcode, sum(money) as s_money   from settle   where settle_date between :prevFromDate and :prevToDate   group by branchcode, settle_date, bizcode  union all   select 5 as gubun, branchcode, compare_date as reg_date, bizcode, sum(dd_settle_money) as s_money   from account_compare   where compare_date between :prevFromDate and :prevToDate   group by branchcode, compare_date, bizcode ) p where p.branchcode = b.branchcode   and p.bizcode = z.bizcode "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "  and b.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and cmbbxBranch.ItemIndex = 0 and cmbbxKind3.ItemIndex <> 0",
+          "sql": "  and b.branchcode like :kind3 || '%' "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 <> 'N')) and not (cmbbxBranch.ItemIndex = 0)",
+          "sql": "  and b.branchcode = :branchCode "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "  and z.biz_kind = :kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "account_compare",
+        "biz",
+        "branch",
+        "buy",
+        "month_summary",
+        "pay",
+        "return",
+        "settle"
+      ],
+      "auxiliary": true
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report973"
+    ]
+  },
+  "warnings": []
+}
