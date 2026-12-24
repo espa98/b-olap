@@ -1,0 +1,576 @@
+{
+  "unit": "uBM355",
+  "title": "전표별 반품현황",
+  "progId": "6115",
+  "size": {
+    "width": 1220,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtFindReturnNo",
+      "type": "text",
+      "label": "전표번호"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "전표목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 26,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 241,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 116,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'위탁'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 1"
+            },
+            {
+              "expr": "'매절'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 2"
+            },
+            {
+              "expr": "'현매'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 3"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 49,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "(%)",
+          "width": 31,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 6,
+          "title": "단가",
+          "width": 45,
+          "align": "right",
+          "field": "return_cost"
+        },
+        {
+          "index": 7,
+          "title": "수량",
+          "width": 34,
+          "align": "right",
+          "field": "return_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "금액",
+          "width": 64,
+          "align": "right",
+          "field": "return_price",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 10,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buydiv_flag"
+        },
+        {
+          "index": 13,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buy_rate"
+        },
+        {
+          "index": 15,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "price"
+        },
+        {
+          "index": 16,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "return_cost"
+        },
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        },
+        {
+          "index": 18,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "barcode"
+        }
+      ]
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 31,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "반품일자",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('reg_date').AsString, 1, 4) + '-' + Copy(FieldByName('reg_date').AsString, 5, 2) + '-' + Copy(FieldByName('reg_date').AsString, 7, 2)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "전표번호",
+          "width": 90,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('return_no').AsString,1,8) + '-' + Copy(FieldByName('return_no').AsString,9,4)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "확정일자",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('decision_date').AsString, 1, 4) + '-' + Copy(FieldByName('decision_date').AsString, 5, 2) + '-' + Copy(FieldByName('decision_date').AsString, 7, 2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "매입처명",
+          "width": 105,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 5,
+          "title": "반품수량",
+          "width": 64,
+          "align": "right",
+          "field": "return_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "반품금액",
+          "width": 64,
+          "align": "right",
+          "field": "return_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 7,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "reg_date"
+        },
+        {
+          "index": 8,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        },
+        {
+          "index": 9,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "return_no"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select z.bizcode, r.return_no, r.reg_date, r.decision_date, r.bizcode, z.name as bizname,   (r.commit_ea+r.sellout_ea+r.cashbuy_ea) as return_ea,   (r.commit_tmoney+r.sellout_tmoney+r.cashbuy_tmoney) as return_money from return r, biz z where r.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(Trim(edtFindReturnNo.Text)) <> 0",
+          "sql": "  and r.return_no = :returnNo "
+        },
+        {
+          "when": "not (Length(Trim(edtFindReturnNo.Text)) <> 0) and cmbbxKind.ItemIndex = 0",
+          "sql": "  and r.decision_date = :fromDate "
+        },
+        {
+          "when": "not (Length(Trim(edtFindReturnNo.Text)) <> 0) and not (cmbbxKind.ItemIndex = 0)",
+          "sql": "  and r.reg_date = :fromDate "
+        },
+        {
+          "sql": "  and r.decision_flag = '1' "
+        },
+        {
+          "sql": "  and r.bizcode = z.bizcode order by r.return_no, r.decision_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "returnNo",
+          "source": "edtFindReturnNo.Text"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select z.bizcode, r.return_no, r.reg_date, r.decision_date, r.bizcode, z.name as bizname,   (r.commit_ea+r.sellout_ea+r.cashbuy_ea) as return_ea,   (r.commit_tmoney+r.sellout_tmoney+r.cashbuy_tmoney) as return_money from return r, biz z where r.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(Trim(edtFindReturnNo.Text)) <> 0",
+          "sql": "  and r.return_no = :returnNo "
+        },
+        {
+          "when": "not (Length(Trim(edtFindReturnNo.Text)) <> 0) and cmbbxKind.ItemIndex = 0",
+          "sql": "  and r.decision_date = :fromDate "
+        },
+        {
+          "when": "not (Length(Trim(edtFindReturnNo.Text)) <> 0) and not (cmbbxKind.ItemIndex = 0)",
+          "sql": "  and r.reg_date = :fromDate "
+        },
+        {
+          "sql": "  and r.decision_flag = '1' "
+        },
+        {
+          "sql": "  and r.bizcode = z.bizcode order by r.return_no, r.decision_date "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "return"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "frxReport1GetValue",
+      "fragments": [
+        {
+          "sql": "select * from bizde where BranchCode = :mainForm_UserBranchCode   and BizCode = :bizcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "bizcode",
+          "source": "grdMain.Cells[8, grdMain.Row]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from bizde where BranchCode = :mainForm_UserBranchCode   and BizCode = :bizcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bizde"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q3",
+      "procedure": "frxReport1GetValue",
+      "fragments": [
+        {
+          "sql": "select * from Branch where BranchCode = :tmpBranchCode"
+        }
+      ],
+      "params": [
+        {
+          "name": "tmpBranchCode",
+          "source": "tmpBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from Branch where BranchCode = :tmpBranchCode"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q4",
+      "procedure": "frxReport1GetValue",
+      "fragments": [
+        {
+          "sql": "select bd.tel1, bd.fax, nvl(t.name,'') as transname  from bizde bd, trans t  where bd.transback = t.transcode(+)    and bd.branchCode =:mainForm_UserBranchCode    and bd.bizCode = :bizcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "bizcode",
+          "source": "grdMain.Cells[8, grdMain.Row]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bd.tel1, bd.fax, coalesce(t.name,'') as transname  from bizde bd, trans t  where bd.transback = t.transcode(+)    and bd.branchCode =:mainForm_UserBranchCode    and bd.bizCode = :bizcode "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "bizde",
+        "trans"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q5",
+      "procedure": "frxReport1GetValue",
+      "fragments": [
+        {
+          "sql": "select * from employeemanage where emp_no = :mainForm_UserCode"
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserCode",
+          "source": "MainForm.UserCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from employeemanage where emp_no = :mainForm_UserCode"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "employeemanage"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q6",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select rd.goods_index, g.name as goodsname, g.barcode, p.name as pubname,   rd.buydiv_flag, rd.price, rd.buy_rate, rd.return_cost, rd.return_ea,   rd.return_price, rd.goodscode, rd.bizcode  from return r, returnde rd, goods g, pub p where r.branchcode = :branchCode   and r.return_no = :return_no   and r.branchcode = rd.branchcode   and r.return_no = rd.return_no   and rd.goodscode = g.goodscode   and g.pubcode = p.pubcode order by goods_index "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "return_no",
+          "source": "grdMain.Cells[9, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select rd.goods_index, g.name as goodsname, g.barcode, p.name as pubname,   rd.buydiv_flag, rd.price, rd.buy_rate, rd.return_cost, rd.return_ea,   rd.return_price, rd.goodscode, rd.bizcode  from return r, returnde rd, goods g, pub p where r.branchcode = :branchCode   and r.return_no = :return_no   and r.branchcode = rd.branchcode   and r.return_no = rd.return_no   and rd.goodscode = g.goodscode   and g.pubcode = p.pubcode order by goods_index "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "pub",
+        "return",
+        "returnde"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q6 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "반품서인쇄",
+      "handler": "btnReportClick"
+    },
+    {
+      "caption": "확정취소",
+      "handler": "btnConfirmCancelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdExcel"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report355",
+      "frxReport1"
+    ],
+    "reportFile": "Report/bm355.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q4: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+    "q6: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "엑셀이 화면의 그리드가 아니라 숨은 그리드(grdExcel)를 내보냄. 시트 배치를 원본 코드대로 따로 만들어야 함"
+  ]
+}

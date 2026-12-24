@@ -1,0 +1,241 @@
+{
+  "unit": "uBM931",
+  "title": "재고조정현황",
+  "progId": "9031",
+  "size": {
+    "width": 1095,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 32,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 200,
+          "align": "center",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 120,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 100,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 60,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "조정일자",
+          "width": 85,
+          "align": "center",
+          "field": "deci_date"
+        },
+        {
+          "index": 6,
+          "title": "적용구분",
+          "width": 60,
+          "align": "center",
+          "field": "check_text"
+        },
+        {
+          "index": 7,
+          "title": "매입처명",
+          "width": 110,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 8,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "field": "buydiv_text"
+        },
+        {
+          "index": 9,
+          "title": "(%)",
+          "width": 31,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 10,
+          "title": "단가",
+          "width": 60,
+          "align": "right",
+          "field": "buy_cost"
+        },
+        {
+          "index": 11,
+          "title": "재고수량",
+          "width": 60,
+          "align": "right",
+          "field": "stock_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(11, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "실사수량",
+          "width": 60,
+          "align": "right",
+          "field": "real_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(12, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "차감수량",
+          "width": 75,
+          "align": "right",
+          "field": "differ_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(13, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, g.price,   to_date(sd.deci_date,'yyyy-mm-dd') as deci_date,   decode(sd.check_div,'1','매입처별','2','출판사별','3','상품별','4','전체') as check_text,   nvl(b.name, sd.bizcode) as bizname, decode(sd.buydiv_flag,'1','위탁','현매') as buydiv_text, sd.buy_rate,   (g.price * sd.buy_rate * 0.01) as buy_cost, sd.stock_ea, sd.real_ea, sd.differ_ea from goods g, pub p, biz b, stock_decision sd where g.goodscode = sd.goodscode   and g.pubcode = p.pubcode   and sd.bizcode = b.bizcode(+)   and sd.branchcode = :branchCode   and sd.deci_Date between :fromDate and :toDate order by goodsname, pubname, g.writer, g.price desc, deci_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, g.price,   to_date(sd.deci_date,'yyyy-mm-dd') as deci_date,   case when sd.check_div = '1' then '매입처별' when sd.check_div = '2' then '출판사별' when sd.check_div = '3' then '상품별' when sd.check_div = '4' then '전체' end as check_text,   coalesce(b.name, sd.bizcode) as bizname, case when sd.buydiv_flag = '1' then '위탁' else '현매' end as buydiv_text, sd.buy_rate,   (g.price * sd.buy_rate * 0.01) as buy_cost, sd.stock_ea, sd.real_ea, sd.differ_ea from goods g, pub p, biz b, stock_decision sd where g.goodscode = sd.goodscode   and g.pubcode = p.pubcode   and sd.bizcode = b.bizcode(+)   and sd.branchcode = :branchCode   and sd.deci_Date between :fromDate and :toDate order by goodsname, pubname, g.writer, g.price desc, deci_date "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "biz",
+        "goods",
+        "pub",
+        "stock_decision"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report931"
+    ],
+    "reportFile": "Report/bm931.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

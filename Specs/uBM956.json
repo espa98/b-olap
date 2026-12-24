@@ -1,0 +1,721 @@
+{
+  "unit": "uBM956",
+  "title": "주매입처 재고시제현황",
+  "progId": "9506",
+  "size": {
+    "width": 1111,
+    "height": 662
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "주매입처명"
+    },
+    {
+      "control": "edtFindBizCode",
+      "type": "text",
+      "label": ""
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "도서목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 35,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 291,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'",
+              "when": "tmpModify"
+            },
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "저자명",
+          "width": 92,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 3,
+          "title": "정가",
+          "width": 70,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 4,
+          "title": "재고수량",
+          "width": 60,
+          "align": "right",
+          "field": "stock_ea",
+          "footer": [
+            {
+              "expr": "grdMain.ColumnSum(4, 1, grdMain.RowCount-2)",
+              "when": "tmpModify"
+            },
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "반품예정",
+          "width": 60,
+          "align": "right",
+          "field": "return_ea",
+          "footer": [
+            {
+              "expr": "grdMain.ColumnSum(5, 1, grdMain.RowCount-2)",
+              "when": "tmpModify"
+            },
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "납품예정",
+          "width": 60,
+          "align": "right",
+          "field": "deli_ea",
+          "footer": [
+            {
+              "expr": "grdMain.ColumnSum(6, 1, grdMain.RowCount-2)",
+              "when": "tmpModify"
+            },
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "재고합계",
+          "width": 65,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, i] + Floats[5, i] + Floats[6, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "grdMain.ColumnSum(7, 1, grdMain.RowCount-2)",
+              "when": "tmpModify"
+            },
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "재고금액",
+          "width": 64,
+          "align": "right",
+          "field": "stock_money",
+          "computed": [
+            {
+              "expr": "grdDetail.Floats[9, grdDetail.RowCount-1]",
+              "when": "tmpModify"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "grdMain.ColumnSum(8, 1, grdMain.RowCount-2)",
+              "when": "tmpModify"
+            },
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 9,
+          "title": "",
+          "width": 90,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 18,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "pubcode"
+        },
+        {
+          "index": 19,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "soldout_flag"
+        },
+        {
+          "index": 20,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "barcode"
+        }
+      ]
+    },
+    {
+      "name": "grdDetail",
+      "heading": "상세목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 35,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 232,
+          "align": "left",
+          "field": "bizname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "구분",
+          "width": 45,
+          "align": "center",
+          "field": "buydiv_text"
+        },
+        {
+          "index": 3,
+          "title": "(%)",
+          "width": 46,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 4,
+          "title": "단가금액",
+          "width": 70,
+          "align": "right",
+          "field": "goods_cost"
+        },
+        {
+          "index": 5,
+          "title": "재고수량",
+          "width": 70,
+          "align": "right",
+          "field": "stock_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "반품예정",
+          "width": 70,
+          "align": "right",
+          "field": "return_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "납품예정",
+          "width": 70,
+          "align": "right",
+          "field": "deli_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "재고합계",
+          "width": 75,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[5, i] + Floats[6, i] + Floats[7, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "재고금액",
+          "width": 90,
+          "align": "right",
+          "field": "stock_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 15,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "branchcode"
+        },
+        {
+          "index": 16,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        },
+        {
+          "index": 18,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buydiv_flag"
+        },
+        {
+          "index": 19,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buy_rate"
+        },
+        {
+          "index": 20,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "price"
+        }
+      ]
+    },
+    {
+      "name": "grdPubGrid",
+      "heading": "출판사목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 35,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'합계'",
+              "when": "tmpModify"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "출판사명",
+          "width": 127,
+          "align": "left",
+          "field": "pubname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "재고금액",
+          "width": 64,
+          "align": "right",
+          "field": "stock_money",
+          "computed": [
+            {
+              "expr": "grdMain.Floats[8, grdMain.RowCount-1]",
+              "when": "tmpModify"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1, RowCount-2)"
+            },
+            {
+              "expr": "grdPubGrid.ColumnSum(2, 1, grdPubGrid.RowCount-2)",
+              "when": "tmpModify"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 5,
+          "title": "",
+          "width": 60,
+          "align": "left",
+          "field": "pubcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select p.pubcode, p.name as pubname, nvl(s.stock_money,0) as stock_money from main_biz mb, pub p,   (select g.pubcode, sum((s.commit_ea+s.sellout_ea+s.cashbuy_ea) * g.price * s.buy_rate * 0.01) as stock_money    from stock s, goods g    where s.branchcode = :branchCode      and s.goodscode = g.goodscode      and g.book_or_not = '1'    group by g.pubcode   ) s where mb.pubcode = p.pubcode   and mb.branchcode = :branchCode   and mb.bizcode = :bizCode   and mb.pubcode = s.pubcode order by pubname, p.pubcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "bizCode",
+          "source": "edtFindBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select p.pubcode, p.name as pubname, coalesce(s.stock_money,0) as stock_money from main_biz mb, pub p,   (select g.pubcode, sum((s.commit_ea+s.sellout_ea+s.cashbuy_ea) * g.price * s.buy_rate * 0.01) as stock_money    from stock s, goods g    where s.branchcode = :branchCode      and s.goodscode = g.goodscode      and g.book_or_not = '1'    group by g.pubcode   ) s where mb.pubcode = p.pubcode   and mb.branchcode = :branchCode   and mb.bizcode = :bizCode   and mb.pubcode = s.pubcode order by pubname, p.pubcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "main_biz",
+        "pub",
+        "stock"
+      ],
+      "grid": "grdPubGrid"
+    },
+    {
+      "id": "q2",
+      "procedure": "btnRateChangeClick",
+      "fragments": [
+        {
+          "sql": "select * from stock where branchcode = :cells_15_i   and goodscode = :cells_16_i   and bizcode = :cells_17_i   and buydiv_flag = :cells_18_i   and buy_rate = :sRate "
+        }
+      ],
+      "params": [
+        {
+          "name": "cells_15_i",
+          "source": "Cells[15, i]"
+        },
+        {
+          "name": "cells_16_i",
+          "source": "Cells[16, i]"
+        },
+        {
+          "name": "cells_17_i",
+          "source": "Cells[17, i]"
+        },
+        {
+          "name": "cells_18_i",
+          "source": "Cells[18, i]"
+        },
+        {
+          "name": "sRate",
+          "source": "sRate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from stock where branchcode = :cells_15_i   and goodscode = :cells_16_i   and bizcode = :cells_17_i   and buydiv_flag = :cells_18_i   and buy_rate = :sRate "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "stock"
+      ],
+      "grid": "grdDetail"
+    },
+    {
+      "id": "q3",
+      "procedure": "edtFindBizNameKeyPress",
+      "fragments": [
+        {
+          "sql": "select * from biz where name Like '%' || :bizName || '%' "
+        }
+      ],
+      "params": [
+        {
+          "name": "bizName",
+          "source": "Trim(edtFindBizName.Text)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from biz where name Like '%' || :bizName || '%' "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q4",
+      "procedure": "DetailBizCodeChange",
+      "fragments": [
+        {
+          "sql": "select * from stock where branchcode = :cells_15_i   and goodscode = :cells_16_i   and bizcode = :bizCode   and buydiv_flag = :cells_18_i   and buy_rate = :cells_19_i "
+        }
+      ],
+      "params": [
+        {
+          "name": "cells_15_i",
+          "source": "Cells[15, i]"
+        },
+        {
+          "name": "cells_16_i",
+          "source": "Cells[16, i]"
+        },
+        {
+          "name": "bizCode",
+          "source": "xBizCode"
+        },
+        {
+          "name": "cells_18_i",
+          "source": "Cells[18, i]"
+        },
+        {
+          "name": "cells_19_i",
+          "source": "Cells[19, i]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from stock where branchcode = :cells_15_i   and goodscode = :cells_16_i   and bizcode = :bizCode   and buydiv_flag = :cells_18_i   and buy_rate = :cells_19_i "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "stock"
+      ],
+      "grid": "grdDetail"
+    },
+    {
+      "id": "q5",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.name as goodsname, g.pubcode, g.writer, g.price, g.soldout_flag,   nvl(s.stock_ea,0) as stock_ea, nvl(s.return_ea,0) as return_ea,   nvl(s.deli_ea,0) as deli_ea, nvl(s.stock_money,0) as stock_money from goods g, pub p,  (select s.goodscode,     sum(s.commit_ea+s.cashbuy_ea) as stock_ea, sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea,     sum((s.commit_ea+s.cashbuy_ea+s.return_ea+s.deli_ea)*g.price*s.buy_rate*0.01) as stock_money   from stock s, goods g   where s.goodscode = g.goodscode     and s.branchcode = :branchCode     and g.pubcode = :pubcode   group by s.goodscode) s where g.goodscode = s.goodscode   and g.pubcode = p.pubcode   and p.pubcode = :pubcode order by goodsname, writer, price desc "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "pubcode",
+          "source": "grdPubGrid.Cells[5, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.name as goodsname, g.pubcode, g.writer, g.price, g.soldout_flag,   coalesce(s.stock_ea,0) as stock_ea, coalesce(s.return_ea,0) as return_ea,   coalesce(s.deli_ea,0) as deli_ea, coalesce(s.stock_money,0) as stock_money from goods g, pub p,  (select s.goodscode,     sum(s.commit_ea+s.cashbuy_ea) as stock_ea, sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea,     sum((s.commit_ea+s.cashbuy_ea+s.return_ea+s.deli_ea)*g.price*s.buy_rate*0.01) as stock_money   from stock s, goods g   where s.goodscode = g.goodscode     and s.branchcode = :branchCode     and g.pubcode = :pubcode   group by s.goodscode) s where g.goodscode = s.goodscode   and g.pubcode = p.pubcode   and p.pubcode = :pubcode order by goodsname, writer, price desc "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "pub",
+        "stock"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q6",
+      "procedure": "DetailDataFetch2",
+      "fragments": [
+        {
+          "sql": "select s.branchcode, s.goodscode, b.name as bizname, s.buydiv_text, s.buydiv_flag, s.buy_rate, s.goods_cost,   s.stock_ea, s.return_ea, s.deli_ea, s.stock_money, s.bizcode, s.price from biz b,  (select s.branchcode, s.goodscode, s.bizcode, s.buydiv_flag, s.buy_rate, g.price,     (g.price * s.buy_rate * 0.01) as goods_cost,     decode(s.buydiv_flag, '1', '위탁', '현매') as buydiv_text,     (s.commit_ea+s.cashbuy_ea) as stock_ea, s.return_ea, s.deli_ea,     ((s.commit_ea+s.cashbuy_ea+s.return_ea+s.deli_ea)*g.price*s.buy_rate*0.01) as stock_money   from stock s, goods g   where s.goodscode = g.goodscode     and s.branchcode = :branchCode     and s.goodscode = :goodscode) s where s.bizcode = b.bizcode order by bizname, s.buydiv_flag, s.buy_rate "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[17, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select s.branchcode, s.goodscode, b.name as bizname, s.buydiv_text, s.buydiv_flag, s.buy_rate, s.goods_cost,   s.stock_ea, s.return_ea, s.deli_ea, s.stock_money, s.bizcode, s.price from biz b,  (select s.branchcode, s.goodscode, s.bizcode, s.buydiv_flag, s.buy_rate, g.price,     (g.price * s.buy_rate * 0.01) as goods_cost,     case when s.buydiv_flag = '1' then '위탁' else '현매' end as buydiv_text,     (s.commit_ea+s.cashbuy_ea) as stock_ea, s.return_ea, s.deli_ea,     ((s.commit_ea+s.cashbuy_ea+s.return_ea+s.deli_ea)*g.price*s.buy_rate*0.01) as stock_money   from stock s, goods g   where s.goodscode = g.goodscode     and s.branchcode = :branchCode     and s.goodscode = :goodscode) s where s.bizcode = b.bizcode order by bizname, s.buydiv_flag, s.buy_rate "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "goods",
+        "stock"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q6 → grdDetail"
+    },
+    {
+      "trigger": "grdPubGrid.OnRowChanging",
+      "action": "query",
+      "target": "q5 → grdMain"
+    },
+    {
+      "trigger": "grdPubGrid.OnRowChanging",
+      "action": "query",
+      "target": "q6 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "주매입처로변경",
+      "handler": "btnMainBizChangeClick"
+    },
+    {
+      "caption": "매입처변경",
+      "handler": "btnBizChangeClick"
+    },
+    {
+      "caption": "매입율변경",
+      "handler": "btnRateChangeClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdExcel"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q5: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q6: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "엑셀이 화면의 그리드가 아니라 숨은 그리드(grdExcel)를 내보냄. 시트 배치를 원본 코드대로 따로 만들어야 함"
+  ]
+}

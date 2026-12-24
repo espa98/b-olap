@@ -1,0 +1,510 @@
+{
+  "unit": "uBM923",
+  "title": "재고조사현황",
+  "progId": "9023",
+  "size": {
+    "width": 933,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxCheckDiv",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "상세목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 32,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 217,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 100,
+          "align": "center",
+          "field": "pubname",
+          "footer": [
+            {
+              "expr": "'총 ' + CurrToStr(ColumnMax(0,1,RowCount-2)) +' 건'"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 80,
+          "align": "center",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 65,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "재고현황>수량",
+          "width": 60,
+          "align": "right",
+          "field": "stock_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "재고현황>금액",
+          "width": 80,
+          "align": "right",
+          "field": "stock_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "실사현황>수량",
+          "width": 60,
+          "align": "right",
+          "field": "real_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "실사현황>금액",
+          "width": 80,
+          "align": "right",
+          "field": "real_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "차감현황>수량",
+          "width": 60,
+          "align": "right",
+          "field": "differ_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "차감현황>금액",
+          "width": 64,
+          "align": "right",
+          "field": "differ_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "출판사명",
+          "width": 214,
+          "align": "left",
+          "field": "pubname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "확정일자",
+          "width": 100,
+          "align": "center",
+          "field": "deci_date",
+          "footer": [
+            {
+              "expr": "'총 ' + CurrToStr(ColumnMax(0,1,RowCount-2)) +' 건'"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "생성일자",
+          "width": 100,
+          "align": "center",
+          "field": "reg_date"
+        },
+        {
+          "index": 4,
+          "title": "재고현황>수량",
+          "width": 60,
+          "align": "right",
+          "field": "stock_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(4,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "재고현황>금액",
+          "width": 90,
+          "align": "right",
+          "field": "stock_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(5,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "실사현황>수량",
+          "width": 60,
+          "align": "right",
+          "field": "real_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(6,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "실사현황>금액",
+          "width": 90,
+          "align": "right",
+          "field": "real_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(7,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "차감현황>수량",
+          "width": 60,
+          "align": "right",
+          "field": "differ_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(8,2,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "차감현황>금액",
+          "width": 64,
+          "align": "right",
+          "field": "differ_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9,2,RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 14,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "deci_date1"
+        },
+        {
+          "index": 15,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "pubbiz_code"
+        },
+        {
+          "index": 16,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "reg_index"
+        },
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "reg_date1"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.name as bizname, ",
+          "when": "cmbbxCheckDiv.ItemIndex = 0"
+        },
+        {
+          "when": "not (cmbbxCheckDiv.ItemIndex = 0)",
+          "sql": "select p.name as pubname, "
+        },
+        {
+          "sql": "  to_date(sd.deci_date,'yyyy-mm-dd') as deci_date,   to_date(sd.reg_date,'yyyy-mm-dd') as reg_date,   sd.deci_date as deci_date1, sd.reg_date as reg_date1, sd.reg_index,   sum(sd.stock_ea) as stock_ea,   sum(sd.buy_rate * 0.01 * sd.stock_ea * g.price) as stock_money,   sum(sd.real_ea) as real_ea,   sum(sd.buy_rate * 0.01 * sd.real_ea * g.price) as real_money,   sum(sd.differ_ea) as differ_ea,   sum(sd.buy_rate*0.01 * sd.differ_ea * g.price) as differ_money,   max(sd.check_div) as check_div, sd.PubBiz_code as pubbiz_code "
+        },
+        {
+          "when": "cmbbxCheckDiv.ItemIndex = 0",
+          "sql": "from goods g, stock_decision sd, biz b "
+        },
+        {
+          "when": "not (cmbbxCheckDiv.ItemIndex = 0)",
+          "sql": "from goods g, stock_decision sd, pub p "
+        },
+        {
+          "sql": "where g.goodscode = sd.goodscode   and sd.branchcode = :branchCode   and sd.deci_date between :fromDate and :toDate   and sd.check_div = :checkDiv "
+        },
+        {
+          "when": "cmbbxCheckDiv.ItemIndex = 0",
+          "sql": "   and sd.pubbiz_code = b.bizcode group by sd.deci_date, sd.reg_date, sd.reg_index, b.name, sd.pubbiz_code order by bizname, deci_date, reg_date, reg_index "
+        },
+        {
+          "when": "not (cmbbxCheckDiv.ItemIndex = 0)",
+          "sql": "  and sd.pubbiz_code = p.pubcode group by sd.deci_date, sd.reg_date, sd.reg_index, p.name, sd.pubbiz_code order by pubname, deci_date, reg_date, reg_index "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "checkDiv",
+          "source": "IntToStr(cmbbxCheckDiv.ItemIndex+1)"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "cmbbxCheckDiv.ItemIndex = 0",
+          "sql": "select b.name as bizname, "
+        },
+        {
+          "when": "not (cmbbxCheckDiv.ItemIndex = 0)",
+          "sql": "select p.name as pubname, "
+        },
+        {
+          "sql": "  to_date(sd.deci_date,'yyyy-mm-dd') as deci_date,   to_date(sd.reg_date,'yyyy-mm-dd') as reg_date,   sd.deci_date as deci_date1, sd.reg_date as reg_date1, sd.reg_index,   sum(sd.stock_ea) as stock_ea,   sum(sd.buy_rate * 0.01 * sd.stock_ea * g.price) as stock_money,   sum(sd.real_ea) as real_ea,   sum(sd.buy_rate * 0.01 * sd.real_ea * g.price) as real_money,   sum(sd.differ_ea) as differ_ea,   sum(sd.buy_rate*0.01 * sd.differ_ea * g.price) as differ_money,   max(sd.check_div) as check_div, sd.PubBiz_code as pubbiz_code "
+        },
+        {
+          "when": "cmbbxCheckDiv.ItemIndex = 0",
+          "sql": "from goods g, stock_decision sd, biz b "
+        },
+        {
+          "when": "not (cmbbxCheckDiv.ItemIndex = 0)",
+          "sql": "from goods g, stock_decision sd, pub p "
+        },
+        {
+          "sql": "where g.goodscode = sd.goodscode   and sd.branchcode = :branchCode   and sd.deci_date between :fromDate and :toDate   and sd.check_div = :checkDiv "
+        },
+        {
+          "when": "cmbbxCheckDiv.ItemIndex = 0",
+          "sql": "   and sd.pubbiz_code = b.bizcode group by sd.deci_date, sd.reg_date, sd.reg_index, b.name, sd.pubbiz_code order by bizname, deci_date, reg_date, reg_index "
+        },
+        {
+          "when": "not (cmbbxCheckDiv.ItemIndex = 0)",
+          "sql": "  and sd.pubbiz_code = p.pubcode group by sd.deci_date, sd.reg_date, sd.reg_index, p.name, sd.pubbiz_code order by pubname, deci_date, reg_date, reg_index "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "biz",
+        "goods",
+        "pub",
+        "stock_decision"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, g.price,   to_date(sd.deci_date,'yyyy-mm-dd') as deci_date,   sum(sd.stock_ea) as stock_ea,   sum(sd.buy_rate * 0.01 * sd.stock_ea * g.price) as stock_money,   sum(sd.real_ea) as real_ea,   sum(sd.buy_rate * 0.01 * sd.real_ea * g.price) as real_money,   sum(sd.differ_ea) as differ_ea,   sum(sd.buy_rate * 0.01 * sd.differ_ea * g.price) as differ_money from goods g, pub p, stock_decision sd where g.goodscode = sd.goodscode   and g.pubcode = p.pubcode   and sd.branchcode  = :branchCode   and sd.deci_date = :deci_date1   and sd.reg_date = :reg_date1   and sd.reg_index = :reg_index   and sd.check_div = :checkDiv   and sd.PubBiz_code = :pubbiz_code group by p.name, g.name, g.writer, g.price, sd.deci_date order by goodsname, pubname, writer "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "deci_date1",
+          "source": "grdMain.Cells[14, iRow]"
+        },
+        {
+          "name": "reg_date1",
+          "source": "grdMain.Cells[17, iRow]"
+        },
+        {
+          "name": "reg_index",
+          "source": "grdMain.Cells[16, iRow]"
+        },
+        {
+          "name": "checkDiv",
+          "source": "IntToStr(cmbbxCheckDiv.ItemIndex+1)"
+        },
+        {
+          "name": "pubbiz_code",
+          "source": "grdMain.Cells[15, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, g.price,   to_date(sd.deci_date,'yyyy-mm-dd') as deci_date,   sum(sd.stock_ea) as stock_ea,   sum(sd.buy_rate * 0.01 * sd.stock_ea * g.price) as stock_money,   sum(sd.real_ea) as real_ea,   sum(sd.buy_rate * 0.01 * sd.real_ea * g.price) as real_money,   sum(sd.differ_ea) as differ_ea,   sum(sd.buy_rate * 0.01 * sd.differ_ea * g.price) as differ_money from goods g, pub p, stock_decision sd where g.goodscode = sd.goodscode   and g.pubcode = p.pubcode   and sd.branchcode  = :branchCode   and sd.deci_date = :deci_date1   and sd.reg_date = :reg_date1   and sd.reg_index = :reg_index   and sd.check_div = :checkDiv   and sd.PubBiz_code = :pubbiz_code group by p.name, g.name, g.writer, g.price, sd.deci_date order by goodsname, pubname, writer "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "goods",
+        "pub",
+        "stock_decision"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q2 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report923"
+    ],
+    "reportFile": "Report/bm923.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

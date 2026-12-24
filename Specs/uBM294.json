@@ -1,0 +1,304 @@
+{
+  "unit": "uBM294",
+  "title": "매입처별 도서현황(II)",
+  "progId": "6094",
+  "size": {
+    "width": 1433,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명",
+      "default": "Text=PublicBizName"
+    },
+    {
+      "control": "edtFindBizCode",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicBizCode"
+    },
+    {
+      "control": "edtFromDate",
+      "type": "text",
+      "label": "매입일자",
+      "default": "Text=PublicFromDate"
+    },
+    {
+      "control": "edtToDate",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicToDate"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail2",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i-1)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 314,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 115,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 77,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 60,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "field": "buydiv_text"
+        },
+        {
+          "index": 6,
+          "title": "(%)",
+          "width": 39,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 7,
+          "title": "단가",
+          "width": 65,
+          "align": "right",
+          "field": "buy_cost"
+        },
+        {
+          "index": 8,
+          "title": "매 입 현 황>종로점",
+          "width": 67,
+          "align": "right",
+          "field": "buy_ea201",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "매 입 현 황>울산점",
+          "width": 65,
+          "align": "right",
+          "field": "buy_ea202",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "매 입 현 황>청라점",
+          "width": 66,
+          "align": "right",
+          "field": "buy_ea203",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "매 입 현 황>용인점",
+          "width": 67,
+          "align": "right",
+          "field": "buy_ea204",
+          "footer": [
+            {
+              "expr": "ColumnSum(11,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "매 입 현 황>미사점",
+          "width": 68,
+          "align": "right",
+          "field": "buy_ea206",
+          "footer": [
+            {
+              "expr": "ColumnSum(12,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "매 입 현 황>다산점",
+          "width": 66,
+          "align": "right",
+          "field": "buy_ea207",
+          "footer": [
+            {
+              "expr": "ColumnSum(13,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "매 입 현 황>달성점",
+          "width": 68,
+          "align": "right",
+          "field": "buy_ea208",
+          "footer": [
+            {
+              "expr": "ColumnSum(14,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "매 입 현 황>강남점",
+          "width": 63,
+          "align": "right",
+          "field": "buy_ea209",
+          "footer": [
+            {
+              "expr": "ColumnSum(15,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "매 입 현 황>온라인",
+          "width": 66,
+          "align": "right",
+          "field": "buy_ea290",
+          "footer": [
+            {
+              "expr": "ColumnSum(16,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "매 입 현 황>합  계",
+          "width": 86,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[8, i] + Floats[9, i] + Floats[10, i] + Floats[11, i] + Floats[12, i] + Floats[13, i] + Floats[14, i] + Floats[15, i] + Floats[16, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(17,2, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, g.price, b.goodscode, b.buydiv_flag,   decode(b.buydiv_flag, '1', '위탁', '현매') as buydiv_text, b.buy_rate, b.buy_cost,   sum(b.buy_ea201) as buy_ea201, sum(b.buy_ea202) as buy_ea202, sum(b.buy_ea203) as buy_ea203, sum(b.buy_ea204) as buy_ea204,   sum(b.buy_ea206) as buy_ea206, sum(b.buy_ea207) as buy_ea207, sum(b.buy_ea208) as buy_ea208, sum(b.buy_ea209) as buy_ea209,   sum(b.buy_ea290) as buy_ea290 from goods g, pub p,     (select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        bd.buy_ea as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '201'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, bd.buy_ea as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '202'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, bd.buy_ea as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '203'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, bd.buy_ea as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '204'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        bd.buy_ea as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '206'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, bd.buy_ea as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '207'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, bd.buy_ea as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '208'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, bd.buy_ea as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '209'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, bd.buy_ea as buy_ea290      from buy b, buyde bd      where b.branchcode = '290'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     ) b where g.goodscode = b.goodscode   and g.pubcode = p.pubcode group by g.name, p.name, g.writer, g.price, b.goodscode, b.buydiv_flag, b.buy_rate, b.buy_cost order by goodsname, pubname, g.writer, g.price, b.buydiv_flag, b.buy_rate "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "bizCode",
+          "source": "edtFindBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.name as goodsname, p.name as pubname, g.writer, g.price, b.goodscode, b.buydiv_flag,   case when b.buydiv_flag = '1' then '위탁' else '현매' end as buydiv_text, b.buy_rate, b.buy_cost,   sum(b.buy_ea201) as buy_ea201, sum(b.buy_ea202) as buy_ea202, sum(b.buy_ea203) as buy_ea203, sum(b.buy_ea204) as buy_ea204,   sum(b.buy_ea206) as buy_ea206, sum(b.buy_ea207) as buy_ea207, sum(b.buy_ea208) as buy_ea208, sum(b.buy_ea209) as buy_ea209,   sum(b.buy_ea290) as buy_ea290 from goods g, pub p,     (select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        bd.buy_ea as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '201'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, bd.buy_ea as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '202'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, bd.buy_ea as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '203'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, bd.buy_ea as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '204'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        bd.buy_ea as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '206'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, bd.buy_ea as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '207'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, bd.buy_ea as buy_ea208, 0 as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '208'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, bd.buy_ea as buy_ea209, 0 as buy_ea290      from buy b, buyde bd      where b.branchcode = '209'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     union all      select bd.goodscode, bd.buydiv_flag, bd.buy_rate, bd.buy_cost,        0 as buy_ea201, 0 as buy_ea202, 0 as buy_ea203, 0 as buy_ea204,        0 as buy_ea206, 0 as buy_ea207, 0 as buy_ea208, 0 as buy_ea209, bd.buy_ea as buy_ea290      from buy b, buyde bd      where b.branchcode = '290'        and b.reg_date between :fromDate and :toDate        and b.bizcode = :bizCode        and b.branchcode = bd.branchcode        and b.buy_no = bd.buy_no     ) b where g.goodscode = b.goodscode   and g.pubcode = p.pubcode group by g.name, p.name, g.writer, g.price, b.goodscode, b.buydiv_flag, b.buy_rate, b.buy_cost order by goodsname, pubname, g.writer, g.price, b.buydiv_flag, b.buy_rate "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "buy",
+        "buyde",
+        "goods",
+        "pub"
+      ],
+      "grid": "grdDetail2"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail2"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report294"
+    ],
+    "reportFile": "Report/bm294.fr3"
+  },
+  "warnings": []
+}

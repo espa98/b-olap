@@ -1,0 +1,359 @@
+{
+  "unit": "uBM255",
+  "title": "전표별 매입현황",
+  "progId": "6015",
+  "size": {
+    "width": 1256,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtFindBuyNo",
+      "type": "text",
+      "label": "전표번호"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "매입일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "전표목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 26,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 240,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 116,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'위탁'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 1"
+            },
+            {
+              "expr": "'매절'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 2"
+            },
+            {
+              "expr": "'현매'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 3"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 56,
+          "align": "right",
+          "field": "goods_price"
+        },
+        {
+          "index": 5,
+          "title": "(%)",
+          "width": 33,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 6,
+          "title": "단가",
+          "width": 45,
+          "align": "right",
+          "field": "buy_cost"
+        },
+        {
+          "index": 7,
+          "title": "수량",
+          "width": 36,
+          "align": "right",
+          "field": "buy_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "금액",
+          "width": 67,
+          "align": "right",
+          "field": "buy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "부가액",
+          "width": 64,
+          "align": "right",
+          "field": "buy_tax",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 31,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "전표번호",
+          "width": 98,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('buy_no').AsString,1,8) + '-' + Copy(FieldByName('buy_no').AsString,9,4)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "전표일자",
+          "width": 81,
+          "align": "center",
+          "field": "chit_date"
+        },
+        {
+          "index": 3,
+          "title": "매입처명",
+          "width": 138,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 4,
+          "title": "매입수량",
+          "width": 64,
+          "align": "right",
+          "field": "buy_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "매입금액",
+          "width": 64,
+          "align": "right",
+          "field": "buy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 6,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buy_no"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.buy_no, b.chit_date, b.bizcode, z.name as bizname,   (commit_tea+sellout_tea+cashbuy_tea) as buy_ea,   (commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_money from buy b, biz z where b.branchcode = :branchCode   and b.reg_date = :fromDate "
+        },
+        {
+          "when": "Length(Trim(edtFindBuyNo.Text)) <> 0",
+          "sql": "  and b.buy_no = :buyNo "
+        },
+        {
+          "sql": "  and b.bizcode = z.bizcode order by b.buy_no, b.chit_date "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "buyNo",
+          "source": "edtFindBuyNo.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select b.buy_no, b.chit_date, b.bizcode, z.name as bizname,   (commit_tea+sellout_tea+cashbuy_tea) as buy_ea,   (commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_money from buy b, biz z where b.branchcode = :branchCode   and b.reg_date = :fromDate "
+        },
+        {
+          "when": "Length(Trim(edtFindBuyNo.Text)) <> 0",
+          "sql": "  and b.buy_no = :buyNo "
+        },
+        {
+          "sql": "  and b.bizcode = z.bizcode order by b.buy_no, b.chit_date "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "buy"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select bd.goods_index, g.name as goodsname, p.name as pubname,   bd.buydiv_flag, bd.goods_price, bd.buy_rate, bd.buy_cost, bd.buy_ea,   bd.buy_money, bd.buy_tax from buy b, buyde bd, goods g, pub p where b.branchcode = :branchCode   and b.buy_no = :buy_no   and b.branchcode = bd.branchcode   and b.buy_no = bd.buy_no   and bd.goodscode = g.goodscode   and g.pubcode = p.pubcode order by goods_index "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "buy_no",
+          "source": "grdMain.Cells[6, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bd.goods_index, g.name as goodsname, p.name as pubname,   bd.buydiv_flag, bd.goods_price, bd.buy_rate, bd.buy_cost, bd.buy_ea,   bd.buy_money, bd.buy_tax from buy b, buyde bd, goods g, pub p where b.branchcode = :branchCode   and b.buy_no = :buy_no   and b.branchcode = bd.branchcode   and b.buy_no = bd.buy_no   and bd.goodscode = g.goodscode   and g.pubcode = p.pubcode order by goods_index "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "buy",
+        "buyde",
+        "goods",
+        "pub"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q2 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdExcel"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report255"
+    ],
+    "reportFile": "Report/bm255.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "엑셀이 화면의 그리드가 아니라 숨은 그리드(grdExcel)를 내보냄. 시트 배치를 원본 코드대로 따로 만들어야 함"
+  ]
+}

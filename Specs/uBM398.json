@@ -1,0 +1,303 @@
+{
+  "unit": "uBM398",
+  "title": "출판사별 도서현황(II)",
+  "progId": "6198",
+  "size": {
+    "width": 1477,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "edtFindPubName",
+      "type": "text",
+      "label": "출판사명",
+      "default": "Text=PublicPubName"
+    },
+    {
+      "control": "edtFindPubCode",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicPubCode"
+    },
+    {
+      "control": "edtFromDate",
+      "type": "text",
+      "label": "반품일자",
+      "default": "Text=PublicFromDate"
+    },
+    {
+      "control": "edtToDate",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicToDate"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail2",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i-1)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 314,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 143,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 77,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 60,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "field": "buydiv_text"
+        },
+        {
+          "index": 6,
+          "title": "(%)",
+          "width": 39,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 7,
+          "title": "단가",
+          "width": 65,
+          "align": "right",
+          "field": "return_cost"
+        },
+        {
+          "index": 8,
+          "title": "반 품 현 황>종로점",
+          "width": 68,
+          "align": "right",
+          "field": "return_ea201",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "반 품 현 황>울산점",
+          "width": 69,
+          "align": "right",
+          "field": "return_ea202",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "반 품 현 황>청라점",
+          "width": 71,
+          "align": "right",
+          "field": "return_ea203",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "반 품 현 황>용인점",
+          "width": 70,
+          "align": "right",
+          "field": "return_ea204",
+          "footer": [
+            {
+              "expr": "ColumnSum(11,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "title": "반 품 현 황>미사점",
+          "width": 70,
+          "align": "right",
+          "field": "return_ea206",
+          "footer": [
+            {
+              "expr": "ColumnSum(12,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "title": "반 품 현 황>다산점",
+          "width": 70,
+          "align": "right",
+          "field": "return_ea207",
+          "footer": [
+            {
+              "expr": "ColumnSum(13,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "title": "반 품 현 황>달성점",
+          "width": 73,
+          "align": "right",
+          "field": "return_ea208",
+          "footer": [
+            {
+              "expr": "ColumnSum(14,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "title": "반 품 현 황>강남점",
+          "width": 67,
+          "align": "right",
+          "field": "return_ea209",
+          "footer": [
+            {
+              "expr": "ColumnSum(15,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "title": "반 품 현 황>온라인",
+          "width": 68,
+          "align": "right",
+          "field": "return_ea210",
+          "footer": [
+            {
+              "expr": "ColumnSum(16,1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "title": "반 품 현 황>합  계",
+          "width": 72,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[8, i] + Floats[9, i] + Floats[10, i] + Floats[11, i] + Floats[12, i] + Floats[13, i] + Floats[14, i] + Floats[15, i] + Floats[16, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(17,1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select r.name as goodsname, p.name as pubname, r.writer, r.price, r.goodscode, r.buydiv_flag,   decode(r.buydiv_flag, '1', '위탁', '2', '매절', '현매') as buydiv_text, r.buy_rate, r.return_cost,   sum(r.return_ea201) as return_ea201, sum(r.return_ea202) as return_ea202, sum(r.return_ea203) as return_ea203, sum(r.return_ea204) as return_ea204,   sum(r.return_ea206) as return_ea206, sum(r.return_ea207) as return_ea207, sum(r.return_ea208) as return_ea208, sum(r.return_ea209) as return_ea209,   sum(r.return_ea210) as return_ea210 from pub p,     (select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        rd.return_ea as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '201'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, rd.return_ea as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '202'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, rd.return_ea as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '203'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, rd.return_ea as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '204'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        rd.return_ea as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '206'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, rd.return_ea as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '207'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode      union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, rd.return_ea as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '208'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode      union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, rd.return_ea as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '209'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode      union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, rd.return_ea as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '290'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     ) r where r.pubcode = p.pubcode group by r.name, p.name, r.writer, r.price, r.goodscode, r.buydiv_flag, r.buy_rate, r.return_cost order by goodsname, pubname, r.writer, r.price, r.buydiv_flag, r.buy_rate "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "pubCode",
+          "source": "edtFindPubCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select r.name as goodsname, p.name as pubname, r.writer, r.price, r.goodscode, r.buydiv_flag,   case when r.buydiv_flag = '1' then '위탁' when r.buydiv_flag = '2' then '매절' else '현매' end as buydiv_text, r.buy_rate, r.return_cost,   sum(r.return_ea201) as return_ea201, sum(r.return_ea202) as return_ea202, sum(r.return_ea203) as return_ea203, sum(r.return_ea204) as return_ea204,   sum(r.return_ea206) as return_ea206, sum(r.return_ea207) as return_ea207, sum(r.return_ea208) as return_ea208, sum(r.return_ea209) as return_ea209,   sum(r.return_ea210) as return_ea210 from pub p,     (select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        rd.return_ea as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '201'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, rd.return_ea as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '202'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, rd.return_ea as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '203'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, rd.return_ea as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '204'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all      select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        rd.return_ea as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '206'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, rd.return_ea as return_ea207, 0 as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '207'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode      union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, rd.return_ea as return_ea208, 0 as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '208'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode      union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, rd.return_ea as return_ea209, 0 as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '209'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode      union all       select g.name, g.writer, g.price, g.pubcode, rd.goodscode, rd.buydiv_flag, rd.buy_rate, rd.return_cost,        0 as return_ea201, 0 as return_ea202, 0 as return_ea203, 0 as return_ea204,        0 as return_ea206, 0 as return_ea207, 0 as return_ea208, 0 as return_ea209, rd.return_ea as return_ea210      from return r, returnde rd, goods g      where r.branchcode = '290'        and r.decision_date between :fromDate and :toDate        and g.pubcode = :pubCode        and r.decision_flag = '1'        and r.branchcode = rd.branchcode        and r.return_no = rd.return_no        and rd.goodscode = g.goodscode     ) r where r.pubcode = p.pubcode group by r.name, p.name, r.writer, r.price, r.goodscode, r.buydiv_flag, r.buy_rate, r.return_cost order by goodsname, pubname, r.writer, r.price, r.buydiv_flag, r.buy_rate "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "pub",
+        "return",
+        "returnde"
+      ],
+      "grid": "grdDetail2"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail2"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report398"
+    ]
+  },
+  "warnings": []
+}

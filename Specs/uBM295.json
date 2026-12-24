@@ -1,0 +1,389 @@
+{
+  "unit": "uBM295",
+  "title": "출판사별 매입현황(II)",
+  "progId": "6095",
+  "size": {
+    "width": 1150,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "edtFindPubName",
+      "type": "text",
+      "label": "출판사명"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "매입일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "매입일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 31,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i-1)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "지 점 명",
+          "width": 127,
+          "align": "left",
+          "field": "branchname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 200,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "코드",
+          "width": 70,
+          "align": "center",
+          "field": "pubcode"
+        },
+        {
+          "index": 4,
+          "title": "위   탁>수량",
+          "width": 70,
+          "align": "right",
+          "field": "buy_ea1",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "위   탁>금액",
+          "width": 100,
+          "align": "right",
+          "field": "buy_money1",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "매   절 >수량",
+          "width": 70,
+          "align": "right",
+          "field": "buy_ea2",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "매   절 >금액",
+          "width": 100,
+          "align": "right",
+          "field": "buy_money2",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "현   매>수량",
+          "width": 70,
+          "align": "right",
+          "field": "buy_ea3",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "현   매>금액",
+          "width": 100,
+          "align": "right",
+          "field": "buy_money3",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "합   계>수량",
+          "width": 76,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[4, i] + Floats[6, i] + Floats[8, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(10, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "합   계>금액",
+          "width": 128,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "Floats[5, i] + Floats[7, i] + Floats[9, i]"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(11, 2, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select bz.nickname as branchname, b.branchcode, p.pubcode, p.name as pubname,   buy_ea1, buy_money1, buy_ea2, buy_money2, buy_ea3, buy_money3 from (select branchcode, pubcode,         sum(buy_ea1) as buy_ea1, sum(buy_money1) as buy_money1,         sum(buy_ea2) as buy_ea2, sum(buy_money2) as buy_money2,         sum(buy_ea3) as buy_ea3, sum(buy_money3) as buy_money3       from (select b.branchcode, g.pubcode,               decode(bd.buydiv_flag, '1', bd.buy_ea, 0) as buy_ea1,               decode(bd.buydiv_flag, '1', bd.buy_money, 0) as buy_money1,               decode(bd.buydiv_flag, '2', bd.buy_ea, 0) as buy_ea2,               decode(bd.buydiv_flag, '2', bd.buy_money, 0) as buy_money2,               decode(bd.buydiv_flag, '3', bd.buy_ea, 0) as buy_ea3,               decode(bd.buydiv_flag, '3', bd.buy_money, 0) as buy_money3             from buy b, buyde bd,               (select * from goods "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "               where book_or_not = :kind "
+        },
+        {
+          "sql": "               ) g             where b.reg_date between :fromDate and :toDate "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "              and b.branchcode = :branchCode "
+        },
+        {
+          "sql": "              and b.branchcode = bd.branchcode               and b.buy_no = bd.buy_no               and bd.goodscode = g.goodscode) b       group by branchcode, pubcode) b, pub p, branch bz "
+        },
+        {
+          "when": "Length(Trim(edtFindPubName.Text)) <> 0",
+          "sql": "where p.name like '%' || :pubName || '%'   and b.branchcode = bz.branchcode   and b.pubcode = p.pubcode "
+        },
+        {
+          "when": "not (Length(Trim(edtFindPubName.Text)) <> 0)",
+          "sql": "where b.branchcode = bz.branchcode   and b.pubcode = p.pubcode "
+        },
+        {
+          "sql": "order by pubname, p.pubcode, branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "pubName",
+          "source": "edtFindPubName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bz.nickname as branchname, b.branchcode, p.pubcode, p.name as pubname,   buy_ea1, buy_money1, buy_ea2, buy_money2, buy_ea3, buy_money3 from (select branchcode, pubcode,         sum(buy_ea1) as buy_ea1, sum(buy_money1) as buy_money1,         sum(buy_ea2) as buy_ea2, sum(buy_money2) as buy_money2,         sum(buy_ea3) as buy_ea3, sum(buy_money3) as buy_money3       from (select b.branchcode, g.pubcode,               case when bd.buydiv_flag = '1' then bd.buy_ea else 0 end as buy_ea1,               case when bd.buydiv_flag = '1' then bd.buy_money else 0 end as buy_money1,               case when bd.buydiv_flag = '2' then bd.buy_ea else 0 end as buy_ea2,               case when bd.buydiv_flag = '2' then bd.buy_money else 0 end as buy_money2,               case when bd.buydiv_flag = '3' then bd.buy_ea else 0 end as buy_ea3,               case when bd.buydiv_flag = '3' then bd.buy_money else 0 end as buy_money3             from buy b, buyde bd,               (select * from goods "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "               where book_or_not = :kind "
+        },
+        {
+          "sql": "               ) g             where b.reg_date between :fromDate and :toDate "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "              and b.branchcode = :branchCode "
+        },
+        {
+          "sql": "              and b.branchcode = bd.branchcode               and b.buy_no = bd.buy_no               and bd.goodscode = g.goodscode) b       group by branchcode, pubcode) b, pub p, branch bz "
+        },
+        {
+          "when": "Length(Trim(edtFindPubName.Text)) <> 0",
+          "sql": "where p.name like '%' || :pubName || '%'   and b.branchcode = bz.branchcode   and b.pubcode = p.pubcode "
+        },
+        {
+          "when": "not (Length(Trim(edtFindPubName.Text)) <> 0)",
+          "sql": "where b.branchcode = bz.branchcode   and b.pubcode = p.pubcode "
+        },
+        {
+          "sql": "order by pubname, p.pubcode, branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch",
+        "buy",
+        "buyde",
+        "goods",
+        "pub"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnDblClickCell",
+      "action": "popup",
+      "target": "uBM296",
+      "args": {
+        "PublicBranchCode": "grdMain.Cells[15, ARow]",
+        "PublicPubCode": "grdMain.Cells[3, ARow]",
+        "PublicPubName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    },
+    {
+      "trigger": "btnDetail2.OnClick \"도서상세현황\"",
+      "action": "popup",
+      "target": "uBM298",
+      "args": {
+        "PublicPubCode": "grdMain.Cells[3, ARow]",
+        "PublicPubName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    },
+    {
+      "trigger": "btnDetail.OnClick \"전표상세현황\"",
+      "action": "popup",
+      "target": "uBM296",
+      "args": {
+        "PublicBranchCode": "grdMain.Cells[15, ARow]",
+        "PublicPubCode": "grdMain.Cells[3, ARow]",
+        "PublicPubName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "도서상세현황",
+      "handler": "btnDetail2Click"
+    },
+    {
+      "caption": "전표상세현황",
+      "handler": "btnDetailClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report295"
+    ],
+    "reportFile": "Report/bm295.fr3"
+  },
+  "warnings": []
+}

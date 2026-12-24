@@ -1,0 +1,422 @@
+{
+  "unit": "uBM291",
+  "title": "매입처별 매입현황(II)",
+  "progId": "6091",
+  "size": {
+    "width": 1154,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q4"
+    },
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "매입일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "매입일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 44,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "지점명",
+          "width": 147,
+          "align": "left",
+          "field": "branchname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매입처명",
+          "width": 185,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 3,
+          "title": "코드",
+          "width": 55,
+          "align": "center",
+          "field": "bizcode"
+        },
+        {
+          "index": 4,
+          "title": "위     탁>수량",
+          "width": 75,
+          "align": "right",
+          "field": "buy_commit_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(4, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "위     탁>금액",
+          "width": 100,
+          "align": "right",
+          "field": "buy_commit_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "매     절>수량",
+          "width": 75,
+          "align": "right",
+          "field": "buy_sellout_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "매     절>금액",
+          "width": 100,
+          "align": "right",
+          "field": "buy_sellout_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "현     매>수량",
+          "width": 75,
+          "align": "right",
+          "field": "buy_cashbuy_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "현     매>금액",
+          "width": 107,
+          "align": "right",
+          "field": "buy_cashbuy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "합     계>수량",
+          "width": 64,
+          "align": "right",
+          "field": "buy_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(10, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "합     계>금액",
+          "width": 64,
+          "align": "right",
+          "field": "buy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(11, 2, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.branchcode, bz.nickname as branchname, b.bizcode, z.name as bizname,   sum(commit_tea) as buy_commit_ea, sum(sellout_tea) as buy_sellout_ea, sum(cashbuy_tea) as buy_cashbuy_ea,   sum(commit_tea+sellout_tea+cashbuy_tea) as buy_ea,   sum(commit_tmoney) as buy_commit_money, sum(sellout_tmoney) as buy_sellout_money, sum(cashbuy_tmoney) as buy_cashbuy_money,   sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_money from buy b, branch bz,   (select * from biz "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "   where biz_kind = :kind "
+        },
+        {
+          "sql": "  ) z where b.reg_date between :fromDate and :toDate "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "  and b.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(Trim(edtFindBizCode.Text)) = 0 and Length(Trim(edtFindBizName.Text)) <> 0",
+          "sql": "  and z.name like '%' || :bizName || '%' "
+        },
+        {
+          "when": "not (Length(Trim(edtFindBizCode.Text)) = 0)",
+          "sql": "  and z.bizcode = :bizCode "
+        },
+        {
+          "sql": "  and b.bizcode = z.bizcode   and b.branchcode = bz.branchcode group by b.branchcode, b.bizcode, z.name, bz.nickname order by bizname, b.bizcode, branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "bizName",
+          "source": "edtFindBizName.Text"
+        },
+        {
+          "name": "bizCode",
+          "source": "edtFindBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select b.branchcode, bz.nickname as branchname, b.bizcode, z.name as bizname,   sum(commit_tea) as buy_commit_ea, sum(sellout_tea) as buy_sellout_ea, sum(cashbuy_tea) as buy_cashbuy_ea,   sum(commit_tea+sellout_tea+cashbuy_tea) as buy_ea,   sum(commit_tmoney) as buy_commit_money, sum(sellout_tmoney) as buy_sellout_money, sum(cashbuy_tmoney) as buy_cashbuy_money,   sum(commit_tmoney+sellout_tmoney+cashbuy_tmoney) as buy_money from buy b, branch bz,   (select * from biz "
+        },
+        {
+          "when": "cmbbxKind.ItemIndex <> 0",
+          "sql": "   where biz_kind = :kind "
+        },
+        {
+          "sql": "  ) z where b.reg_date between :fromDate and :toDate "
+        },
+        {
+          "when": "not ((MainForm.UserLevel3 = 'N') and (cmbbxBranch.ItemIndex = 0))",
+          "sql": "  and b.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(Trim(edtFindBizCode.Text)) = 0 and Length(Trim(edtFindBizName.Text)) <> 0",
+          "sql": "  and z.name like '%' || :bizName || '%' "
+        },
+        {
+          "when": "not (Length(Trim(edtFindBizCode.Text)) = 0)",
+          "sql": "  and z.bizcode = :bizCode "
+        },
+        {
+          "sql": "  and b.bizcode = z.bizcode   and b.branchcode = bz.branchcode group by b.branchcode, b.bizcode, z.name, bz.nickname order by bizname, b.bizcode, branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "branch",
+        "buy"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxBranch"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode = :mainForm_UserBranchCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode = :mainForm_UserBranchCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxBranch"
+    },
+    {
+      "id": "q4",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnDblClickCell",
+      "action": "popup",
+      "target": "uBM292",
+      "args": {
+        "PublicBranchCode": "grdMain.Cells[10, ARow]",
+        "PublicBizCode": "grdMain.Cells[3, ARow]",
+        "PublicBizName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    },
+    {
+      "trigger": "btnDetail.OnClick \"전표상세현황\"",
+      "action": "popup",
+      "target": "uBM292",
+      "args": {
+        "PublicBranchCode": "grdMain.Cells[10, ARow]",
+        "PublicBizCode": "grdMain.Cells[3, ARow]",
+        "PublicBizName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    },
+    {
+      "trigger": "btnDetail2.OnClick \"도서상세현황\"",
+      "action": "popup",
+      "target": "uBM294",
+      "args": {
+        "PublicBizCode": "grdMain.Cells[3, ARow]",
+        "PublicBizName": "grdMain.Cells[2, ARow]",
+        "PublicFromDate": "FormatDateTime('yyyy-mm-dd', dtpFromDate.Date)",
+        "PublicToDate": "FormatDateTime('yyyy-mm-dd', dtpToDate.Date)"
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "전표상세현황",
+      "handler": "btnDetailClick"
+    },
+    {
+      "caption": "도서상세현황",
+      "handler": "btnDetail2Click"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report291"
+    ],
+    "reportFile": "Report/bm291.fr3"
+  },
+  "warnings": []
+}

@@ -1,0 +1,508 @@
+{
+  "unit": "uBM951",
+  "title": "   도서별 재고현황",
+  "progId": "9501",
+  "size": {
+    "width": 1294,
+    "height": 742
+  },
+  "conditions": [
+    {
+      "control": "chkbxStockZero",
+      "type": "check",
+      "label": "",
+      "default": "Checked=True"
+    },
+    {
+      "control": "chkbxSoldoutFlag",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "combxOncate1",
+      "type": "select",
+      "label": "",
+      "optionsFrom": "q1"
+    },
+    {
+      "control": "combxOncate2",
+      "type": "select",
+      "label": "-",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "chkbxPubDate",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbxOnCate",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": ""
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": ""
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "지점구분",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind1",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q5"
+    },
+    {
+      "control": "edtFindPubName",
+      "type": "text",
+      "label": "출판사명"
+    },
+    {
+      "control": "edtFindGoodsName",
+      "type": "text",
+      "label": "도서명"
+    },
+    {
+      "control": "chkbxFindKind",
+      "type": "check",
+      "label": "",
+      "default": "Checked=True"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 55,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "바코드",
+          "width": 133,
+          "align": "left",
+          "field": "barcode",
+          "footer": [
+            {
+              "expr": "'도서종수 : ' + FormatFloat('#,##0', RecordCount)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "도서명",
+          "width": 370,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 3,
+          "title": "출판사명",
+          "width": 149,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 4,
+          "title": "저자",
+          "width": 96,
+          "align": "right",
+          "field": "writer"
+        },
+        {
+          "index": 5,
+          "title": "정가",
+          "width": 72,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 6,
+          "title": "재고현황>재고수량",
+          "width": 62,
+          "align": "right",
+          "field": "stock_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "재고현황>반품예정",
+          "width": 65,
+          "align": "right",
+          "field": "return_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "재고현황>납품예정",
+          "width": 65,
+          "align": "right",
+          "field": "deli_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "재고현황>합  계",
+          "width": 74,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('stock_ea').AsCurrency + FieldByName('return_ea').AsCurrency + FieldByName('deli_ea').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "재고금액",
+          "width": 84,
+          "align": "right",
+          "field": "stock_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,2, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "상세",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 19,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "soldout_flag"
+        },
+        {
+          "index": 20,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "barcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "chkbxOnCateClick",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = '1' order by oncate1_code"
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = '1' order by oncate1_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory1"
+      ],
+      "lookupFor": "combxOncate1"
+    },
+    {
+      "id": "q2",
+      "procedure": "chkbxOnCateClick",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = '1'   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = '1'   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    },
+    {
+      "id": "q3",
+      "procedure": "combxOncate1Change",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :branchCode   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(cmbbxBranch.ItemIndex)"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :branchCode   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    },
+    {
+      "id": "q4",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.goodsname, g.pubname, g.writer, g.price, g.soldout_flag,  sum(s.stock_ea) as stock_ea, sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea,  sum(trunc(g.price * s.stock_ea * s.buy_rate * 0.01)) as stock_money from  (select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price,     g.soldout_flag, g.pub_date, g.reg_date, p.pubcode, p.name as pubname,     g.oncate1_code, g.oncate2_code, g.book_or_not   from goods g, pub p   where g.pubcode = p.pubcode     and p.name like '%' || :pubName || '%' "
+        },
+        {
+          "when": "chkbxFindKind.Checked",
+          "sql": "  and (replace(g.name,' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%') "
+        },
+        {
+          "when": "not (chkbxFindKind.Checked)",
+          "sql": "  and (replace(g.name,' ','') like :trimMaskString1 || '%' or g.name like :trimMaskString2 || '%') "
+        },
+        {
+          "when": "chkbxSoldoutFlag.Checked",
+          "sql": "    and g.soldout_flag <> '1' "
+        },
+        {
+          "when": "chkbxPubDate.Checked",
+          "sql": "    and g.pub_date between :formatDateTime_yyyymmdd_dtpFromDate_Date and :formatDateTime_yyyymmdd_dtpToDate_Date "
+        },
+        {
+          "when": "chkbxOnCate.Checked",
+          "sql": "    and g.oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex "
+        },
+        {
+          "when": "chkbxOnCate.Checked and combxOncate2.ItemIndex <> 0",
+          "sql": "    and g.oncate2_code = :format_2_2d_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex "
+        },
+        {
+          "sql": "    and g.book_or_not = :kind1  ) g,  onlinecategory1 o1, onlinecategory2 o2,  (select s.goodscode, s.buy_rate,     sum(s.commit_ea+s.sellout_ea+s.cashbuy_ea) as stock_ea, sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea   from stock s, biz z   where s.bizcode = z.bizcode     and s.branchcode = :branchCode     and s.bizcode <> '00000' "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "    and not (s.commit_ea = 0 and s.sellout_ea = 0 and s.cashbuy_ea = 0 and s.return_ea = 0 and s.deli_ea = 0) "
+        },
+        {
+          "sql": "  group by s.goodscode, s.buy_rate) s where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = s.goodscode group by g.goodscode, g.barcode, g.goodsname, g.pubname, g.writer, g.price, g.soldout_flag order by goodsname, pubname, writer, price desc "
+        }
+      ],
+      "params": [
+        {
+          "name": "pubName",
+          "source": "edtFindPubName.Text"
+        },
+        {
+          "name": "trimMaskString1",
+          "source": "TrimMaskString1"
+        },
+        {
+          "name": "trimMaskString2",
+          "source": "TrimMaskString2"
+        },
+        {
+          "name": "formatDateTime_yyyymmdd_dtpFromDate_Date",
+          "source": "FormatDateTime('yyyymmdd', dtpFromDate.Date)"
+        },
+        {
+          "name": "formatDateTime_yyyymmdd_dtpToDate_Date",
+          "source": "FormatDateTime('yyyymmdd', dtpToDate.Date)"
+        },
+        {
+          "name": "format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "Format('%2.2d', [Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex])])"
+        },
+        {
+          "name": "format_2_2d_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex",
+          "source": "Format('%2.2d', [Integer(combxOncate2.Items.Objects[combxOncate2.ItemIndex])])"
+        },
+        {
+          "name": "kind1",
+          "source": "IntToStr(Integer(cmbbxKind1.Items.Objects[cmbbxKind1.ItemIndex]))"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.goodsname, g.pubname, g.writer, g.price, g.soldout_flag,  sum(s.stock_ea) as stock_ea, sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea,  sum(trunc(g.price * s.stock_ea * s.buy_rate * 0.01)) as stock_money from  (select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price,     g.soldout_flag, g.pub_date, g.reg_date, p.pubcode, p.name as pubname,     g.oncate1_code, g.oncate2_code, g.book_or_not   from goods g, pub p   where g.pubcode = p.pubcode     and p.name like '%' || :pubName || '%' "
+        },
+        {
+          "when": "chkbxFindKind.Checked",
+          "sql": "  and (replace(g.name,' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%') "
+        },
+        {
+          "when": "not (chkbxFindKind.Checked)",
+          "sql": "  and (replace(g.name,' ','') like :trimMaskString1 || '%' or g.name like :trimMaskString2 || '%') "
+        },
+        {
+          "when": "chkbxSoldoutFlag.Checked",
+          "sql": "    and g.soldout_flag <> '1' "
+        },
+        {
+          "when": "chkbxPubDate.Checked",
+          "sql": "    and g.pub_date between :formatDateTime_yyyymmdd_dtpFromDate_Date and :formatDateTime_yyyymmdd_dtpToDate_Date "
+        },
+        {
+          "when": "chkbxOnCate.Checked",
+          "sql": "    and g.oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex "
+        },
+        {
+          "when": "chkbxOnCate.Checked and combxOncate2.ItemIndex <> 0",
+          "sql": "    and g.oncate2_code = :format_2_2d_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex "
+        },
+        {
+          "sql": "    and g.book_or_not = :kind1  ) g,  onlinecategory1 o1, onlinecategory2 o2,  (select s.goodscode, s.buy_rate,     sum(s.commit_ea+s.sellout_ea+s.cashbuy_ea) as stock_ea, sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea   from stock s, biz z   where s.bizcode = z.bizcode     and s.branchcode = :branchCode     and s.bizcode <> '00000' "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "    and not (s.commit_ea = 0 and s.sellout_ea = 0 and s.cashbuy_ea = 0 and s.return_ea = 0 and s.deli_ea = 0) "
+        },
+        {
+          "sql": "  group by s.goodscode, s.buy_rate) s where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = s.goodscode group by g.goodscode, g.barcode, g.goodsname, g.pubname, g.writer, g.price, g.soldout_flag order by goodsname, pubname, writer, price desc "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "biz",
+        "goods",
+        "pub",
+        "stock"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q5",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind where kind = '1' "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind where kind = '1' "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind1"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "mnuGoodsOrder.OnClick",
+      "action": "popup",
+      "target": "uBM161",
+      "args": {}
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색\r\n(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report951"
+    ],
+    "reportFile": "Report/bm951.fr3"
+  },
+  "warnings": [
+    "q4: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q4: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

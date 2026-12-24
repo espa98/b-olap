@@ -1,0 +1,213 @@
+{
+  "unit": "uBM954",
+  "title": "재고시제현황(매입처별)",
+  "progId": "9504",
+  "size": {
+    "width": 1085,
+    "height": 677
+  },
+  "conditions": [
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 35,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 168,
+          "align": "left",
+          "field": "name",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "매입처코드",
+          "width": 73,
+          "align": "center",
+          "field": "bizcode"
+        },
+        {
+          "index": 3,
+          "title": "종로점>수량",
+          "width": 61,
+          "align": "left"
+        },
+        {
+          "index": 4,
+          "title": "종로점>금액",
+          "width": 117,
+          "align": "left"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select br.branchcode, br.name, br.NickName from (select distinct s.branchcode       from stock s, goods g       where s.goodscode = g.goodscode         and g.book_or_not = '1'         and s.bizcode <> '00000' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     ) b, branch br where b.branchcode = br.branchcode order by br.branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select br.branchcode, br.name, br.NickName from (select distinct s.branchcode       from stock s, goods g       where s.goodscode = g.goodscode         and g.book_or_not = '1'         and s.bizcode <> '00000' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     ) b, branch br where b.branchcode = br.branchcode order by br.branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch",
+        "goods",
+        "stock"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select z.name, x.* from (select s.branchcode, s.bizcode, (s.commit_ea+s.sellout_ea+s.cashbuy_ea) as stock_ea,         ((s.commit_ea+s.sellout_ea+s.cashbuy_ea)*g.price*s.buy_rate*0.01) as stock_money       from stock s, goods g       where s.goodscode = g.goodscode         and g.book_or_not = '1' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     )       pivot (sum(stock_ea) as s0, sum(stock_money) as s1       for branchcode in (:branchString)      ) x, biz z where x.bizcode = z.bizcode   and z.name like '%' || :bizName || '%' order by z.name, x.bizcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "branchString",
+          "source": "xBranchString"
+        },
+        {
+          "name": "bizName",
+          "source": "edtFindBizName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select z.name, x.* from (select s.branchcode, s.bizcode, (s.commit_ea+s.sellout_ea+s.cashbuy_ea) as stock_ea,         ((s.commit_ea+s.sellout_ea+s.cashbuy_ea)*g.price*s.buy_rate*0.01) as stock_money       from stock s, goods g       where s.goodscode = g.goodscode         and g.book_or_not = '1' "
+        },
+        {
+          "when": "(MainForm.UserLevel3 <> 'N')",
+          "sql": "        and s.branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     )       pivot (sum(stock_ea) as s0, sum(stock_money) as s1       for branchcode in (:branchString)      ) x, biz z where x.bizcode = z.bizcode   and z.name like '%' || :bizName || '%' order by z.name, x.bizcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "goods",
+        "stock"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode = :mainForm_UserBranchCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "mainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode = :mainForm_UserBranchCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ]
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report954"
+    ],
+    "reportFile": "Report/bm954.fr3"
+  },
+  "warnings": [
+    "grdMain: 값을 찾지 못한 열 3(종로점>수량), 4(종로점>금액)"
+  ]
+}

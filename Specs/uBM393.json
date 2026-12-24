@@ -1,0 +1,213 @@
+{
+  "unit": "uBM393",
+  "title": "매입처/도서별 반품현황",
+  "progId": "6191",
+  "size": {
+    "width": 964,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtFindBizName",
+      "type": "text",
+      "label": "매입처명",
+      "default": "Text=PublicBizName"
+    },
+    {
+      "control": "dtpReturnDate",
+      "type": "date",
+      "label": "반품일자",
+      "default": "today"
+    },
+    {
+      "control": "edtReturnNo",
+      "type": "text",
+      "label": "",
+      "default": "Text=PublicReturnNo"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail2",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 31,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 342,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 192,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "구분",
+          "width": 45,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'위탁'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 1"
+            },
+            {
+              "expr": "'매절'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 2"
+            },
+            {
+              "expr": "'현매'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 3"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 70,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "(%)",
+          "width": 40,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 6,
+          "title": "단가",
+          "width": 70,
+          "align": "right",
+          "field": "return_cost"
+        },
+        {
+          "index": 7,
+          "title": "수량",
+          "width": 55,
+          "align": "right",
+          "field": "return_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "금액",
+          "width": 111,
+          "align": "right",
+          "field": "return_price",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select r.branchcode, r.return_no, r.goodscode, r.goods_index, r.price,   r.buy_rate, r.return_cost, r.return_ea, r.return_price, r.buydiv_flag,   g.name as goodsname, p.name as pubname, g.book_or_not from returnde r, goods g, pub p where r.branchcode = :branchCode   and r.return_no = :returnNo   and g.pubcode = p.pubcode   and r.goodscode = g.goodscode order by r.goods_index "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "returnNo",
+          "source": "edtReturnNo.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select r.branchcode, r.return_no, r.goodscode, r.goods_index, r.price,   r.buy_rate, r.return_cost, r.return_ea, r.return_price, r.buydiv_flag,   g.name as goodsname, p.name as pubname, g.book_or_not from returnde r, goods g, pub p where r.branchcode = :branchCode   and r.return_no = :returnNo   and g.pubcode = p.pubcode   and r.goodscode = g.goodscode order by r.goods_index "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "pub",
+        "returnde"
+      ],
+      "grid": "grdDetail2"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "인쇄"
+    },
+    {
+      "caption": "미리보기"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdDetail2"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report393"
+    ]
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

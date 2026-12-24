@@ -1,0 +1,293 @@
+{
+  "unit": "uBM978",
+  "title": "매입처별 재고 로스현황",
+  "progId": "9712",
+  "size": {
+    "width": 1514,
+    "height": 732
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "지점구분",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "전표목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 38,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 372,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'도서종수 : ' + FormatFloat('#,##0', RecordCount)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 158,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "정가",
+          "width": 80,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 4,
+          "title": "(%)",
+          "width": 52,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 5,
+          "title": "매입가",
+          "width": 76,
+          "align": "right",
+          "field": "buy_cost"
+        },
+        {
+          "index": 6,
+          "title": "재고수량",
+          "width": 64,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('stock_quty').AsCurrency + FieldByName('sale_quty').AsCurrency"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(6, 1, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "실사수량",
+          "width": 69,
+          "align": "right",
+          "field": "silsa_quty",
+          "footer": [
+            {
+              "expr": "ColumnSum(7, 1, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "로스수량",
+          "width": 64,
+          "align": "right",
+          "field": "loss_quty",
+          "footer": [
+            {
+              "expr": "ColumnSum(8, 1, RowCount-1)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "로스금액",
+          "width": 64,
+          "align": "right",
+          "field": "loss_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1, RowCount-1)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 11,
+          "title": "도서코드",
+          "width": 64,
+          "align": "left",
+          "field": "barcode"
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        }
+      ]
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 43,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 163,
+          "align": "left",
+          "field": "bizname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "로스수량",
+          "width": 74,
+          "align": "right",
+          "field": "loss_quty",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "로스금액",
+          "width": 64,
+          "align": "right",
+          "field": "loss_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 4,
+          "title": "",
+          "width": 54,
+          "align": "left",
+          "field": "bizcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select bizname, bizcode, sum(loss_quty) loss_quty, sum((price * buy_rate * 0.01) * loss_quty) as loss_money from stock_loss where branchcode = :branchCode group by bizname, bizcode order by bizname "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bizname, bizcode, sum(loss_quty) loss_quty, sum((price * buy_rate * 0.01) * loss_quty) as loss_money from stock_loss where branchcode = :branchCode group by bizname, bizcode order by bizname "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "stock_loss"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select barcode, goodscode, goodsname, pubname, price, buy_rate, buydiv_flag,  silsa_quty, stock_quty, sale_quty, loss_quty,  (price * buy_rate * 0.01) as buy_cost,  (price * buy_rate * 0.01) * loss_quty as loss_money from stock_loss where branchcode = :branchCode   and bizcode = :bizcode   and loss_quty <> 0 order by goodsname "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "bizcode",
+          "source": "grdMain.Cells[4, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select barcode, goodscode, goodsname, pubname, price, buy_rate, buydiv_flag,  silsa_quty, stock_quty, sale_quty, loss_quty,  (price * buy_rate * 0.01) as buy_cost,  (price * buy_rate * 0.01) * loss_quty as loss_money from stock_loss where branchcode = :branchCode   and bizcode = :bizcode   and loss_quty <> 0 order by goodsname "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "stock_loss"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q2 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요",
+    "q2: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

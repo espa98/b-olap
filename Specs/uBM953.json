@@ -1,0 +1,300 @@
+{
+  "unit": "uBM953",
+  "title": "  출판사별 재고현황",
+  "progId": "9503",
+  "size": {
+    "width": 1183,
+    "height": 649
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "지점구분",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtFindPubName",
+      "type": "text",
+      "label": "출판사명"
+    },
+    {
+      "control": "chkbxStockZero",
+      "type": "check",
+      "label": "",
+      "default": "Checked=True"
+    },
+    {
+      "control": "cmbbxKind1",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=1",
+      "optionsFrom": "q2"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 47,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "''"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "출판사명",
+          "width": 270,
+          "align": "left",
+          "field": "pubname",
+          "footer": [
+            {
+              "expr": "'출판사수 : ' + FormatFloat('#,##0', RecordCount)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사코드",
+          "width": 91,
+          "align": "center",
+          "field": "pubcode"
+        },
+        {
+          "index": 3,
+          "title": "재고현황>위탁수량",
+          "width": 59,
+          "align": "right",
+          "field": "commit_ea"
+        },
+        {
+          "index": 4,
+          "title": "재고현황>매절예정",
+          "width": 68,
+          "align": "right",
+          "field": "sellout_ea"
+        },
+        {
+          "index": 5,
+          "title": "재고현황>현매예정",
+          "width": 64,
+          "align": "right",
+          "field": "cashbuy_ea"
+        },
+        {
+          "index": 6,
+          "title": "재고현황>반품예정",
+          "width": 55,
+          "align": "right",
+          "field": "return_ea"
+        },
+        {
+          "index": 7,
+          "title": "재고현황>납품예정",
+          "width": 64,
+          "align": "right",
+          "field": "deli_ea"
+        },
+        {
+          "index": 8,
+          "title": "재고현황>합    계",
+          "width": 80,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('commit_ea').AsCurrency + FieldByName('sellout_ea').AsCurrency + FieldByName('cashbuy_ea').AsCurrency + FieldByName('return_ea').AsCurrency + FieldByName('deli_ea').AsCurrency"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "재고금액>위탁금액",
+          "width": 82,
+          "align": "right",
+          "field": "commit_money"
+        },
+        {
+          "index": 10,
+          "title": "재고금액>매절금액",
+          "width": 84,
+          "align": "right",
+          "field": "sellout_money"
+        },
+        {
+          "index": 11,
+          "title": "재고금액>현매금액",
+          "width": 86,
+          "align": "right",
+          "field": "cashbuy_money"
+        },
+        {
+          "index": 12,
+          "title": "재고금액>합    계",
+          "width": 94,
+          "align": "right",
+          "computed": [
+            {
+              "expr": "FieldByName('commit_money').AsCurrency + FieldByName('sellout_money').AsCurrency + FieldByName('cashbuy_money').AsCurrency"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select p.pubcode, p.name as pubname,   s.commit_ea, s.sellout_ea, s.cashbuy_ea, s.return_ea, s.deli_ea,   s.commit_money, s.sellout_money, s.cashbuy_money from pub p,  (select g.pubcode,     sum(s.commit_ea) as commit_ea, sum(s.sellout_ea) as sellout_ea, sum(s.cashbuy_ea) as cashbuy_ea,     sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea,     sum(trunc(g.price * s.commit_ea * s.buy_rate * 0.01)) as commit_money,     sum(trunc(g.price * s.sellout_ea * s.buy_rate * 0.01)) as sellout_money,     sum(trunc(g.price * s.cashbuy_ea * s.buy_rate * 0.01)) as cashbuy_money   from stock s, goods g   where s.goodscode = g.goodscode     and s.bizcode <> '00000' "
+        },
+        {
+          "when": "cmbbxKind1.ItemIndex <> 0",
+          "sql": "   and g.book_or_not = :kind1 "
+        },
+        {
+          "sql": "    and s.branchcode = :branchCode "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "    and not (commit_ea = 0 and sellout_ea = 0 and cashbuy_ea = 0 and return_ea = 0 and deli_ea = 0) "
+        },
+        {
+          "sql": "  group by g.pubcode) s where p.pubcode = s.pubcode    and p.name like '%' || :pubName || '%' order by pubname, p.pubcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "kind1",
+          "source": "IntToStr(Integer(cmbbxKind1.Items.Objects[cmbbxKind1.ItemIndex]))"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "pubName",
+          "source": "edtFindPubName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select p.pubcode, p.name as pubname,   s.commit_ea, s.sellout_ea, s.cashbuy_ea, s.return_ea, s.deli_ea,   s.commit_money, s.sellout_money, s.cashbuy_money from pub p,  (select g.pubcode,     sum(s.commit_ea) as commit_ea, sum(s.sellout_ea) as sellout_ea, sum(s.cashbuy_ea) as cashbuy_ea,     sum(s.return_ea) as return_ea, sum(s.deli_ea) as deli_ea,     sum(trunc(g.price * s.commit_ea * s.buy_rate * 0.01)) as commit_money,     sum(trunc(g.price * s.sellout_ea * s.buy_rate * 0.01)) as sellout_money,     sum(trunc(g.price * s.cashbuy_ea * s.buy_rate * 0.01)) as cashbuy_money   from stock s, goods g   where s.goodscode = g.goodscode     and s.bizcode <> '00000' "
+        },
+        {
+          "when": "cmbbxKind1.ItemIndex <> 0",
+          "sql": "   and g.book_or_not = :kind1 "
+        },
+        {
+          "sql": "    and s.branchcode = :branchCode "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "    and not (commit_ea = 0 and sellout_ea = 0 and cashbuy_ea = 0 and return_ea = 0 and deli_ea = 0) "
+        },
+        {
+          "sql": "  group by g.pubcode) s where p.pubcode = s.pubcode    and p.name like '%' || :pubName || '%' order by pubname, p.pubcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "pub",
+        "stock"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch_kind order by kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch_kind"
+      ],
+      "lookupFor": "cmbbxKind1"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnDblClick",
+      "action": "popup",
+      "target": "uBM953_1",
+      "args": {
+        "PublicBranch": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))",
+        "PublicKind": "IntToStr(Integer(cmbbxKind1.Items.Objects[cmbbxKind1.ItemIndex]))",
+        "PublicPubCode": "grdMain.Cells[2, ARow]",
+        "PublicPubName": "grdMain.Cells[1, ARow]"
+      }
+    },
+    {
+      "trigger": "btnDetail.OnClick \"상세보기\"",
+      "action": "popup",
+      "target": "uBM953_1",
+      "args": {
+        "PublicBranch": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))",
+        "PublicKind": "IntToStr(Integer(cmbbxKind1.Items.Objects[cmbbxKind1.ItemIndex]))",
+        "PublicPubCode": "grdMain.Cells[2, ARow]",
+        "PublicPubName": "grdMain.Cells[1, ARow]"
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "상세보기",
+      "handler": "btnDetailClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report953"
+    ],
+    "reportFile": "Report/bm953.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}
