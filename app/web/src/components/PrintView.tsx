@@ -144,7 +144,7 @@ export function PrintJob({ doc, onDone }: { doc: PrintDoc; onDone: (error?: Erro
 }
 
 /** 인쇄·미리보기 버튼과 그 창. `doc`이 null이면 누를 수 없다 */
-export function PrintButtons({ doc }: { doc: PrintDoc | null }) {
+export function PrintButtons({ doc, name = '' }: { doc: PrintDoc | null; name?: string }) {
   const [preview, setPreview] = useState<PrintDoc | null>(null);
   const [job, setJob] = useState<PrintDoc | null>(null);
   const [error, setError] = useState('');
@@ -162,8 +162,8 @@ export function PrintButtons({ doc }: { doc: PrintDoc | null }) {
   return (
     <>
       {error && <span role="alert" className="self-center text-red-700">{error}</span>}
-      <button type="button" className="btn" disabled={!doc || !!job} onClick={() => start(doc)}>인쇄</button>
-      <button type="button" className="btn" disabled={!doc} onClick={() => setPreview(doc)}>미리보기</button>
+      <button type="button" className="btn" disabled={!doc || !!job} onClick={() => start(doc)}>{name}인쇄</button>
+      <button type="button" className="btn" disabled={!doc} onClick={() => setPreview(doc)}>{name}미리보기</button>
       {preview && (
         <Modal title={`${preview.title} 미리보기`} onClose={close}>
           <div className="preview-pages min-h-0 flex-1">

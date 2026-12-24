@@ -11,6 +11,7 @@ import { runLoad } from '../server/etl/load.ts';
 import { openWarehouse } from '../server/etl/warehouse.ts';
 import { REPORTS } from '../server/reports.ts';
 import { openWebDb } from '../server/webdb.ts';
+import { hangulNumber } from '../shared/print.ts';
 import { averagePivot, totals, type Row } from '../shared/screens.ts';
 
 const today = new Date(2026, 11, 13);
@@ -215,5 +216,36 @@ test('4번 묶음(반품 II): 지점별 목록, 팝업, 분류, 평균의 합계
     assert.deepEqual(await run(path, params, stored), live, path);
   }
   warehouse.close();
+});
+
+test('5번 묶음: 전표별 반품(반품서)과 장기미판매', async () => {
+  const day = { branch: '203', from: d(-1), to: d(-1) };
+  const slips = await run('bm355', day);
+  assert.equal(slips.length, 1);
+  const lines = await run('bm355/lines', { ...day, buyNo: String(slips[0].buy_no) });
+  assert.equal(total(lines, 'buy_money'), Number(slips[0].buy_money));
+  assert.equal(total(await run('bm355/export', day), 'buy_money'), Number(slips[0].buy_money));
+  // 반품일자(등록일) 기준과 전표번호 조회
+  assert.equal((await run('bm355', { ...day, from: d(-2), to: d(-2), basis: '1' }))[0].buy_no, slips[0].buy_no);
+  assert.equal((await run('bm355', { ...day, from: d(-30), to: d(-30), returnNo: String(slips[0].buy_no) })).length, 1);
+  const [head] = await run('bm355/slip', { ...day, buyNo: String(slips[0].buy_no) });
+  assert.equal(head.transname, '샘플운송');
+  assert.ok(head.branch_name && head.bizname);
+
+  const q = { branch: '201', from: d(0), to: d(0), gubun: '0', lastDate: '20261231', excludeZero: '1' };
+  const unsold = await run('bm359', q);
+  assert.ok(unsold.length > 0 && unsold.every((r) => Number(r.stock_ea) > 0));
+  assert.ok((await run('bm359', { ...q, excludeZero: '0' })).length > unsold.length);
+  assert.equal((await run('bm359', { ...q, lastDate: '20260101' })).length, 0);
+  const located = await run('bm359', { ...q, locate: 'A02' });
+  assert.ok(located.length > 0 && located.length < unsold.length);
+  assert.ok((await run('bm359/locations', {})).some((r) => r.code === 'A01'));
+});
+
+test('반품서 합계의 한글 금액', () => {
+  assert.equal(hangulNumber(0), '영');
+  assert.equal(hangulNumber(153000), '일십오만삼천');
+  assert.equal(hangulNumber(100000001), '일억일');
+  assert.equal(hangulNumber(-12010), '-일만이천일십');
 });
 

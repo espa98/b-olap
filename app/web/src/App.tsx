@@ -9,6 +9,7 @@ import { Bm153, Bm154, Bm155, Bm562, Bm584, Bm585 } from './screens/category.tsx
 import { Bm191, Bm192, Bm193, Bm194, Bm195, Bm196, Bm197 } from './screens/member.tsx';
 import { Bm251, Bm252, Bm254, Bm255, Bm256, Bm257, Bm351, Bm352, Bm354, Bm356, Bm357 } from './screens/purchase.tsx';
 import { Bm253, Bm258, Bm291, Bm295, Bm353, Bm358, Bm391, Bm395 } from './screens/purchase2.tsx';
+import { Bm355, Bm359 } from './screens/returns3.tsx';
 import { Bm151 } from './screens/Bm151.tsx';
 import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
@@ -21,7 +22,7 @@ import { Bm659 } from './screens/Bm659.tsx';
 const PAGES = { bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
   bm351: Bm351, bm352: Bm352, bm354: Bm354, bm356: Bm356, bm357: Bm357,
   bm253: Bm253, bm258: Bm258, bm291: Bm291, bm295: Bm295,
-  bm353: Bm353, bm358: Bm358, bm391: Bm391, bm395: Bm395,
+  bm353: Bm353, bm355: Bm355, bm358: Bm358, bm359: Bm359, bm391: Bm391, bm395: Bm395,
   bm151: Bm151, bm152: Bm152, bm651: Bm651, bm654: Bm654, bm659: Bm659, bm661: Bm661,
   bm552: Bm552, bm553: Bm553, bm554: Bm554, bm555: Bm555, bm556: Bm556, bm557: Bm557, bm558: Bm558, bm559: Bm559,
   bm572: Bm572, bm574: Bm574, bm575: Bm575,

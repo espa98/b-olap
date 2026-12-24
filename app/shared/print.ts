@@ -33,3 +33,24 @@ export function paginate(columns: Column[], rows: Row[], perPage = ROWS_PER_PAGE
   }
   return pages;
 }
+
+/** 금액의 한글 표기(반품서 합계). 음수는 앞에 '-' */
+export function hangulNumber(value: number): string {
+  let rest = Math.abs(Math.trunc(value));
+  if (rest === 0) return '영';
+  const digits = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  let out = '';
+  for (const big of ['', '만', '억', '조']) {
+    const group = rest % 10000;
+    rest = Math.floor(rest / 10000);
+    if (group) {
+      const part = ['천', '백', '십', ''].map((unit, i) => {
+        const d = Math.floor(group / 10 ** (3 - i)) % 10;
+        return d ? digits[d] + unit : '';
+      }).join('');
+      out = part + big + out;
+    }
+    if (!rest) break;
+  }
+  return (value < 0 ? '-' : '') + out;
+}

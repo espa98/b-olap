@@ -737,6 +737,15 @@ export const RETURN_COLUMNS = {
   bm397: asReturn(BUY_COLUMNS.bm297),
   bm353: asReturn(BUY_COLUMNS.bm253),
   bm353_1: asReturn(BUY_COLUMNS.bm253_1),
+  bm355Main: [
+    rowno, c('reg_date', '반품일자', 'text', 95), c('slip', '전표번호', 'code', 125), c('decision_date', '확정일자', 'code', 95),
+    c('bizname', '매입처명', 'text', 160), qty('buy_ea', '반품수량', 90), money('buy_money', '반품금액', undefined, 120),
+  ],
+  bm359: [
+    rowno, c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 130), c('writer', '저자명', 'text', 100),
+    c('price', '정가', 'money', 80), c('stock_ea', '재고', 'qty', 70), c('last_saledate', '최종판매일자', 'code', 105),
+    c('last_instockdate', '최종매입일자', 'code', 105), c('last_returndate', '최종반품일자', 'code', 105), c('last_orderdate', '최종주문일자', 'code', 105),
+  ],
 } satisfies Record<string, Column[]>;
 
 /** uBM294·298(반품은 394·398): 도서별 수량을 지점 열로. 열은 운영 중인 지점 전체(원본은 9곳 고정) */
@@ -785,6 +794,8 @@ export const SCREENS = {
   bm395: { progId: '6195', title: '출판사별 반품현황(II)' },
   bm353: { progId: '6113', title: '분류별 반품현황' },
   bm358: { progId: '6118', title: '반품평균현황' },
+  bm355: { progId: '6115', title: '전표별 반품현황' },
+  bm359: { progId: '6119', title: '장기미판매현황' },
   bm352: { progId: '6112', title: '출판사별 반품현황' },
   bm354: { progId: '6114', title: '도서별 반품현황' },
   bm356: { progId: '6116', title: '반품일보' },
@@ -869,7 +880,7 @@ export type ScreenId = keyof typeof SCREENS;
 /** 메뉴: 왼쪽의 분류 → 위쪽의 소묶음별 화면. 묶음과 순서는 원본 주 메뉴(uMainForm.dfm)와 같다 */
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
   { category: '매입관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] }] },
-  { category: '반품관리', groups: [{ title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm356', 'bm357', 'bm358'] }] },
+  { category: '반품관리', groups: [{ title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm355', 'bm356', 'bm357', 'bm358', 'bm359'] }] },
   {
     category: '판매관리',
     groups: [

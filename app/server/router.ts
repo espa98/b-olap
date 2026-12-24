@@ -13,6 +13,8 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   // 매입(2단계)
   // 반품. 351은 등록일자로도 조회해(저장소는 확정일자로 나눔) 업무 DB에서 읽는다
   bm351: { duckdb: false },
+  bm355: { duckdb: false }, // 반품일자·전표번호로도 조회한다
+  bm359: { duckdb: false }, // 재고·진열 테이블은 적재하지 않는다
   bm391: { duckdb: false }, // 351과 같이 등록일자 기준이 있다
   bm395: { duckdb: true },
   bm358: { duckdb: true },
