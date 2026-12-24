@@ -72,7 +72,7 @@ export function ConditionBar({ active, onSearch, children }: { active: boolean; 
   };
 
   return (
-    <form ref={form} className="flex flex-wrap items-center gap-3 border-b border-gray-300 bg-gray-50 px-3 py-2" onSubmit={submit} onKeyDown={next}>
+    <form ref={form} className="panel flex flex-wrap items-center gap-3 px-4 py-1.5" onSubmit={submit} onKeyDown={next}>
       {children}
       <button type="submit" className="btn btn-primary ml-auto">조회 (F5)</button>
     </form>
@@ -81,7 +81,7 @@ export function ConditionBar({ active, onSearch, children }: { active: boolean; 
 
 export function StatusLine({ result, error, count, children }: { result?: QueryResult; error: Error | null; count: number; children?: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 border-t border-gray-300 bg-gray-50 px-3 py-1.5">
+    <div className="panel flex min-h-10 items-center gap-3 px-4 py-1">
       {error ? (
         <span role="alert" className="text-red-700">{error.message}</span>
       ) : result ? (
@@ -105,8 +105,8 @@ export function StatusLine({ result, error, count, children }: { result?: QueryR
 export function GridBox({ title, note, children, className = '' }: { title: string; note?: string; children: ReactNode; className?: string }) {
   return (
     <section className={`flex min-h-0 min-w-0 flex-col p-1 ${className}`}>
-      <div className="flex justify-between px-1 py-0.5">
-        <span>▷ {title}</span>
+      <div className="flex justify-between px-3 py-0.5">
+        <span className="font-bold">{title}</span>
         <span className="text-gray-600">{note}</span>
       </div>
       <div className="min-h-0 flex-1">{children}</div>
@@ -125,8 +125,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/30">
-      <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="flex h-[90vh] w-[92vw] flex-col rounded bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-300 px-3 py-2">
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="flex h-[90vh] w-[92vw] flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2">
           <h2 className="font-bold">{title}</h2>
           <button type="button" className="btn" autoFocus onClick={onClose}>닫기</button>
         </div>

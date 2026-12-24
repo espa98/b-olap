@@ -80,9 +80,9 @@ function Login({ onDone }: { onDone: () => void }) {
     }
   };
   return (
-    <main className="flex h-full items-center justify-center bg-gray-100">
-      <form onSubmit={submit} className="flex w-80 flex-col gap-3 rounded border border-gray-300 bg-white p-6">
-        <h1 className="text-center text-xl font-bold">B-OLAP</h1>
+    <main className="app-bg flex h-full items-center justify-center">
+      <form onSubmit={submit} className="flex w-80 flex-col gap-3 rounded-3xl bg-white/80 p-7 shadow-lg">
+        <h1 className="flex items-center justify-center gap-2 text-xl font-bold"><Logo />B-OLAP</h1>
         <p className="text-center text-gray-600">종로서적 영업관리 조회 시스템</p>
         <input className="field" placeholder="아이디" aria-label="아이디" autoFocus required value={id} onChange={(e) => setId(e.target.value)} />
         <input className="field" type="password" placeholder="비밀번호" aria-label="비밀번호" required value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -117,65 +117,94 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
     if (current === id) setCurrent(rest.at(-1));
   };
 
+  const branch = me.branches.find((b) => b.code === me.branchCode)?.name ?? me.branchCode;
+
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex items-center gap-3 bg-blue-900 px-3 py-2 text-white">
-        <strong className="w-28">B-OLAP</strong>
-        {me.source === 'sample' && <span className="whitespace-nowrap rounded bg-orange-500 px-2">샘플 데이터</span>}
-        <span className="ml-auto whitespace-nowrap">{me.name}</span>
-        <button type="button" className="cursor-pointer whitespace-nowrap hover:underline" onClick={onLogout}>로그아웃</button>
-      </header>
-      <div className="flex min-h-0 flex-1">
-        <nav aria-label="메뉴 묶음" className="flex w-max shrink-0 flex-col overflow-x-hidden overflow-y-auto whitespace-nowrap text-right [scrollbar-width:none] border-r border-gray-300 bg-gray-100 py-1">
+    <div className="app-bg flex h-full gap-3 p-3">
+      <div className="flex w-44 shrink-0 flex-col gap-3">
+        <strong className="flex h-12 shrink-0 items-center gap-2.5 px-3 text-lg"><Logo />B-OLAP</strong>
+        <nav aria-label="메뉴 묶음" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto whitespace-nowrap [scrollbar-width:none]">
           {menu.map((m) => (
-            <div key={m.category} className="flex flex-col pb-2">
-              <span className="px-[22px] py-1.5 text-left font-bold text-blue-900">{m.category}</span>
+            <div key={m.category} className="flex flex-col gap-1">
+              <span className="flex items-center gap-2 px-3 font-bold text-zinc-600">
+                <Icon path={ICONS[m.category]} />{m.category}
+              </span>
               {m.groups.map((g) => (
-                <button
-                  key={g.title} type="button" aria-current={g.title === group}
-                  className={`cursor-pointer px-[22px] py-1.5 text-right ${g.title === group ? 'bg-blue-900 font-bold text-white' : 'hover:bg-gray-200'}`}
-                  onClick={() => setGroup(g.title)}
-                >
+                <button key={g.title} type="button" className="pill pl-9" aria-current={g.title === group} onClick={() => setGroup(g.title)}>
                   {g.title}
                 </button>
               ))}
             </div>
           ))}
         </nav>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <nav aria-label={`${group ?? ''} 화면`} className="flex max-h-32 flex-wrap gap-1 overflow-auto border-b border-gray-300 bg-blue-50 px-3 py-2">
-            {screens.map((id) => (
-              <button
-                key={id} type="button"
-                className={`cursor-pointer rounded border px-2 py-0.5 ${id === current ? 'border-blue-900 bg-blue-900 text-white' : 'border-gray-300 bg-white hover:border-blue-900'}`}
-                onClick={() => open(id)}
-              >
-                {SCREENS[id].title}
-              </button>
-            ))}
-          </nav>
-          <div className="flex gap-1 border-b border-gray-300 bg-gray-100 px-2 pt-1">
-        {tabs.map((id) => (
-          <div key={id} className={`flex items-center gap-2 rounded-t border border-b-0 border-gray-300 px-3 py-1 ${id === current ? 'bg-white font-bold' : 'bg-gray-200'}`}>
-            <button type="button" className="cursor-pointer" onClick={() => show(id)}>{SCREENS[id].title}</button>
-            <button type="button" className="cursor-pointer" aria-label={`${SCREENS[id].title} 닫기`} onClick={() => close(id)}>×</button>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <header className="flex min-h-11 items-center gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-lg leading-6 font-bold">안녕하세요, {me.name}님</p>
+            <p className="truncate text-zinc-600">지점: {branch} · {new Date().toLocaleDateString('ko-KR')}</p>
           </div>
-        ))}
+          <div className="panel ml-auto flex shrink-0 items-center gap-3 rounded-full! py-1.5 pr-4 pl-1.5">
+            <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-zinc-800 font-bold text-white">{me.name.slice(0, 1)}</span>
+            {me.source === 'sample' && <span className="whitespace-nowrap rounded-full bg-orange-500 px-2.5 py-0.5 text-white">샘플 데이터</span>}
+            <button type="button" className="cursor-pointer whitespace-nowrap hover:underline" onClick={onLogout}>로그아웃</button>
+          </div>
+        </header>
+        <nav aria-label={`${group ?? ''} 화면`} className="panel flex max-h-28 shrink-0 flex-wrap gap-x-6 gap-y-1 overflow-auto px-5 py-1.5">
+          {screens.map((id) => (
+            <button key={id} type="button" className="tab" aria-current={id === current} onClick={() => open(id)}>
+              {SCREENS[id].title}
+            </button>
+          ))}
+        </nav>
+        {tabs.length > 0 && (
+          <div className="flex shrink-0 flex-wrap gap-1.5">
+            {tabs.map((id) => (
+              <div key={id} className={`flex items-center gap-2 rounded-full border py-0.5 pr-2.5 pl-3.5 ${id === current ? 'border-zinc-800 bg-white font-bold' : 'border-transparent bg-white/45 hover:bg-white/75'}`}>
+                <button type="button" className="cursor-pointer" onClick={() => show(id)}>{SCREENS[id].title}</button>
+                <button type="button" className="cursor-pointer text-zinc-500 hover:text-zinc-900" aria-label={`${SCREENS[id].title} 닫기`} onClick={() => close(id)}>×</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {tabs.length === 0 && <p className="panel flex-1 p-6 text-zinc-600">{me.menu.length ? '메뉴에서 화면을 선택하세요.' : '접근할 수 있는 화면이 없습니다.'}</p>}
+        {tabs.map((id) => {
+          const Page = PAGES[id];
+          return (
+            <main key={id} className={id === current ? 'flex min-h-0 flex-1 flex-col' : 'hidden'} aria-label={SCREENS[id].title}>
+              <Page me={me} active={id === current} />
+            </main>
+          );
+        })}
       </div>
-      {tabs.length === 0 && <p className="flex-1 p-6 text-gray-600">{me.menu.length ? '메뉴에서 화면을 선택하세요.' : '접근할 수 있는 화면이 없습니다.'}</p>}
-      {tabs.map((id) => {
-        const Page = PAGES[id];
-        return (
-          <main key={id} className={id === current ? 'flex min-h-0 flex-1 flex-col' : 'hidden'} aria-label={SCREENS[id].title}>
-            <Page me={me} active={id === current} />
-          </main>
-        );
-      })}
-        </div>
-      </div>
-      <footer className="border-t border-gray-300 px-3 py-1 text-gray-600">
-        지점: {me.branches.find((b) => b.code === me.branchCode)?.name ?? me.branchCode} · 사용자: {me.name} · {new Date().toLocaleDateString('ko-KR')}
-      </footer>
     </div>
+  );
+}
+
+/** 왼쪽 메뉴 분류별 선 아이콘(24×24) */
+const ICONS: Record<string, string> = {
+  수불관리: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
+  판매관리: 'M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01',
+  지불관리: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  재고관리: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  정산관리: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
+  예금관리: 'M3 10l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18',
+  분석관리: 'M4 20V10M10 20V4M16 20v-7M3 20h18',
+};
+
+function Icon({ path }: { path?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} />
+    </svg>
+  );
+}
+
+/** 여덟 갈래 별 모양 표시 */
+function Logo() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-7 shrink-0" stroke="currentColor" strokeWidth="3.5">
+      <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
+    </svg>
   );
 }

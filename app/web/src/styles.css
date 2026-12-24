@@ -1,17 +1,36 @@
 @import 'tailwindcss';
 
 html, body, #root { height: 100%; }
-body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; color: #111827; }
+body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; color: #27272a; }
 
-.field { height: 30px; border: 1px solid #d1d5db; border-radius: 4px; padding: 0 8px; background: #fff; }
-.btn { height: 32px; border: 1px solid #d1d5db; border-radius: 4px; padding: 0 12px; background: #fff; cursor: pointer; }
+/* 화면 바탕: 옅은 회색에 아래쪽으로 은은한 색 번짐 */
+.app-bg {
+  background:
+    radial-gradient(60% 45% at 55% 100%, rgb(150 176 214 / 0.55), transparent 70%),
+    radial-gradient(40% 50% at 92% 82%, rgb(176 204 186 / 0.55), transparent 70%),
+    radial-gradient(35% 45% at 100% 45%, rgb(214 206 180 / 0.45), transparent 70%),
+    linear-gradient(160deg, #dcdcde, #d2d2d6);
+}
+/* 반투명 둥근 패널: 탭 줄, 조회 조건, 상태 줄 */
+.panel { background: rgb(255 255 255 / 0.5); border-radius: 18px; }
+/* 왼쪽 메뉴와 화면 탭 */
+.pill { display: block; width: 100%; border-radius: 999px; background: rgb(255 255 255 / 0.42); padding: 5px 16px; text-align: left; cursor: pointer; }
+.pill:hover { background: rgb(255 255 255 / 0.75); }
+.pill[aria-current='true'] { background: #e9fc87; font-weight: 700; }
+.tab { cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; padding: 3px 1px; color: #52525b; }
+.tab:hover { color: #18181b; }
+.tab[aria-current='true'] { border-bottom-color: #18181b; color: #18181b; font-weight: 700; }
+
+.field { height: 30px; border: 1px solid #d4d4d8; border-radius: 9px; padding: 0 9px; background: #fff; }
+.btn { height: 32px; border: 1px solid #d4d4d8; border-radius: 999px; padding: 0 15px; background: #fff; cursor: pointer; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: #71717a; }
 .btn:disabled { opacity: 0.45; cursor: default; }
-.btn-primary { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+.btn-primary { background: #e9fc87; border-color: #d3e85c; color: #18181b; font-weight: 700; }
 
-.ag-row.row-selected { background-color: #dbeafe; }
+.ag-row.row-selected { background-color: #eaf7b4; }
 .ag-row.row-red { color: #b91c1c; }
-.ag-row.row-sub { font-weight: 700; background-color: #f9fafb; }
-.ag-row-pinned { font-weight: 700; background-color: #f3f4f6; }
+.ag-row.row-sub { font-weight: 700; background-color: #f4f4f5; }
+.ag-row-pinned { font-weight: 700; background-color: #ececef; }
 .ag-cell.num { text-align: right; font-variant-numeric: tabular-nums; }
 .ag-cell.mid { text-align: center; }
 /* 강조 열(수불현황의 매입금액): 연한 형광색 */
@@ -40,6 +59,7 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
+  body { background: none; }
   #root { display: none !important; }
   .print-root { display: block; }
   .print-root .print-sheet { break-after: page; }

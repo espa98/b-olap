@@ -88,7 +88,7 @@ export function FindModal(props: { target: FindId; initial?: string; extra?: Rec
 
   return createPortal(
     <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/30" onKeyDown={keys}>
-      <div role="dialog" aria-modal="true" aria-label={target.title} className="flex h-[70vh] w-[min(820px,92vw)] flex-col rounded bg-white shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={target.title} className="flex h-[70vh] w-[min(820px,92vw)] flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-gray-300 px-3 py-2">
           <h2 className="font-bold">{target.title}</h2>
           <button type="button" className="btn" onClick={props.onClose}>취소</button>

@@ -3,7 +3,18 @@ import { AgGridReact } from 'ag-grid-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { formatPercent, totals, type Column, type Row } from '../../../shared/screens.ts';
 
-const theme = themeQuartz.withParams({ fontSize: 12, rowHeight: 28, headerHeight: 28, columnBorder: true });
+const theme = themeQuartz.withParams({
+  fontSize: 12,
+  rowHeight: 30,
+  headerHeight: 32,
+  accentColor: '#4d5d0a',
+  backgroundColor: '#fbfbfc',
+  headerBackgroundColor: '#e7e7ea',
+  borderColor: '#e4e4e7',
+  wrapperBorderRadius: 16,
+  columnBorder: false,
+  headerColumnBorder: true,
+});
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
 
 function toColDef(c: Column): ColDef<Row> {
