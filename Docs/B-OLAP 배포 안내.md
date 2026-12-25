@@ -15,7 +15,7 @@
    │ http://127.0.0.1:3000
 B-OLAP (Node.js 하나가 API와 화면 파일을 함께 제공)
    ├─ Oracle (조회 전용)
-   ├─ data/web.sqlite   세션·로그인 잠금·감사 로그·지점 예외
+   ├─ data/web.sqlite   세션·로그인 잠금·감사 로그
    └─ data/warehouse/   DuckDB 저장소 (야간 적재)
 ```
 
@@ -176,6 +176,7 @@ nssm start B-OLAP-ETL
 
 ## 10. 배포 후 확인
 
+- [ ] 로그인할 직원의 `employeemanage.right_ck2`가 `1`인지 확인한다(아니면 로그인할 수 없다)
 - [ ] `https://도메인`에서 로그인 화면이 열린다
 - [ ] 실제 계정으로 로그인되고, 권한에 없는 메뉴는 보이지 않는다
 - [ ] 조회 결과 아래에 저장소 기준일 또는 "실시간"이 표시된다

@@ -1,5 +1,7 @@
 # B-OLAP 조회화면 웹 전환 계획서
 
+> **권한 규칙 변경.** 2026-12-25 결정(사용자): `employeemanage.right_ck2 = '1'`인 직원만 로그인하며, 지점과 관계없이 모든 지점을 본다. `right_ck3`와 지점 예외는 쓰지 않는다. 화면 메뉴 권한(`right`)과 휴직·퇴직 차단은 그대로다. 아래 본문의 `right_ck1`~`ck3`, 지점 권한, 지점 예외 설명보다 이 결정을 따른다.
+
 **프로젝트: B-OLAP** · 버전 1.7 · 2026-12-14 · 분석 대상: `D:\Vibe_Coding\B-OLAP\SourceFiles` (AshapClient, Delphi 10.3 / VCL)
 
 ## 1. 개요

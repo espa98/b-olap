@@ -123,6 +123,31 @@ export function nestedWorkbook(
   return book;
 }
 
+/** 목록 → 전표 → 품목의 3단 시트(uBM851·852). 상세 줄은 level과 parent로 윗줄에 붙인다 */
+export function threeLevelWorkbook(
+  sheetName: string, condition: string, columns: { main: Column[]; slips: Column[]; lines: Column[] }, main: Row[], detail: Row[],
+) {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet(sheetName);
+  sheet.addRow([condition]);
+  addHeader(sheet, columns.main);
+  const groups = Map.groupBy(detail, (r) => `${r.level}:${r.parent}`);
+  main.forEach((row, i) => {
+    addData(sheet, columns.main, row, i + 1).font = { bold: true };
+    addHeader(sheet, columns.slips, 1);
+    (groups.get(`slip:${row.key}`) ?? []).forEach((slip, k) => {
+      addData(sheet, columns.slips, slip, k + 1, 1);
+      addHeader(sheet, columns.lines, 2);
+      (groups.get(`line:${row.key}|${slip.kind}|${slip.intra_no}`) ?? []).forEach((line, j) => addData(sheet, columns.lines, line, j + 1, 2));
+    });
+  });
+  addData(sheet, columns.main, totals(columns.main, main), '').font = { bold: true };
+  setWidths(sheet, columns.main);
+  setWidths(sheet, columns.slips, 1);
+  setWidths(sheet, columns.lines, 2);
+  return book;
+}
+
 export async function download(book: ExcelJS.Workbook, name: string) {
   const blob = new Blob([await book.xlsx.writeBuffer()], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

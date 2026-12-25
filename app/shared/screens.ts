@@ -1166,7 +1166,115 @@ export function averagePivot(long: Row[]): { columns: Column[]; rows: Row[] } {
   return { columns, rows: [...rows.values()] };
 }
 
+/** 거래처현황(uBM135)과 공지사항(uBM123) */
+const vendorColumns: Column[] = [
+  rowno, c('bizcode', '거래처코드', 'code', 100), c('name', '거래처명', 'text', 200), c('ceo', '대표자명', 'text', 100),
+  c('tel1', '전화번호', 'text', 130), c('fax', '팩스번호', 'text', 130), c('manager', '담당자', 'text', 90),
+  c('buy_rate', '(%)', 'code', 60), c('biz_div', '거래구분', 'code', 90), c('memo', '비고', 'text', 160),
+];
+export const BASIC_COLUMNS = {
+  bm135: vendorColumns,
+  bm135Excel: [...vendorColumns, c('addr', '주소', 'text', 300), c('post', '우편번호', 'text', 90)],
+  bm123: [
+    rowno, c('noti_caption', '공지사항', 'text', 280), c('from_date', '시작일자', 'code', 100), c('to_date', '종료일자', 'code', 100),
+    c('reg_date', '등록일자', 'code', 100), c('emp_name', '등록자', 'text', 90),
+  ],
+  replies: [rowno, c('emp_name', '등록자', 'code', 90), c('reg_date', '등록일자', 'code', 100), c('noti_reply', '댓글내용', 'text', 420)],
+} satisfies Record<string, Column[]>;
+
+/** 베스트셀러(uBM531~533). 533에는 발행일자가 없다 */
+const bestColumnsAll: Column[] = [
+  c('ranking', '순위', 'code', 60), c('barcode', 'ISBN', 'code', 130), c('goodsname', '도서명', 'text', 280),
+  c('pubname', '출판사명', 'text', 140), c('writer', '저자명', 'text', 120), c('price', '정가', 'money', 90),
+  c('pub_date', '발행일자', 'code', 100), c('sale_ea', '판매수량', 'qty', 90), c('oncate1_name', '대분류명', 'text', 110),
+  c('oncate2_name', '중분류명', 'text', 110),
+];
+export const BEST_COLUMNS = {
+  bm531: bestColumnsAll,
+  bm532: bestColumnsAll,
+  bm533: bestColumnsAll.filter((x) => x.field !== 'pub_date'),
+} satisfies Record<string, Column[]>;
+
+/** 주문(uBM166~168) */
+const orderGoods: Column[] = [c('goodsname', '도서명', 'text', 260), c('pubname', '출판사명', 'text', 130), c('writer', '저자명', 'text', 110)];
+const plannedTail: Column[] = [c('price', '정가', 'money', 90), c('bizname', '매입처명', 'text', 160), c('goods_ea', '주문', 'qty', 70), c('method', '주문방법', 'code', 100)];
+export const ORDER_COLUMNS = {
+  bm166: [rowno, ...orderGoods, ...plannedTail],
+  // 원본 엑셀은 숨은 표를 내보내며 바코드가 앞에 붙는다
+  bm166Excel: [rowno, c('barcode', '바코드', 'code', 130), ...orderGoods, ...plannedTail],
+  bm167: [rowno, c('bizcode', '코드', 'code', 80), c('bizname', '매입처명', 'text', 200)],
+  lines: [
+    rowno, ...orderGoods, c('kind', '구분', 'code', 60), c('buydiv', '매입구분', 'code', 80), c('goods_ea', '수량', 'qty', 70, sum),
+    c('ename', '작성자', 'text', 90), c('note', '비고', 'code', 90),
+  ],
+  bm168: [
+    rowno, c('bizname', '매입처명', 'text', 160), c('order_date', '주문일자', 'code', 100), c('fax_date', '확정일자', 'code', 100), ...orderGoods,
+    c('special', '구분', 'code', 60), c('goods_ea', '주문', 'qty', 70), c('instock_ea', '입고', 'qty', 70), c('method', '주문방법', 'code', 100),
+  ],
+} satisfies Record<string, Column[]>;
+
+/** (물류)주문예정현황(2) uBM982: 도서 × 매입처, 지점이 열 */
+export const planByBranchColumns = (branches: { code: string; name: string }[]): Column[] => [
+  rowno, c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 130), c('price', '정가', 'money', 90),
+  c('bizname', '매입처명', 'text', 150),
+  ...branches.filter((b) => b.code !== '200').map((b) => c(`b${b.code}`, b.name, 'qty', 90, sum)),
+  c('ea_sum', '합계', 'qty', 90, sum),
+];
+
+/** 물류관리(985~987, 811, 851~854) */
+const itemHead: Column[] = [c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 130)];
+const qtyMoney: Column[] = [c('ea', '수량', 'qty', 80, sum), c('money', '금액', 'money', 110, sum)];
+const itemTail: Column[] = [c('buydiv', '구분', 'code', 60), c('price', '정가', 'money', 80), c('buy_rate', '(%)', 'code', 60), c('buy_cost', '단가', 'money', 80), ...qtyMoney];
+const byWay = <T>(make: (date: Column) => T) => ({ '1': make(c('put_date', '입고일자', 'code', 100)), '2': make(c('put_date', '출고일자', 'code', 100)) });
+const divColumns = (field: string, header: string): Column[] => [
+  c(`${field}_ea`, '수량', 'qty', 70, { group: header, ...sum }), c(`${field}_money`, '금액', 'money', 100, { group: header, ...sum }),
+];
+const slipNo = [c('intra_no', '전표번호', 'code', 130), c('kind_name', '구분', 'code', 60)];
+export const LOGIS_COLUMNS = {
+  bm986: [rowno, c('bizcode', '코드', 'code', 80), c('bizname', '매입처명', 'text', 180)],
+  asked: [rowno, c('branchname', '의뢰지점', 'text', 100), ...itemHead, c('writer', '저자명', 'text', 110), c('price', '정가', 'money', 90), c('goods_ea', '주문수량', 'qty', 90, sum)],
+  bm987: [rowno, c('bizname', '매입처명', 'text', 170), c('reg_date', '반품일자', 'code', 100), c('money', '반품금액', 'money', 110, sum), c('kind', '구분', 'code', 90)],
+  returnLines: [
+    rowno, ...itemHead, c('writer', '저자명', 'text', 100), c('price', '정가', 'money', 80), c('buy_rate', '(%)', 'code', 60),
+    c('return_cost', '단가', 'money', 80), c('return_ea', '수량', 'qty', 70, sum), c('amount', '반품금액', 'money', 110, sum),
+  ],
+  bm811: [
+    rowno, c('req_date', '의뢰일자', 'code', 100), c('barcode', '바코드', 'code', 130), ...itemHead, c('writer', '저자명', 'text', 110),
+    c('price', '정가', 'money', 80), c('req_ea', '의뢰수량', 'qty', 90, sum), c('state', '구분', 'code', 70),
+  ],
+  bm851: [rowno, c('name', '매입처명', 'text', 180), ...qtyMoney],
+  bm852: [rowno, c('name', '출판사명', 'text', 180), ...qtyMoney],
+  bm854: [rowno, c('name', '도서명', 'text', 240), ...qtyMoney],
+  bm853: byWay((date) => [rowno, date, ...slipNo, ...qtyMoney, c('decided', '확정', 'code', 60)]),
+  slips: byWay((date) => [
+    rowno, date, ...slipNo, ...divColumns('co', '위탁'), ...divColumns('se', '매절'), ...divColumns('ca', '현매'),
+    c('ea', '수량', 'qty', 70, { group: '합계', ...sum }), c('money', '금액', 'money', 110, { group: '합계', ...sum }),
+  ]),
+  intraLines: [rowno, ...itemHead, ...itemTail],
+  slipItems: [rowno, ...itemHead, c('bizname', '매입처명', 'text', 140), ...itemTail],
+  goodsLines: byWay((date) => [rowno, date, ...slipNo, c('bizname', '매입처명', 'text', 140), ...itemTail]),
+};
+
 export const SCREENS = {
+  bm985: { progId: '9805', title: '(물류)주문의뢰현황(1)' },
+  bm986: { progId: '9806', title: '주문의뢰현황(2)' },
+  bm987: { progId: '9807', title: '물류-반품예정현황' },
+  bm811: { progId: '8111', title: '출고의뢰현황' },
+  bm851: { progId: '8501', title: '매입처별 내부업무현황' },
+  bm852: { progId: '8502', title: '출판사별 내부업무현황' },
+  bm853: { progId: '8503', title: '전표별 내부업무현황' },
+  bm854: { progId: '8504', title: '도서별 내부업무현황' },
+  bm981: { progId: '9801', title: '(물류)주문예정현황(1)' },
+  bm982: { progId: '9802', title: '(물류)주문예정현황(2)' },
+  bm983: { progId: '9803', title: '주문현황관리(1)' },
+  bm166: { progId: '1267', title: '주문예정현황' },
+  bm167: { progId: '1268', title: '전송실패현황' },
+  bm168: { progId: '1269', title: '주문현황' },
+  bm531: { progId: '4531', title: '베스트셀러 - 전체' },
+  bm532: { progId: '4532', title: '베스트셀러 - 분류별' },
+  bm533: { progId: '4533', title: '베스트셀러 - 독자' },
+  bm135: { progId: '1009', title: '매입거래처현황' },
+  bm123: { progId: '1023', title: '공지사항' },
   bm951: { progId: '9501', title: '도서별 재고현황' },
   bm952: { progId: '9502', title: '매입처별 재고현황' },
   bm953: { progId: '9503', title: '출판사별 재고현황' },
@@ -1341,6 +1449,12 @@ export const MENU: { category: string; groups: { title: string; screens: ScreenI
       { title: '실적관리', screens: ['bm992', 'bm994', 'bm995', 'bm998', 'bm996', 'bm997'] },
     ],
   },
+  { category: '도서관리', groups: [{ title: '베스트셀러', screens: ['bm531', 'bm532', 'bm533'] }] },
+  { category: '주문관리', groups: [{ title: '주문', screens: ['bm166', 'bm167', 'bm168'] }] },
+  { category: '물류관리(I)', groups: [{ title: '주문예정·현황', screens: ['bm981', 'bm982', 'bm983'] }, { title: '의뢰·반품예정', screens: ['bm985', 'bm986', 'bm987'] }] },
+  { category: '물류관리(II)', groups: [{ title: '내부업무', screens: ['bm811', 'bm851', 'bm852', 'bm853', 'bm854'] }] },
+  { category: '기본관리', groups: [{ title: '거래처', screens: ['bm135'] }] },
+  { category: '공지사항', groups: [{ title: '공지', screens: ['bm123'] }] },
 ];
 /** 권한이 있는 화면만 남긴다. 빈 소묶음과 분류는 뺀다 */
 export function menuFor(allowed: ScreenId[]) {

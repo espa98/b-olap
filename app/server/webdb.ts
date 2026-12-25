@@ -15,7 +15,6 @@ export function openWebDb(path: string, now: () => number = Date.now) {
     create table if not exists session (sid text primary key, emp_no text not null, seen integer not null);
     create table if not exists fail (key text not null, at integer not null);
     create table if not exists audit (at integer not null, emp_no text, event text not null, detail text, ip text);
-    create table if not exists branch_exception (emp_no text not null, branchcode text not null, primary key (emp_no, branchcode));
     -- 감사 로그는 고치거나 지울 수 없다(FR-AUD-02)
     create trigger if not exists audit_no_update before update on audit begin select raise(abort, 'audit is append-only'); end;
     create trigger if not exists audit_no_delete before delete on audit begin select raise(abort, 'audit is append-only'); end;
@@ -56,10 +55,6 @@ export function openWebDb(path: string, now: () => number = Date.now) {
     /** 시험용: 임의의 SQL이 막히는지 확인 */
     run: (sql: string) => db.exec(sql),
 
-    addBranchException: (empNo: string, code: string) =>
-      void db.prepare('insert or ignore into branch_exception values (?, ?)').run(empNo, code),
-    branchExceptions: (empNo: string) =>
-      db.prepare('select branchcode from branch_exception where emp_no = ?').all(empNo).map((r) => String(r.branchcode)),
     close: () => db.close(),
   };
 }

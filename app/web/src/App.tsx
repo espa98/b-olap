@@ -24,6 +24,11 @@ import { Bm757, Bm758, Bm759, Bm761 } from './screens/pay2.tsx';
 import { Bm751, Bm752, Bm760 } from './screens/biz-ledger.tsx';
 import { Bm772, Bm773, Bm774 } from './screens/balance.tsx';
 import { Bm706, Bm709 } from './screens/adjust.tsx';
+import { Bm123, Bm135 } from './screens/basic.tsx';
+import { Bm531, Bm532, Bm533 } from './screens/best.tsx';
+import { Bm166, Bm167, Bm168 } from './screens/order.tsx';
+import { Bm981, Bm982, Bm983 } from './screens/logis.tsx';
+import { Bm811, Bm851, Bm852, Bm853, Bm854, Bm985, Bm986, Bm987 } from './screens/logis2.tsx';
 import { Bm151 } from './screens/Bm151.tsx';
 import { Bm152 } from './screens/Bm152.tsx';
 import { Bm654 } from './screens/Bm654.tsx';
@@ -33,7 +38,7 @@ import { Bm551, Bm560, Bm561, Bm571, Bm573, Bm660 } from './screens/branch.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
 
-const PAGES = { bm713: Bm713, bm7113: Bm7113, bm755: Bm755, bm756: Bm756, bm753: Bm753, bm757: Bm757, bm758: Bm758, bm759: Bm759, bm761: Bm761, bm751: Bm751, bm760: Bm760, bm752: Bm752, bm772: Bm772, bm773: Bm773, bm774: Bm774, bm299: Bm299, bm706: Bm706, bm709: Bm709, bm410: Bm410, bm415: Bm415, bm450: Bm450, bm419: Bm419, bm423: Bm423, bm452: Bm452, bm459: Bm459, bm460: Bm460, bm461: Bm461, bm451: Bm451, bm453: Bm453, bm454: Bm454, bm455: Bm455, bm456: Bm456, bm457: Bm457, bm458: Bm458, bm486: Bm486, bm487: Bm487, bm488: Bm488, bm971: Bm971, bm972: Bm972, bm973: Bm973, bm974: Bm974, bm954: Bm954, bm955: Bm955, bm956: Bm956, bm923: Bm923, bm931: Bm931, bm977: Bm977, bm978: Bm978, bm951: Bm951, bm952: Bm952, bm953: Bm953, bm957: Bm957, bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
+const PAGES = { bm985: Bm985, bm986: Bm986, bm987: Bm987, bm811: Bm811, bm851: Bm851, bm852: Bm852, bm853: Bm853, bm854: Bm854, bm981: Bm981, bm982: Bm982, bm983: Bm983, bm166: Bm166, bm167: Bm167, bm168: Bm168, bm531: Bm531, bm532: Bm532, bm533: Bm533, bm123: Bm123, bm135: Bm135, bm713: Bm713, bm7113: Bm7113, bm755: Bm755, bm756: Bm756, bm753: Bm753, bm757: Bm757, bm758: Bm758, bm759: Bm759, bm761: Bm761, bm751: Bm751, bm760: Bm760, bm752: Bm752, bm772: Bm772, bm773: Bm773, bm774: Bm774, bm299: Bm299, bm706: Bm706, bm709: Bm709, bm410: Bm410, bm415: Bm415, bm450: Bm450, bm419: Bm419, bm423: Bm423, bm452: Bm452, bm459: Bm459, bm460: Bm460, bm461: Bm461, bm451: Bm451, bm453: Bm453, bm454: Bm454, bm455: Bm455, bm456: Bm456, bm457: Bm457, bm458: Bm458, bm486: Bm486, bm487: Bm487, bm488: Bm488, bm971: Bm971, bm972: Bm972, bm973: Bm973, bm974: Bm974, bm954: Bm954, bm955: Bm955, bm956: Bm956, bm923: Bm923, bm931: Bm931, bm977: Bm977, bm978: Bm978, bm951: Bm951, bm952: Bm952, bm953: Bm953, bm957: Bm957, bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
   bm351: Bm351, bm352: Bm352, bm354: Bm354, bm356: Bm356, bm357: Bm357,
   bm253: Bm253, bm258: Bm258, bm291: Bm291, bm295: Bm295,
   bm353: Bm353, bm355: Bm355, bm358: Bm358, bm359: Bm359, bm391: Bm391, bm395: Bm395,
@@ -205,6 +210,12 @@ const ICONS: Record<string, string> = {
   정산관리: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
   예금관리: 'M3 10l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18',
   분석관리: 'M4 20V10M10 20V4M16 20v-7M3 20h18',
+  도서관리: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
+  주문관리: 'M6 4h12v17H6zM9 4V3h6v1M9 10h6M9 14h6M9 18h3',
+  '물류관리(I)': 'M2 6h12v10H2zM14 9h4l3 3v4h-7M6 19h.01M17 19h.01',
+  '물류관리(II)': 'M3 7h11v4H3zM10 13h11v4H10zM17 5l4 4-4 4M7 19l-4-4 4-4',
+  기본관리: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M7 8h2M7 12h2M15 13h2M15 17h2',
+  공지사항: 'M4 10v4h3l8 5V5L7 10zM18 9c1 1 1 5 0 6',
 };
 
 function Icon({ path }: { path?: string }) {

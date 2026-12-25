@@ -1,0 +1,463 @@
+{
+  "unit": "uBM168",
+  "title": "주문현황",
+  "progId": "1269",
+  "size": {
+    "width": 1105,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "",
+      "default": "today"
+    },
+    {
+      "control": "combxOncate1",
+      "type": "select",
+      "label": "",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "",
+      "default": "today"
+    },
+    {
+      "control": "combxOncate2",
+      "type": "select",
+      "label": "",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "chkbxOnCate",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbxPeriod",
+      "type": "check",
+      "label": "",
+      "default": "Checked=True"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxDiv",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "edtFindName",
+      "type": "text",
+      "label": ""
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 36,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 121,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 2,
+          "title": "주문일자",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('order_date').AsString,1,4) + '-' + Copy(FieldByName('order_date').AsString,5,2) + '-' + Copy(FieldByName('order_date').AsString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "확정일자",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('fax_date').AsString,1,4) + '-' + Copy(FieldByName('fax_date').AsString,5,2) + '-' + Copy(FieldByName('fax_date').AsString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "도서명",
+          "width": 369,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 5,
+          "title": "출판사명",
+          "width": 122,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 6,
+          "title": "저자명",
+          "width": 100,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 7,
+          "title": "구분",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'일반'",
+              "when": "FieldByName('special_flag').AsString = '0'"
+            },
+            {
+              "expr": "'특판'",
+              "when": "not (FieldByName('special_flag').AsString = '0')"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "주문",
+          "width": 45,
+          "align": "right",
+          "field": "goods_ea"
+        },
+        {
+          "index": 9,
+          "title": "입고",
+          "width": 45,
+          "align": "right",
+          "field": "instock_ea"
+        },
+        {
+          "index": 10,
+          "title": "주문방법",
+          "width": 64,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "'FaxServer'",
+              "when": "FieldByName('order_flag').AsInteger = 1"
+            },
+            {
+              "expr": "'E-Mail'",
+              "when": "FieldByName('order_flag').AsInteger = 2"
+            },
+            {
+              "expr": "'Fax'",
+              "when": "FieldByName('order_flag').AsInteger = 3"
+            },
+            {
+              "expr": "'Tel'",
+              "when": "FieldByName('order_flag').AsInteger = 4"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 11,
+          "title": "",
+          "width": 34,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 47,
+          "align": "left",
+          "field": "buydiv_flag"
+        },
+        {
+          "index": 13,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "special_flag"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select o.order_date, g.name as goodsname, p.name as pubname, g.writer,   b.name as bizname, o.special_flag, o.buydiv_flag, o.buy_rate, o.goods_ea,   o.fax_date, o.instock_ea, o.order_flag, o.goodscode from orders o, goods g, biz b, pub p, onlinecategory1 o1, onlinecategory2 o2 where o.orderstate_flag = '4'   and o.branchcode = :branchCode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode   and g.pubcode = p.pubcode   and g.book_or_not = o1.oncate_kind   and g.oncate1_code = o1.oncate1_code   and g.book_or_not = o2.oncate_kind   and g.oncate1_code = o2.oncate1_code   and g.oncate2_code = o2.oncate2_code "
+        },
+        {
+          "when": "cmbbxDiv.ItemIndex = 0",
+          "sql": "  and b.name like '%' || :name || '%' "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and cmbbxDiv.ItemIndex = 1",
+          "sql": "  and p.name like '%' || :name || '%' "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and cmbbxDiv.ItemIndex = 2",
+          "sql": "  and (replace(g.name,' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%') "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_OLD, cd_INBOOK, cd_INGOODS",
+          "sql": " and g.goodscode = :goodsCode "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_Name",
+          "sql": " and g.name like '%' || :name || '%' "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_EAN8, cd_UPCA, cd_EAN13G, cd_EAN13B, cd_ISBN",
+          "sql": " and g.barcode = :goodsCode "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_MBOOKS",
+          "sql": "  and g.barcode = :goodsCode "
+        },
+        {
+          "when": "chkbxPeriod.Checked",
+          "sql": "  and o.order_date between :fromDate and :toDate "
+        },
+        {
+          "when": "chkbxOnCate.Checked",
+          "sql": "  and g.book_or_not = :kind   and g.oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex "
+        },
+        {
+          "when": "chkbxOnCate.Checked and combxOncate2.ItemIndex <> 0",
+          "sql": "  and g.oncate2_code = :intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex "
+        },
+        {
+          "sql": "order by bizname, goodsname, order_date, pubname, o.special_flag, o.buydiv_flag "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "name",
+          "source": "StringReplace(edtFindName.Text, '''', '''''', [rfReplaceAll])"
+        },
+        {
+          "name": "trimMaskString1",
+          "source": "TrimMaskString1"
+        },
+        {
+          "name": "trimMaskString2",
+          "source": "TrimMaskString2"
+        },
+        {
+          "name": "goodsCode",
+          "source": "xGoodsCode"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate2.Items.Objects[combxOncate2.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select o.order_date, g.name as goodsname, p.name as pubname, g.writer,   b.name as bizname, o.special_flag, o.buydiv_flag, o.buy_rate, o.goods_ea,   o.fax_date, o.instock_ea, o.order_flag, o.goodscode from orders o, goods g, biz b, pub p, onlinecategory1 o1, onlinecategory2 o2 where o.orderstate_flag = '4'   and o.branchcode = :branchCode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode   and g.pubcode = p.pubcode   and g.book_or_not = o1.oncate_kind   and g.oncate1_code = o1.oncate1_code   and g.book_or_not = o2.oncate_kind   and g.oncate1_code = o2.oncate1_code   and g.oncate2_code = o2.oncate2_code "
+        },
+        {
+          "when": "cmbbxDiv.ItemIndex = 0",
+          "sql": "  and b.name like '%' || :name || '%' "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and cmbbxDiv.ItemIndex = 1",
+          "sql": "  and p.name like '%' || :name || '%' "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and cmbbxDiv.ItemIndex = 2",
+          "sql": "  and (replace(g.name,' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%') "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_OLD, cd_INBOOK, cd_INGOODS",
+          "sql": " and g.goodscode = :goodsCode "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_Name",
+          "sql": " and g.name like '%' || :name || '%' "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_EAN8, cd_UPCA, cd_EAN13G, cd_EAN13B, cd_ISBN",
+          "sql": " and g.barcode = :goodsCode "
+        },
+        {
+          "when": "not (cmbbxDiv.ItemIndex = 0) and not (cmbbxDiv.ItemIndex = 1) and not (cmbbxDiv.ItemIndex = 2) and cmbbxDiv.ItemIndex = 3 and CodeFlag = cd_MBOOKS",
+          "sql": "  and g.barcode = :goodsCode "
+        },
+        {
+          "when": "chkbxPeriod.Checked",
+          "sql": "  and o.order_date between :fromDate and :toDate "
+        },
+        {
+          "when": "chkbxOnCate.Checked",
+          "sql": "  and g.book_or_not = :kind   and g.oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex "
+        },
+        {
+          "when": "chkbxOnCate.Checked and combxOncate2.ItemIndex <> 0",
+          "sql": "  and g.oncate2_code = :intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex "
+        },
+        {
+          "sql": "order by bizname, goodsname, order_date, pubname, o.special_flag, o.buydiv_flag "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "goods",
+        "onlinecategory1",
+        "onlinecategory2",
+        "orders",
+        "pub"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "OncateChange1",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = :kind order by oncate1_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = :kind order by oncate1_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory1"
+      ],
+      "lookupFor": "combxOncate1"
+    },
+    {
+      "id": "q3",
+      "procedure": "OncateChange2",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "IntToStr(Integer(cmbbxKind.Items.Objects[cmbbxKind.ItemIndex]))"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색\r\n(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "frxReport168"
+    ],
+    "reportFile": "Report/bm168.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

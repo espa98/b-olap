@@ -1,0 +1,538 @@
+{
+  "unit": "uBM611",
+  "title": "회원현황",
+  "progId": "1253",
+  "size": {
+    "width": 1013,
+    "height": 683
+  },
+  "conditions": [
+    {
+      "control": "cmbbx_sex",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "cmbbx_age",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "cmbbx_etc1",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "cmbbx_etc2",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "chkbx_sex",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbx_point",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbx_age",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbx_sale",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbx_etc",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "cmbbxSelectKind1",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "cmbbxSelectKind2",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "cmbbxSelectKind3",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "",
+      "default": "Date=StrToDate(FormatDateTime('yyyy-mm',Now()) + '-01')"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 40,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "성명",
+          "width": 99,
+          "align": "left",
+          "field": "name"
+        },
+        {
+          "index": 2,
+          "title": "회원번호",
+          "width": 89,
+          "align": "center",
+          "field": "mem_no"
+        },
+        {
+          "index": 3,
+          "title": "등록일자",
+          "width": 80,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('reg_date').AsString,1,4) + '-' + Copy(FieldByName('reg_date').AsString,5,2) + '-' + Copy(FieldByName('reg_date').AsString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "구분",
+          "width": 75,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'플래티넘'",
+              "when": "FieldByName('div').AsString = '2'"
+            },
+            {
+              "expr": "'프라임'",
+              "when": "not (FieldByName('div').AsString = '2') and FieldByName('div').AsString = '1'"
+            },
+            {
+              "expr": "'일반'",
+              "when": "not (FieldByName('div').AsString = '2') and not (FieldByName('div').AsString = '1')"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "전화번호",
+          "width": 95,
+          "align": "left",
+          "field": "tel"
+        },
+        {
+          "index": 6,
+          "title": "모바일",
+          "width": 95,
+          "align": "left",
+          "field": "hp"
+        },
+        {
+          "index": 7,
+          "title": "주소",
+          "width": 303,
+          "align": "left",
+          "field": "office_addr",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('addr').AsString,2,Length(Trim(FieldByName('addr').AsString))-1)",
+              "when": "Length(FieldByName('addr').AsString) <> 0 and Copy(FieldByName('addr').AsString,1,1) = '='"
+            },
+            {
+              "expr": "Copy(FieldByName('office_addr').AsString,2,Length(Trim(FieldByName('office_addr').AsString))-1)",
+              "when": "not (Length(FieldByName('addr').AsString) <> 0) and Copy(FieldByName('office_addr').AsString,1,1) = '='"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "가입지점",
+          "width": 131,
+          "align": "left",
+          "field": "branchname"
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdSummary",
+      "heading": "전체회원현황",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 67,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "지점명",
+          "width": 245,
+          "align": "left",
+          "field": "nickname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "플래티넘",
+          "width": 151,
+          "align": "left",
+          "field": "div2_count",
+          "footer": [
+            {
+              "expr": "ColumnSum(2,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "프라임",
+          "width": 143,
+          "align": "left",
+          "field": "div1_count",
+          "footer": [
+            {
+              "expr": "ColumnSum(3,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "일반",
+          "width": 148,
+          "align": "left",
+          "field": "div0_count",
+          "footer": [
+            {
+              "expr": "ColumnSum(4,1,RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "회원계",
+          "width": 253,
+          "align": "left",
+          "field": "t_count",
+          "footer": [
+            {
+              "expr": "ColumnSum(5,1,RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select m.branchcode, b.nickname,   count(m.mem_no) as t_count,   count(decode(m.div,'2',m.mem_no)) as div2_count,   count(decode(m.div,'1',m.mem_no)) as div1_count,   count(decode(m.div,'0',m.mem_no)) as div0_count from membermanage m, branch b where m.branchcode = b.branchcode group by m.branchcode, b.nickname order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select m.branchcode, b.nickname,   count(m.mem_no) as t_count,   count(case when m.div = '2' then m.mem_no end) as div2_count,   count(case when m.div = '1' then m.mem_no end) as div1_count,   count(case when m.div = '0' then m.mem_no end) as div0_count from membermanage m, branch b where m.branchcode = b.branchcode group by m.branchcode, b.nickname order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch",
+        "membermanage"
+      ],
+      "grid": "grdSummary"
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select m.name, m.mem_no, m.reg_date, m.div, m.tel, m.hp,   m.addr, m.office_addr, m.branchcode, b.nickname as branchname from membermanage m, branch b,     (select mem_no, sum(lay) sum_lay      from accumulation      group by mem_no) a where m.branchcode = b.branchcode ",
+          "when": "chkbx_sale.Checked = True"
+        },
+        {
+          "when": "not (chkbx_sale.Checked = True)",
+          "sql": "select m.name, m.mem_no, m.reg_date, m.div, m.tel, m.hp,   m.addr, m.office_addr, m.branchcode, b.nickname as branchname from membermanage m, branch b where m.branchcode = b.branchcode "
+        },
+        {
+          "when": "cmbbxSelectKind1.ItemIndex = 0",
+          "sql": "  and m.div in ('0','1') "
+        },
+        {
+          "when": "cmbbxSelectKind1.ItemIndex = 1",
+          "sql": "  and m.div = '1' "
+        },
+        {
+          "when": "cmbbxSelectKind1.ItemIndex = 2",
+          "sql": "  and m.div = '0' "
+        },
+        {
+          "when": "cmbbxSelectKind2.ItemIndex <> 0",
+          "sql": "  and m.branchcode = :selectKind2 "
+        },
+        {
+          "when": "cmbbxSelectKind3.ItemIndex = 1",
+          "sql": "  and m.reg_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxSelectKind3.ItemIndex = 3",
+          "sql": "  and m.u_date between :fromDate and :toDate "
+        },
+        {
+          "when": "chkbx_sex.Checked = True",
+          "sql": "  and m.gender = :_sex "
+        },
+        {
+          "when": "chkbx_age.Checked = True",
+          "sql": "  and substr(m.birth,1,4) between :toBirth and :frBirth "
+        },
+        {
+          "when": "chkbx_sale.Checked = True",
+          "sql": "  and m.mem_no = a.mem_no   and a.sum_lay >= :floatToStr_curedt_sale_Value "
+        },
+        {
+          "when": "chkbx_point.Checked = True",
+          "sql": "  and m.point >= :floatToStr_curedt_point_Value "
+        },
+        {
+          "when": "chkbx_etc.Checked = True and cmbbx_etc1.ItemIndex = 0",
+          "sql": " and m.job = :_etc2 "
+        },
+        {
+          "when": "chkbx_etc.Checked = True and cmbbx_etc1.ItemIndex = 1",
+          "sql": " and substr(m.hobby,:_etc2,1) = '1' "
+        },
+        {
+          "when": "chkbx_etc.Checked = True and cmbbx_etc1.ItemIndex = 2",
+          "sql": " and substr(m.favor,:_etc2,1) = '1' "
+        },
+        {
+          "sql": "order by m.name "
+        }
+      ],
+      "params": [
+        {
+          "name": "selectKind2",
+          "source": "IntToStr(Integer(cmbbxSelectKind2.Items.Objects[cmbbxSelectKind2.ItemIndex]))"
+        },
+        {
+          "name": "fromDate",
+          "source": "FromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "ToDate"
+        },
+        {
+          "name": "_sex",
+          "source": "IntToStr(cmbbx_sex.ItemIndex)"
+        },
+        {
+          "name": "toBirth",
+          "source": "ToBirth"
+        },
+        {
+          "name": "frBirth",
+          "source": "FrBirth"
+        },
+        {
+          "name": "floatToStr_curedt_sale_Value",
+          "source": "FloatToStr(curedt_sale.Value)"
+        },
+        {
+          "name": "floatToStr_curedt_point_Value",
+          "source": "FloatToStr(curedt_point.Value)"
+        },
+        {
+          "name": "_etc2",
+          "source": "IntToStr(cmbbx_etc2.ItemIndex+1)"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "chkbx_sale.Checked = True",
+          "sql": "select m.name, m.mem_no, m.reg_date, m.div, m.tel, m.hp,   m.addr, m.office_addr, m.branchcode, b.nickname as branchname from membermanage m, branch b,     (select mem_no, sum(lay) sum_lay      from accumulation      group by mem_no) a where m.branchcode = b.branchcode "
+        },
+        {
+          "when": "not (chkbx_sale.Checked = True)",
+          "sql": "select m.name, m.mem_no, m.reg_date, m.div, m.tel, m.hp,   m.addr, m.office_addr, m.branchcode, b.nickname as branchname from membermanage m, branch b where m.branchcode = b.branchcode "
+        },
+        {
+          "when": "cmbbxSelectKind1.ItemIndex = 0",
+          "sql": "  and m.div in ('0','1') "
+        },
+        {
+          "when": "cmbbxSelectKind1.ItemIndex = 1",
+          "sql": "  and m.div = '1' "
+        },
+        {
+          "when": "cmbbxSelectKind1.ItemIndex = 2",
+          "sql": "  and m.div = '0' "
+        },
+        {
+          "when": "cmbbxSelectKind2.ItemIndex <> 0",
+          "sql": "  and m.branchcode = :selectKind2 "
+        },
+        {
+          "when": "cmbbxSelectKind3.ItemIndex = 1",
+          "sql": "  and m.reg_date between :fromDate and :toDate "
+        },
+        {
+          "when": "cmbbxSelectKind3.ItemIndex = 3",
+          "sql": "  and m.u_date between :fromDate and :toDate "
+        },
+        {
+          "when": "chkbx_sex.Checked = True",
+          "sql": "  and m.gender = :_sex "
+        },
+        {
+          "when": "chkbx_age.Checked = True",
+          "sql": "  and substr(m.birth,1,4) between :toBirth and :frBirth "
+        },
+        {
+          "when": "chkbx_sale.Checked = True",
+          "sql": "  and m.mem_no = a.mem_no   and a.sum_lay >= :floatToStr_curedt_sale_Value "
+        },
+        {
+          "when": "chkbx_point.Checked = True",
+          "sql": "  and m.point >= :floatToStr_curedt_point_Value "
+        },
+        {
+          "when": "chkbx_etc.Checked = True and cmbbx_etc1.ItemIndex = 0",
+          "sql": " and m.job = :_etc2 "
+        },
+        {
+          "when": "chkbx_etc.Checked = True and cmbbx_etc1.ItemIndex = 1",
+          "sql": " and substr(m.hobby,:_etc2,1) = '1' "
+        },
+        {
+          "when": "chkbx_etc.Checked = True and cmbbx_etc1.ItemIndex = 2",
+          "sql": " and substr(m.favor,:_etc2,1) = '1' "
+        },
+        {
+          "sql": "order by m.name "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "accumulation",
+        "branch",
+        "membermanage"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbx_etc2"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report611"
+    ],
+    "reportFile": "Report/bm611.fr3"
+  },
+  "warnings": []
+}

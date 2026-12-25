@@ -60,7 +60,7 @@ test('초기 적재: 기준일(전날)까지만 받고, 모든 화면 조회가 
 
   // FR-VAL-02: 같은 조건에서 업무 DB 결과와 DuckDB 결과 비교
   const webdb = openWebDb(':memory:');
-  const user = await loadUser(source, webdb, 'S0001');
+  const user = await loadUser(source, 'S0001');
   const period = { from: d(-90), to: d(-1) };
   const [first] = await REPORTS.bm151.run(source, user, { ...period, branch: '201', bizName: '' });
   const [pub] = await REPORTS['bm151/pubs'].run(source, user, { ...period, branch: '201', bizCode: first.bizcode });

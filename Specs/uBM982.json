@@ -1,0 +1,205 @@
+{
+  "unit": "uBM982",
+  "title": "(물류)주문예정현황(2)",
+  "progId": "9802",
+  "size": {
+    "width": 1104,
+    "height": 575
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranchKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "주문일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "주문일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 37,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 226,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 100,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "정가",
+          "width": 55,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 4,
+          "title": "매입처명",
+          "width": 100,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 5,
+          "title": "종로점",
+          "width": 60,
+          "align": "right",
+          "field": "ea201"
+        },
+        {
+          "index": 6,
+          "title": "울산점",
+          "width": 60,
+          "align": "right",
+          "field": "ea202"
+        },
+        {
+          "index": 7,
+          "title": "청라점",
+          "width": 60,
+          "align": "right",
+          "field": "ea203"
+        },
+        {
+          "index": 8,
+          "title": "용인점",
+          "width": 60,
+          "align": "right",
+          "field": "ea206"
+        },
+        {
+          "index": 9,
+          "title": "울산신천점",
+          "width": 67,
+          "align": "right",
+          "field": "ea208"
+        },
+        {
+          "index": 10,
+          "title": "명지대점",
+          "width": 67,
+          "align": "right",
+          "field": "ea210"
+        },
+        {
+          "index": 11,
+          "title": "상명대점",
+          "width": 64,
+          "align": "right",
+          "field": "ea_sum"
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 15,
+          "title": "",
+          "width": 105,
+          "align": "left",
+          "field": "goodscode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.name as goodsname, g.goodscode, p.name as pubname, b.name as bizname, g.price,   nvl(sum(ea201),0) as ea201, nvl(sum(ea202),0) as ea202, nvl(sum(ea203),0) as ea203,   nvl(sum(ea206),0) as ea206, nvl(sum(ea208),0) as ea208, nvl(sum(ea210),0) as ea210,   nvl(sum(ea201+ea202+ea203+ea206+ea208+ea210),0) as ea_sum from (select branchcode, bizcode, goodscode,         goods_ea as ea201, 0 as ea202, 0 as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '201'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, goods_ea as ea202, 0 as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '202'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, goods_ea as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '206'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, 0 as ea206, goods_ea as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '208'         and order_date between :fromDate and :toDate      ) o, goods g, pub p, biz b where g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode group by g.name, g.goodscode, p.name, b.name, g.price order by goodsname, pubname ",
+          "when": "cmbbxBranchKind.ItemIndex = 0"
+        },
+        {
+          "when": "not (cmbbxBranchKind.ItemIndex = 0)",
+          "sql": "select g.name as goodsname, g.goodscode, p.name as pubname, b.name as bizname, g.price,   nvl(sum(ea201),0) as ea201, nvl(sum(ea202),0) as ea202, nvl(sum(ea203),0) as ea203,   nvl(sum(ea206),0) as ea206, nvl(sum(ea208),0) as ea208, nvl(sum(ea210),0) as ea210,   nvl(sum(ea201+ea202+ea203+ea206+ea208+ea210),0) as ea_sum from (select branchcode, bizcode, goodscode,         0 as ea201, goods_ea as ea202, 0 as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '205'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, goods_ea as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '203'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, goods_ea as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '207'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, 0 as ea206, goods_ea as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '209'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, 0 as ea206, 0 as ea208, goods_ea as ea210       from orders       where orderstate_flag = '1'         and branchcode = '210'         and order_date between :fromDate and :toDate      ) o, goods g, pub p, biz b where g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode group by g.name, g.goodscode, p.name, b.name, g.price order by goodsname, pubname "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "cmbbxBranchKind.ItemIndex = 0",
+          "sql": "select g.name as goodsname, g.goodscode, p.name as pubname, b.name as bizname, g.price,   coalesce(sum(ea201),0) as ea201, coalesce(sum(ea202),0) as ea202, coalesce(sum(ea203),0) as ea203,   coalesce(sum(ea206),0) as ea206, coalesce(sum(ea208),0) as ea208, coalesce(sum(ea210),0) as ea210,   coalesce(sum(ea201+ea202+ea203+ea206+ea208+ea210),0) as ea_sum from (select branchcode, bizcode, goodscode,         goods_ea as ea201, 0 as ea202, 0 as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '201'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, goods_ea as ea202, 0 as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '202'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, goods_ea as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '206'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, 0 as ea206, goods_ea as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '208'         and order_date between :fromDate and :toDate      ) o, goods g, pub p, biz b where g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode group by g.name, g.goodscode, p.name, b.name, g.price order by goodsname, pubname "
+        },
+        {
+          "when": "not (cmbbxBranchKind.ItemIndex = 0)",
+          "sql": "select g.name as goodsname, g.goodscode, p.name as pubname, b.name as bizname, g.price,   coalesce(sum(ea201),0) as ea201, coalesce(sum(ea202),0) as ea202, coalesce(sum(ea203),0) as ea203,   coalesce(sum(ea206),0) as ea206, coalesce(sum(ea208),0) as ea208, coalesce(sum(ea210),0) as ea210,   coalesce(sum(ea201+ea202+ea203+ea206+ea208+ea210),0) as ea_sum from (select branchcode, bizcode, goodscode,         0 as ea201, goods_ea as ea202, 0 as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '205'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, goods_ea as ea203, 0 as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '203'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, goods_ea as ea206, 0 as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '207'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, 0 as ea206, goods_ea as ea208, 0 as ea210       from orders       where orderstate_flag = '1'         and branchcode = '209'         and order_date between :fromDate and :toDate      union all       select branchcode, bizcode, goodscode,         0 as ea201, 0 as ea202, 0 as ea203, 0 as ea206, 0 as ea208, goods_ea as ea210       from orders       where orderstate_flag = '1'         and branchcode = '210'         and order_date between :fromDate and :toDate      ) o, goods g, pub p, biz b where g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode group by g.name, g.goodscode, p.name, b.name, g.price order by goodsname, pubname "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "goods",
+        "orders",
+        "pub"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": true,
+    "reportComponents": [
+      "Report982"
+    ],
+    "reportFile": "Report/bm982.fr3"
+  },
+  "warnings": []
+}

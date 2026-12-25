@@ -1,0 +1,288 @@
+{
+  "unit": "uBM146",
+  "title": "도서검색(ii)",
+  "progId": "1202",
+  "size": {
+    "width": 1426,
+    "height": 784
+  },
+  "conditions": [
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": ""
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": ""
+    },
+    {
+      "control": "combxOncate1",
+      "type": "select",
+      "label": ""
+    },
+    {
+      "control": "combxOncate2",
+      "type": "select",
+      "label": ""
+    },
+    {
+      "control": "rdKind1",
+      "type": "radio",
+      "label": ""
+    },
+    {
+      "control": "chkbxPubDate",
+      "type": "check",
+      "label": ""
+    },
+    {
+      "control": "rdKind2",
+      "type": "radio",
+      "label": "도서"
+    },
+    {
+      "control": "rdKind3",
+      "type": "radio",
+      "label": "음반"
+    },
+    {
+      "control": "rdKind4",
+      "type": "radio",
+      "label": "문구"
+    },
+    {
+      "control": "chkbxOnCate",
+      "type": "check",
+      "label": ""
+    },
+    {
+      "control": "edtFindText",
+      "type": "text",
+      "label": ""
+    },
+    {
+      "control": "ComboBox1",
+      "type": "select",
+      "label": ""
+    },
+    {
+      "control": "chkbxStockZero",
+      "type": "check",
+      "label": ""
+    },
+    {
+      "control": "chkbxSoldoutFlag",
+      "type": "check",
+      "label": ""
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 46,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "바코드",
+          "width": 112,
+          "align": "center",
+          "field": "barcode"
+        },
+        {
+          "index": 2,
+          "title": "도서명",
+          "width": 384,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'도서종수 : ' + Add_Comma(IntTostr(RecordCount)) + ' 종'"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "출판사명",
+          "width": 143,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 4,
+          "title": "저자",
+          "width": 97,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 5,
+          "title": "정가",
+          "width": 89,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 6,
+          "title": "판매가",
+          "width": 89,
+          "align": "right",
+          "field": "sale_price"
+        },
+        {
+          "index": 7,
+          "title": "재고",
+          "width": 70,
+          "align": "right",
+          "field": "stock_ea"
+        },
+        {
+          "index": 8,
+          "title": "상세",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 31,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 32,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "pubcode"
+        },
+        {
+          "index": 33,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "soldout_flag"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price,   g.pubcode, p.name as pubname, g.book_or_not, g.soldout_flag,   nvl(s.stock_ea, 0) as stock_ea, nvl(gr.sale_price, 0) as sale_price from goods g, pub p,  (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea   from stock   where branchcode = :mainForm_UserBranchCode   group by goodscode) s,  (select goodscode, wcost_or_rprice as sale_price from goodsrate where branchcode = :mainForm_UserBranchCode) gr where g.use_flag = 'Y'   and g.pubcode = p.pubcode   and g.goodscode = s.goodscode(+)   and g.goodscode = gr.goodscode(+)   and (replace(upper(g.name),' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%')   and g.book_or_not = :goodsKind "
+        },
+        {
+          "sql": "order by goodsname, pubname, writer, price desc "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "trimMaskString1",
+          "source": "TrimMaskString1"
+        },
+        {
+          "name": "trimMaskString2",
+          "source": "TrimMaskString2"
+        },
+        {
+          "name": "goodsKind",
+          "source": "xGoodsKind"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price,   g.pubcode, p.name as pubname, g.book_or_not, g.soldout_flag,   coalesce(s.stock_ea, 0) as stock_ea, coalesce(gr.sale_price, 0) as sale_price from goods g, pub p,  (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea   from stock   where branchcode = :mainForm_UserBranchCode   group by goodscode) s,  (select goodscode, wcost_or_rprice as sale_price from goodsrate where branchcode = :mainForm_UserBranchCode) gr where g.use_flag = 'Y'   and g.pubcode = p.pubcode   and g.goodscode = s.goodscode(+)   and g.goodscode = gr.goodscode(+)   and (replace(upper(g.name),' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%')   and g.book_or_not = :goodsKind "
+        },
+        {
+          "sql": "order by goodsname, pubname, writer, price desc "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "goods",
+        "goodsrate",
+        "pub",
+        "stock"
+      ],
+      "grid": "grdMain"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "mnuGoodsOrder.OnClick",
+      "action": "popup",
+      "target": "uBM161",
+      "args": {}
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색\r\n(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "검색취소\r\n   (F7)",
+      "handler": "btnClearClick"
+    },
+    {
+      "caption": ""
+    },
+    {
+      "caption": ""
+    },
+    {
+      "caption": ""
+    },
+    {
+      "caption": ""
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelSaveClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

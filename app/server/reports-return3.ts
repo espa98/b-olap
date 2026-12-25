@@ -23,11 +23,11 @@ function slipCond(p: { returnNo: string; basis: '0' | '1' }) {
 }
 
 /** 반품서의 머리 정보: 매입처 연락처·운송사(로그인한 사람의 지점 기준)와 보내는 지점(원본: 매입처의 주문 지점) */
-async function slipHead(source: Parameters<Report['run']>[0], user: User, p: { branch: string; buyNo: string }): Promise<Row[]> {
+export async function slipHead(source: Parameters<Report['run']>[0], user: User, p: { branch: string; buyNo: string }, decided = '1'): Promise<Row[]> {
   const [slip] = await source.query(
     `select r.bizcode, ${bizName} as bizname, r.reg_date, r.return_no from return r ${bizJoin}
-     where r.branchcode = :branchCode and r.return_no = :buyNo and r.decision_flag = '1'`,
-    { branchCode: p.branch, buyNo: p.buyNo });
+     where r.branchcode = :branchCode and r.return_no = :buyNo and r.decision_flag = :decided`,
+    { branchCode: p.branch, buyNo: p.buyNo, decided });
   if (!slip) return [];
   const [detail] = await source.query(
     'select tel1, fax, transback, order_branch from bizde where branchcode = :branchCode and bizcode = :bizCode',

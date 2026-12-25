@@ -1,0 +1,525 @@
+{
+  "unit": "uBM854",
+  "title": "도서별 내부업무현황",
+  "progId": "8504",
+  "size": {
+    "width": 1144,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "rbKind1",
+      "type": "radio",
+      "label": "",
+      "default": "Checked=True"
+    },
+    {
+      "control": "rbKind2",
+      "type": "radio",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "cmbbxFromBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxToBranch",
+      "type": "select",
+      "label": "->",
+      "default": "ItemIndex=0",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "edtFindGoodsName",
+      "type": "text",
+      "label": ""
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "상세목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 31,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "입고일자",
+          "width": 80,
+          "align": "center",
+          "field": "put_date",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "전표번호",
+          "width": 90,
+          "align": "center",
+          "field": "intra_no"
+        },
+        {
+          "index": 3,
+          "title": "구분",
+          "width": 50,
+          "align": "center",
+          "field": "kind"
+        },
+        {
+          "index": 4,
+          "title": "매입처명",
+          "width": 113,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 5,
+          "title": "구분",
+          "width": 39,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'위탁'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 1"
+            },
+            {
+              "expr": "'매절'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 2"
+            },
+            {
+              "expr": "'현매'",
+              "when": "FieldByName('buydiv_flag').Asinteger = 3"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "정가",
+          "width": 60,
+          "align": "right",
+          "field": "goods_price"
+        },
+        {
+          "index": 7,
+          "title": "(%)",
+          "width": 38,
+          "align": "center",
+          "field": "buy_rate"
+        },
+        {
+          "index": 8,
+          "title": "단가",
+          "width": 62,
+          "align": "right",
+          "field": "buy_cost"
+        },
+        {
+          "index": 9,
+          "title": "수량",
+          "width": 47,
+          "align": "right",
+          "field": "intra_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(9, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "금액",
+          "width": 95,
+          "align": "right",
+          "field": "buy_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(10,1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 33,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 219,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "수량",
+          "width": 68,
+          "align": "right",
+          "field": "intra_ea",
+          "footer": [
+            {
+              "expr": "ColumnSum(2, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "금액",
+          "width": 100,
+          "align": "right",
+          "field": "intra_money",
+          "footer": [
+            {
+              "expr": "ColumnSum(3, 1, RowCount-2)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 4,
+          "title": "",
+          "width": 60,
+          "align": "left",
+          "field": "goodscode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select i.goodscode, g.name as goodsname,   nvl(sum(i.intra_ea), 0) as intra_ea,   nvl(sum(i.buy_money), 0) as intra_money from (select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date,         i.intra_no, id.goodscode, id.intra_ea, id.buy_money       from intrade i, intradede id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1'      union all       select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date,         i.intra_no, id.goodscode, id.intra_ea, id.buy_money       from intrade2 i, intradede2 id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1') i, goods g where i.goodscode = g.goodscode   and g.name like '%' || :goodsName || '%' "
+        },
+        {
+          "when": "(rbKind1.Checked)",
+          "sql": "  and i.putin_date between :fromDate and :toDate   and i.f_branchcode = :toBranch   and i.t_branchcode = :fromBranch "
+        },
+        {
+          "when": "not ((rbKind1.Checked)) and (rbKind2.Checked)",
+          "sql": "  and i.putout_date between :fromDate and :toDate   and i.f_branchcode = :fromBranch   and i.t_branchcode = :toBranch "
+        },
+        {
+          "sql": "group by i.goodscode, g.name order by goodsname "
+        }
+      ],
+      "params": [
+        {
+          "name": "goodsName",
+          "source": "StringReplace(edtFindGoodsName.Text,'''','''''',[rfReplaceAll])"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "toBranch",
+          "source": "IntToStr(Integer(cmbbxToBranch.Items.Objects[cmbbxToBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromBranch",
+          "source": "IntToStr(Integer(cmbbxFromBranch.Items.Objects[cmbbxFromBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select i.goodscode, g.name as goodsname,   coalesce(sum(i.intra_ea), 0) as intra_ea,   coalesce(sum(i.buy_money), 0) as intra_money from (select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date,         i.intra_no, id.goodscode, id.intra_ea, id.buy_money       from intrade i, intradede id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1'      union all       select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date,         i.intra_no, id.goodscode, id.intra_ea, id.buy_money       from intrade2 i, intradede2 id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1') i, goods g where i.goodscode = g.goodscode   and g.name like '%' || :goodsName || '%' "
+        },
+        {
+          "when": "(rbKind1.Checked)",
+          "sql": "  and i.putin_date between :fromDate and :toDate   and i.f_branchcode = :toBranch   and i.t_branchcode = :fromBranch "
+        },
+        {
+          "when": "not ((rbKind1.Checked)) and (rbKind2.Checked)",
+          "sql": "  and i.putout_date between :fromDate and :toDate   and i.f_branchcode = :fromBranch   and i.t_branchcode = :toBranch "
+        },
+        {
+          "sql": "group by i.goodscode, g.name order by goodsname "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "intrade",
+        "intrade2",
+        "intradede",
+        "intradede2"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "cmbbxFromBranchChange",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode <> :fromBranch order by branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromBranch",
+          "source": "IntToStr(Integer(cmbbxFromBranch.Items.Objects[cmbbxFromBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode <> :fromBranch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxToBranch"
+    },
+    {
+      "id": "q3",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxFromBranch"
+    },
+    {
+      "id": "q4",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode <> :mainForm_UserBranchCode order by branchcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode <> :mainForm_UserBranchCode order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxToBranch"
+    },
+    {
+      "id": "q5",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.name as goodsname, p.name as pubname, g.price from goods g, pub p where g.pubcode = p.pubcode   and g.goodscode = :goodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[4, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.name as goodsname, p.name as pubname, g.price from goods g, pub p where g.pubcode = p.pubcode   and g.goodscode = :goodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "pub"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q6",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select i.putin_date as put_date, i.intra_no, b.name as bizname, ",
+          "when": "(rbKind1.Checked)"
+        },
+        {
+          "when": "not ((rbKind1.Checked)) and (rbKind2.Checked)",
+          "sql": "select i.putout_date as put_date, i.intra_no, b.name as bizname, "
+        },
+        {
+          "sql": "  i.kind, i.buydiv_flag, i.intra_ea, i.buy_money, i.buy_cost, i.buy_rate, i.goods_price from (select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date, i.intra_no,         id.goodscode, id.bizcode, id.buydiv_flag, id.intra_ea, id.buy_money,         id.buy_cost, id.buy_rate, id.goods_price, '1' as kind       from intrade i, intradede id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1'      union all       select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date, i.intra_no,         id.goodscode, id.bizcode, id.buydiv_flag, id.intra_ea, id.buy_money,         id.buy_cost, id.buy_rate, id.goods_price, '2' as kind       from intrade2 i, intradede2 id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1') i, biz b where i.bizcode = b.bizcode   and i.goodscode = :goodscode "
+        },
+        {
+          "when": "(rbKind1.Checked)",
+          "sql": "  and i.putin_date between :fromDate and :toDate   and i.f_branchcode = :toBranch   and i.t_branchcode = :fromBranch "
+        },
+        {
+          "when": "not ((rbKind1.Checked)) and (rbKind2.Checked)",
+          "sql": "  and i.putout_date between :fromDate and :toDate   and i.f_branchcode = :fromBranch   and i.t_branchcode = :toBranch "
+        },
+        {
+          "sql": "order by put_date, i.intra_no, i.kind "
+        }
+      ],
+      "params": [
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[4, iRow]"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "toBranch",
+          "source": "IntToStr(Integer(cmbbxToBranch.Items.Objects[cmbbxToBranch.ItemIndex]))"
+        },
+        {
+          "name": "fromBranch",
+          "source": "IntToStr(Integer(cmbbxFromBranch.Items.Objects[cmbbxFromBranch.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "when": "(rbKind1.Checked)",
+          "sql": "select i.putin_date as put_date, i.intra_no, b.name as bizname, "
+        },
+        {
+          "when": "not ((rbKind1.Checked)) and (rbKind2.Checked)",
+          "sql": "select i.putout_date as put_date, i.intra_no, b.name as bizname, "
+        },
+        {
+          "sql": "  i.kind, i.buydiv_flag, i.intra_ea, i.buy_money, i.buy_cost, i.buy_rate, i.goods_price from (select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date, i.intra_no,         id.goodscode, id.bizcode, id.buydiv_flag, id.intra_ea, id.buy_money,         id.buy_cost, id.buy_rate, id.goods_price, '1' as kind       from intrade i, intradede id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1'      union all       select i.t_branchcode, i.f_branchcode, i.putin_date, i.putout_date, i.intra_no,         id.goodscode, id.bizcode, id.buydiv_flag, id.intra_ea, id.buy_money,         id.buy_cost, id.buy_rate, id.goods_price, '2' as kind       from intrade2 i, intradede2 id       where i.intra_no = id.intra_no         and i.flow_flag = '4'         and i.did_print = '1') i, biz b where i.bizcode = b.bizcode   and i.goodscode = :goodscode "
+        },
+        {
+          "when": "(rbKind1.Checked)",
+          "sql": "  and i.putin_date between :fromDate and :toDate   and i.f_branchcode = :toBranch   and i.t_branchcode = :fromBranch "
+        },
+        {
+          "when": "not ((rbKind1.Checked)) and (rbKind2.Checked)",
+          "sql": "  and i.putout_date between :fromDate and :toDate   and i.f_branchcode = :fromBranch   and i.t_branchcode = :toBranch "
+        },
+        {
+          "sql": "order by put_date, i.intra_no, i.kind "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "intrade",
+        "intrade2",
+        "intradede",
+        "intradede2"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q6 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "입고",
+      "handler": "rbKind1Click"
+    },
+    {
+      "caption": "출고",
+      "handler": "rbKind2Click"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdExcel"
+    ],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": [
+    "엑셀이 화면의 그리드가 아니라 숨은 그리드(grdExcel)를 내보냄. 시트 배치를 원본 코드대로 따로 만들어야 함"
+  ]
+}

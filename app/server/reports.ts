@@ -7,6 +7,11 @@ import { BRANCH_REPORTS } from './reports-branch.ts';
 import { TREND_REPORTS } from './reports-trend.ts';
 import { CATEGORY_REPORTS } from './reports-category.ts';
 import { goodsDetailReports } from './reports-goods.ts';
+import { BASIC_REPORTS } from './reports-basic.ts';
+import { BEST_REPORTS } from './reports-best.ts';
+import { ORDER_REPORTS } from './reports-order.ts';
+import { LOGIS_REPORTS } from './reports-logis.ts';
+import { LOGIS2_REPORTS } from './reports-logis2.ts';
 import { MEMBER_REPORTS } from './reports-member.ts';
 import { PURCHASE_REPORTS } from './reports-purchase.ts';
 import { PURCHASE2_REPORTS } from './reports-purchase2.ts';
@@ -80,6 +85,11 @@ const bizName = (name: string, code: string) => `coalesce(nullif(${name}, ''), $
 
 export const REPORTS: Record<string, Report> = {
   ...POS_REPORTS,
+  ...BASIC_REPORTS,
+  ...BEST_REPORTS,
+  ...ORDER_REPORTS,
+  ...LOGIS_REPORTS,
+  ...LOGIS2_REPORTS,
   ...PURCHASE_REPORTS,
   ...PURCHASE2_REPORTS,
   ...RETURN_REPORTS,

@@ -45,7 +45,7 @@ export async function buildApp(
     const sid = request.cookies[COOKIE];
     const empNo = sid ? webdb.touchSession(sid) : undefined;
     if (!empNo) throw new HttpError(401, '다시 로그인하세요');
-    return loadUser(source, webdb, empNo); // 권한은 요청마다 다시 읽는다
+    return loadUser(source, empNo); // 권한은 요청마다 다시 읽는다
   };
 
   let warnedProxy = false;

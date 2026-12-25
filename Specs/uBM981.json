@@ -1,0 +1,604 @@
+{
+  "unit": "uBM981",
+  "title": "(물류)주문예정현황(1)",
+  "progId": "9801",
+  "size": {
+    "width": 977,
+    "height": 575
+  },
+  "conditions": [
+    {
+      "control": "rbKind1",
+      "type": "radio",
+      "label": ""
+    },
+    {
+      "control": "RadioButton1",
+      "type": "radio",
+      "label": ""
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxKind",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0"
+    },
+    {
+      "control": "edtFindText",
+      "type": "text",
+      "label": ""
+    },
+    {
+      "control": "edtModifyBranchName",
+      "type": "text",
+      "label": "주문지점"
+    },
+    {
+      "control": "edtModifyOrderDate",
+      "type": "text",
+      "label": "주문일자"
+    },
+    {
+      "control": "edtModifySpecialName",
+      "type": "text",
+      "label": "구     분"
+    },
+    {
+      "control": "edtModifyGoodsName",
+      "type": "text",
+      "label": "도 서 명"
+    },
+    {
+      "control": "edtModifyPubName",
+      "type": "text",
+      "label": "출판사명"
+    },
+    {
+      "control": "edtModifyPrice",
+      "type": "text",
+      "label": "정      가"
+    },
+    {
+      "control": "cmbbxModifyDivName",
+      "type": "select",
+      "label": "매입구분"
+    },
+    {
+      "control": "edtModifyBuyRate",
+      "type": "text",
+      "label": "매 입 율"
+    },
+    {
+      "control": "edtModifyQuty",
+      "type": "text",
+      "label": "주문수량"
+    },
+    {
+      "control": "cmbbxOrderFlag",
+      "type": "select",
+      "label": "주문방법"
+    },
+    {
+      "control": "edtModifyBizName",
+      "type": "text",
+      "label": "매입처명"
+    },
+    {
+      "control": "edtModifyBizCode",
+      "type": "text",
+      "label": ""
+    },
+    {
+      "control": "cmbbxOrderBranch",
+      "type": "select",
+      "label": "일원화지점",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 45,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 287,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 130,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자",
+          "width": 100,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 55,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "매입처명",
+          "width": 130,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 6,
+          "title": "주문수량",
+          "width": 60,
+          "align": "right",
+          "field": "goods_ea"
+        },
+        {
+          "index": 7,
+          "title": "주문방법",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'FaxServer'",
+              "when": "StrToInt(FieldByName('order_flag').AsString) = 1"
+            },
+            {
+              "expr": "'E-Mail'",
+              "when": "StrToInt(FieldByName('order_flag').AsString) = 2"
+            },
+            {
+              "expr": "'Fax'",
+              "when": "StrToInt(FieldByName('order_flag').AsString) = 3"
+            },
+            {
+              "expr": "'Tel'",
+              "when": "StrToInt(FieldByName('order_flag').AsString) = 4"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 8,
+          "title": "수정",
+          "width": 46,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "삭제",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 11,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "special_flag"
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buydiv_flag"
+        },
+        {
+          "index": 13,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goods_ea"
+        },
+        {
+          "index": 14,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        },
+        {
+          "index": 15,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_date"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.name as goodsname, g.goodscode, p.name as pubname, b.name as bizname,   g.writer, g.price, o.goods_ea, o.order_flag, o.special_flag, o.buydiv_flag,   to_date(o.order_date,'yyyy-mm-dd') as order_date, o.bizcode,   o.buy_rate, o.branchcode, o.order_branchcode from orders o, goods g, pub p, biz b where o.orderstate_flag = '1'   and o.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0 and cmbbxKind.ItemIndex = 0",
+          "sql": "  and b.name like '%' || :text || '%' "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0 and not (cmbbxKind.ItemIndex = 0) and cmbbxKind.ItemIndex = 1",
+          "sql": "  and p.name like '%' || :text || '%' "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0 and not (cmbbxKind.ItemIndex = 0) and not (cmbbxKind.ItemIndex = 1)",
+          "sql": "  and g.name like '%' || :text || '%' "
+        },
+        {
+          "sql": "  and g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode order by goodsname, pubname "
+        }
+      ],
+      "params": [
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "text",
+          "source": "edtFindText.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.name as goodsname, g.goodscode, p.name as pubname, b.name as bizname,   g.writer, g.price, o.goods_ea, o.order_flag, o.special_flag, o.buydiv_flag,   to_date(o.order_date,'yyyy-mm-dd') as order_date, o.bizcode,   o.buy_rate, o.branchcode, o.order_branchcode from orders o, goods g, pub p, biz b where o.orderstate_flag = '1'   and o.branchcode = :branchCode "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0 and cmbbxKind.ItemIndex = 0",
+          "sql": "  and b.name like '%' || :text || '%' "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0 and not (cmbbxKind.ItemIndex = 0) and cmbbxKind.ItemIndex = 1",
+          "sql": "  and p.name like '%' || :text || '%' "
+        },
+        {
+          "when": "Length(Trim(edtFindText.Text)) <> 0 and not (cmbbxKind.ItemIndex = 0) and not (cmbbxKind.ItemIndex = 1)",
+          "sql": "  and g.name like '%' || :text || '%' "
+        },
+        {
+          "sql": "  and g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode order by goodsname, pubname "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "biz",
+        "goods",
+        "orders",
+        "pub"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "edtModifyBizNameChange",
+      "fragments": [
+        {
+          "sql": "select name, bizcode from biz where name like '%' || :modifyBizName || '%'   and rownum < 11 order by name "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBizName",
+          "source": "edtModifyBizName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select name, bizcode from biz where name like '%' || :modifyBizName || '%'   and rownum < 11 order by name "
+        }
+      ],
+      "manual": [
+        "`ROWNUM`을 LIMIT 헬퍼로 바꿔야 함"
+      ],
+      "tables": [
+        "biz"
+      ],
+      "lookupFor": "lstbxModifyBiz"
+    },
+    {
+      "id": "q3",
+      "procedure": "edtModifyBizNameExit",
+      "fragments": [
+        {
+          "sql": "select bizcode, name from biz where name like :modifyBizName || '%' "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBizName",
+          "source": "edtModifyBizName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bizcode, name from biz where name like :modifyBizName || '%' "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q4",
+      "procedure": "edtModifyBizNameExit",
+      "fragments": [
+        {
+          "sql": "select * from bizde where branchcode = :modifyBranchCode   and bizcode = :modifyBizCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBranchCode",
+          "source": "edtModifyBranchCode.Text"
+        },
+        {
+          "name": "modifyBizCode",
+          "source": "edtModifyBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from bizde where branchcode = :modifyBranchCode   and bizcode = :modifyBizCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bizde"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q5",
+      "procedure": "edtModifyBizNameExit",
+      "fragments": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "modifyBizCode",
+          "source": "edtModifyBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bizde"
+      ]
+    },
+    {
+      "id": "q6",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode = :modifyBranchCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBranchCode",
+          "source": "edtModifyBranchCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode = :modifyBranchCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q7",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from goods where goodscode = :modifyGoodsCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyGoodsCode",
+          "source": "edtModifyGoodsCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from goods where goodscode = :modifyGoodsCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q8",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from biz where bizcode = :bizcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "bizcode",
+          "source": "grdMain.Cells[14, grdMain.Row]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from biz where bizcode = :bizcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q9",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxOrderBranch"
+    },
+    {
+      "id": "q10",
+      "procedure": "lstbxModifyBizDblClick",
+      "fragments": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "modifyBizCode",
+          "source": "edtModifyBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bizde"
+      ]
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "등록",
+      "handler": "Button1Click"
+    },
+    {
+      "caption": "취소",
+      "handler": "btnOrderModifyCancelClick"
+    },
+    {
+      "caption": "도서"
+    },
+    {
+      "caption": "문구"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": true,
+    "reportComponents": [
+      "Report981"
+    ],
+    "reportFile": "Report/bm981.fr3"
+  },
+  "warnings": [
+    "q1: 지점 조건이 항상 붙음. \"전 지점\"(200)을 고르면 어떻게 되는지 확인 필요"
+  ]
+}

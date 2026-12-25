@@ -1,0 +1,367 @@
+{
+  "unit": "uBM984",
+  "title": "주문현황관리(2)",
+  "progId": "9804",
+  "size": {
+    "width": 1167,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "rbKind2",
+      "type": "radio",
+      "label": "",
+      "default": "Checked=True"
+    },
+    {
+      "control": "rbKind3",
+      "type": "radio",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbxOneBizCheck",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "주문기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "주문기간",
+      "default": "today"
+    },
+    {
+      "control": "combxOncate1",
+      "type": "select",
+      "label": "내용분류",
+      "optionsFrom": "q3"
+    },
+    {
+      "control": "combxOncate2",
+      "type": "select",
+      "label": "",
+      "optionsFrom": "q4"
+    },
+    {
+      "control": "combxOncate3",
+      "type": "select",
+      "label": "",
+      "optionsFrom": "q5"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 36,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "매입처명",
+          "width": 121,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 2,
+          "title": "주문일자",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('order_date').AsString,1,4) + '-' + Copy(FieldByName('order_date').AsString,5,2) + '-' + Copy(FieldByName('order_date').AsString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "확정일자",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "Copy(FieldByName('fax_date').AsString,1,4) + '-' + Copy(FieldByName('fax_date').AsString,5,2) + '-' + Copy(FieldByName('fax_date').AsString,7,2)"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "도서명",
+          "width": 196,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 5,
+          "title": "출판사명",
+          "width": 122,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 6,
+          "title": "저자명",
+          "width": 100,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 7,
+          "title": "종로점",
+          "width": 60,
+          "align": "right",
+          "field": "ea201"
+        },
+        {
+          "index": 8,
+          "title": "울산점",
+          "width": 60,
+          "align": "right",
+          "field": "ea202"
+        },
+        {
+          "index": 9,
+          "title": "청라점",
+          "width": 60,
+          "align": "right",
+          "field": "ea203"
+        },
+        {
+          "index": 10,
+          "title": "용인점",
+          "width": 61,
+          "align": "right",
+          "field": "ea206"
+        },
+        {
+          "index": 11,
+          "title": "울산신천점",
+          "width": 67,
+          "align": "right",
+          "field": "ea208"
+        },
+        {
+          "index": 12,
+          "title": "명지대점",
+          "width": 60,
+          "align": "right",
+          "field": "ea210"
+        },
+        {
+          "index": 13,
+          "title": "상명대점",
+          "width": 62,
+          "align": "right",
+          "field": "ea_sum"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "combxOncate1Change",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    },
+    {
+      "id": "q2",
+      "procedure": "combxOncate2Change",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory3 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex   and oncate2_code = :intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex order by oncate3_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate2.Items.Objects[combxOncate2.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory3 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex   and oncate2_code = :intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex order by oncate3_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory3"
+      ],
+      "lookupFor": "combxOncate3"
+    },
+    {
+      "id": "q3",
+      "procedure": "OncateChange",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory1 where book_or_not = :kind order by oncate1_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory1 where book_or_not = :kind order by oncate1_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory1"
+      ],
+      "lookupFor": "combxOncate1"
+    },
+    {
+      "id": "q4",
+      "procedure": "OncateChange",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    },
+    {
+      "id": "q5",
+      "procedure": "OncateChange",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory3 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex   and oncate2_code = :intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex order by oncate3_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate2.Items.Objects[combxOncate2.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory3 where book_or_not = :kind   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex   and oncate2_code = :intToStr_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex order by oncate3_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory3"
+      ],
+      "lookupFor": "combxOncate3"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "도서",
+      "handler": "rbKind2Click"
+    },
+    {
+      "caption": "문구",
+      "handler": "rbKind3Click"
+    },
+    {
+      "caption": "검색\r\n(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

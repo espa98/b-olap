@@ -1,0 +1,248 @@
+{
+  "unit": "uBM986",
+  "title": "주문의뢰현황(2)",
+  "progId": "9806",
+  "size": {
+    "width": 995,
+    "height": 593
+  },
+  "conditions": [
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회일자",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdDetail",
+      "heading": "상세목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 32,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "의뢰지점",
+          "width": 100,
+          "align": "left",
+          "computed": [
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "'노원문고'",
+              "when": "FieldByName('branchcode').AsString = '201'"
+            },
+            {
+              "expr": "'연신내문고'",
+              "when": "FieldByName('branchcode').AsString = '202'"
+            },
+            {
+              "expr": "'노원문구'",
+              "when": "FieldByName('branchcode').AsString = '203'"
+            },
+            {
+              "expr": "'노원중계점'",
+              "when": "FieldByName('branchcode').AsString = '206'"
+            },
+            {
+              "expr": "'노원5매장'",
+              "when": "FieldByName('branchcode').AsString = '208'"
+            },
+            {
+              "expr": "'신촌점'",
+              "when": "FieldByName('branchcode').AsString = '210'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "도서명",
+          "width": 230,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 3,
+          "title": "출판사명",
+          "width": 130,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 4,
+          "title": "저자명",
+          "width": 100,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 5,
+          "title": "정가",
+          "width": 65,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 6,
+          "title": "주문수량",
+          "width": 64,
+          "align": "right",
+          "field": "goods_ea"
+        }
+      ],
+      "hiddenColumns": []
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 37,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "코드",
+          "width": 60,
+          "align": "center",
+          "field": "bizcode"
+        },
+        {
+          "index": 2,
+          "title": "매입처명",
+          "width": 64,
+          "align": "left",
+          "field": "bizname"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.bizcode, b.name as bizname from (select bizcode from orders       where orderstate_flag = '4'          and branchcode <> :mainForm_UserBranchCode         and order_BranchCode = :mainForm_UserBranchCode         and order_date between :fromDate and :toDate      ) o, biz b where b.bizcode = o.bizcode group by b.bizcode, b.name order by bizname "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select b.bizcode, b.name as bizname from (select bizcode from orders       where orderstate_flag = '4'          and branchcode <> :mainForm_UserBranchCode         and order_BranchCode = :mainForm_UserBranchCode         and order_date between :fromDate and :toDate      ) o, biz b where b.bizcode = o.bizcode group by b.bizcode, b.name order by bizname "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz",
+        "orders"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select o.branchcode, b.name as branchname, p.name as pubname,   g.name as goodsname, g.writer, g.price, o.goods_ea from (select * from orders       where orderstate_flag = '4'          and branchcode <> :mainForm_UserBranchCode         and order_BranchCode = :mainForm_UserBranchCode         and order_date between :fromDate and :toDate         and bizcode = :bizcode      ) o, goods g, pub p, branch b where g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.branchcode = b.branchcode order by o.branchcode, goodsname, pubname "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "bizcode",
+          "source": "grdMain.Cells[1, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select o.branchcode, b.name as branchname, p.name as pubname,   g.name as goodsname, g.writer, g.price, o.goods_ea from (select * from orders       where orderstate_flag = '4'          and branchcode <> :mainForm_UserBranchCode         and order_BranchCode = :mainForm_UserBranchCode         and order_date between :fromDate and :toDate         and bizcode = :bizcode      ) o, goods g, pub p, branch b where g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.branchcode = b.branchcode order by o.branchcode, goodsname, pubname "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch",
+        "goods",
+        "orders",
+        "pub"
+      ],
+      "grid": "grdDetail"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q2 → grdDetail"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": false,
+    "reportComponents": []
+  },
+  "warnings": []
+}

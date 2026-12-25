@@ -1,0 +1,683 @@
+{
+  "unit": "uBM166",
+  "title": "주문예정현황",
+  "progId": "1267",
+  "size": {
+    "width": 1112,
+    "height": 616
+  },
+  "conditions": [
+    {
+      "control": "rbKind1",
+      "type": "radio",
+      "label": ""
+    },
+    {
+      "control": "RadioButton1",
+      "type": "radio",
+      "label": ""
+    },
+    {
+      "control": "rbKind2",
+      "type": "radio",
+      "label": ""
+    },
+    {
+      "control": "rbKind3",
+      "type": "radio",
+      "label": ""
+    },
+    {
+      "control": "edtModifyBranchName",
+      "type": "text",
+      "label": "주문지점"
+    },
+    {
+      "control": "edtModifyOrderDate",
+      "type": "text",
+      "label": "주문일자"
+    },
+    {
+      "control": "edtModifySpecialName",
+      "type": "text",
+      "label": "구     분"
+    },
+    {
+      "control": "edtModifyGoodsName",
+      "type": "text",
+      "label": "도 서 명"
+    },
+    {
+      "control": "edtModifyPubName",
+      "type": "text",
+      "label": "출판사명"
+    },
+    {
+      "control": "edtModifyPrice",
+      "type": "text",
+      "label": "정      가"
+    },
+    {
+      "control": "cmbbxModifyDivName",
+      "type": "select",
+      "label": "매입구분"
+    },
+    {
+      "control": "edtModifyBuyRate",
+      "type": "text",
+      "label": "매 입 율"
+    },
+    {
+      "control": "edtModifyQuty",
+      "type": "text",
+      "label": "주문수량"
+    },
+    {
+      "control": "cmbbxOrderFlag",
+      "type": "select",
+      "label": "주문방법"
+    },
+    {
+      "control": "edtModifyBizName",
+      "type": "text",
+      "label": "매입처명"
+    },
+    {
+      "control": "edtModifyBizCode",
+      "type": "text",
+      "label": ""
+    },
+    {
+      "control": "cmbbxOrderBranch",
+      "type": "select",
+      "label": "일원화지점",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 36,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 397,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 151,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 99,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 60,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "매입처명",
+          "width": 140,
+          "align": "left",
+          "field": "bizname"
+        },
+        {
+          "index": 6,
+          "title": "주문",
+          "width": 44,
+          "align": "right",
+          "field": "goods_ea"
+        },
+        {
+          "index": 7,
+          "title": "주문방법",
+          "width": 77,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'FaxServer'",
+              "when": "strtoint(fieldbyname('order_flag').asstring) = 1"
+            },
+            {
+              "expr": "'E-Mail'",
+              "when": "strtoint(fieldbyname('order_flag').asstring) = 2"
+            },
+            {
+              "expr": "'Fax'",
+              "when": "strtoint(fieldbyname('order_flag').asstring) = 3"
+            },
+            {
+              "expr": "'Tel'",
+              "when": "strtoint(fieldbyname('order_flag').asstring) = 4"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "수정",
+          "width": 46,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "삭제",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 10,
+          "title": "",
+          "width": 34,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 11,
+          "title": "",
+          "width": 34,
+          "align": "left",
+          "field": "special_flag"
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 47,
+          "align": "left",
+          "field": "buydiv_flag"
+        },
+        {
+          "index": 13,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goods_ea"
+        },
+        {
+          "index": 14,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizcode"
+        },
+        {
+          "index": 15,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_date"
+        },
+        {
+          "index": 16,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buy_rate"
+        },
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_branchcode"
+        },
+        {
+          "index": 18,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_flag"
+        },
+        {
+          "index": 19,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "barcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.name as goodsname, g.goodscode, g.barcode, p.name as pubname, b.name as bizname,   g.writer, g.price, o.goods_ea, o.order_flag, o.special_flag, o.buydiv_flag,   to_date(o.order_date,'yyyy-mm-dd') as order_date, o.bizcode, o.buy_rate, o.order_branchcode from orders o, goods g, pub p, biz b where o.orderstate_flag = '1'   and o.branchcode = :mainForm_UserBranchCode   and g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode order by pubname, goodsname "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.name as goodsname, g.goodscode, g.barcode, p.name as pubname, b.name as bizname,   g.writer, g.price, o.goods_ea, o.order_flag, o.special_flag, o.buydiv_flag,   to_date(o.order_date,'yyyy-mm-dd') as order_date, o.bizcode, o.buy_rate, o.order_branchcode from orders o, goods g, pub p, biz b where o.orderstate_flag = '1'   and o.branchcode = :mainForm_UserBranchCode   and g.pubcode = p.pubcode   and o.goodscode = g.goodscode   and o.bizcode = b.bizcode order by pubname, goodsname "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "biz",
+        "goods",
+        "orders",
+        "pub"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "combxOncate1Change",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :kind   and oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        },
+        {
+          "name": "format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "format('%2.2d', [Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex])])"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :kind   and oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    },
+    {
+      "id": "q3",
+      "procedure": "edtModifyBizNameChange",
+      "fragments": [
+        {
+          "sql": "select name, bizcode from biz where name like '%' || :modifyBizName || '%'   and rownum < 11 order by name "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBizName",
+          "source": "edtModifyBizName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select name, bizcode from biz where name like '%' || :modifyBizName || '%'   and rownum < 11 order by name "
+        }
+      ],
+      "manual": [
+        "`ROWNUM`을 LIMIT 헬퍼로 바꿔야 함"
+      ],
+      "tables": [
+        "biz"
+      ],
+      "lookupFor": "lstbxModifyBiz"
+    },
+    {
+      "id": "q4",
+      "procedure": "edtModifyBizNameExit",
+      "fragments": [
+        {
+          "sql": "select bizcode, name from biz where name like :modifyBizName || '%' "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBizName",
+          "source": "edtModifyBizName.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select bizcode, name from biz where name like :modifyBizName || '%' "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q5",
+      "procedure": "edtModifyBizNameExit",
+      "fragments": [
+        {
+          "sql": "select * from bizde where branchcode = :modifyBranchCode   and bizcode = :modifyBizCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBranchCode",
+          "source": "edtModifyBranchCode.Text"
+        },
+        {
+          "name": "modifyBizCode",
+          "source": "edtModifyBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from bizde where branchcode = :modifyBranchCode   and bizcode = :modifyBizCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bizde"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q6",
+      "procedure": "edtModifyBizNameExit",
+      "fragments": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "modifyBizCode",
+          "source": "edtModifyBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bizde"
+      ]
+    },
+    {
+      "id": "q7",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from branch where branchcode = :modifyBranchCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyBranchCode",
+          "source": "edtModifyBranchCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from branch where branchcode = :modifyBranchCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q8",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from goods where goodscode = :modifyGoodsCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "modifyGoodsCode",
+          "source": "edtModifyGoodsCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from goods where goodscode = :modifyGoodsCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q9",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from biz where bizcode = :bizcode "
+        }
+      ],
+      "params": [
+        {
+          "name": "bizcode",
+          "source": "grdMain.Cells[14, grdMain.Row]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from biz where bizcode = :bizcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "biz"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q10",
+      "procedure": "grdMainButtonClick",
+      "fragments": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from branch order by branchcode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "lookupFor": "cmbbxOrderBranch"
+    },
+    {
+      "id": "q11",
+      "procedure": "lstbxModifyBizDblClick",
+      "fragments": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "modifyBizCode",
+          "source": "edtModifyBizCode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from bizde where branchcode = :mainForm_UserBranchCode   and bizcode  = :modifyBizCode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "bizde"
+      ]
+    },
+    {
+      "id": "q12",
+      "procedure": "OncateChange",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = :kind order by oncate1_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = :kind order by oncate1_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory1"
+      ],
+      "lookupFor": "combxOncate1"
+    },
+    {
+      "id": "q13",
+      "procedure": "OncateChange",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :kind   and oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "source": "xKind"
+        },
+        {
+          "name": "format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "Format('%2.2d', [Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex])])"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :kind   and oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate2_code"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "도서",
+      "handler": "rbKind2Click"
+    },
+    {
+      "caption": "잡화",
+      "handler": "rbKind3Click"
+    },
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "인쇄",
+      "handler": "btnPrintClick"
+    },
+    {
+      "caption": "미리보기",
+      "handler": "btnPreviewClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    },
+    {
+      "caption": "등록",
+      "handler": "btnOrderModifyClick"
+    },
+    {
+      "caption": "취소",
+      "handler": "btnOrderModifyCancelClick"
+    },
+    {
+      "caption": "도서"
+    },
+    {
+      "caption": "잡화"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdExcel"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report166"
+    ],
+    "reportFile": "Report/bm166.fr3"
+  },
+  "warnings": [
+    "엑셀이 화면의 그리드가 아니라 숨은 그리드(grdExcel)를 내보냄. 시트 배치를 원본 코드대로 따로 만들어야 함"
+  ]
+}

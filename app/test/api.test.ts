@@ -55,23 +55,31 @@ test('세션 없이는 401, 쿠키는 HttpOnly, 로그아웃 뒤에는 쓸 수 �
   assert.equal((await get(cookie, 'me')).status, 401);
 });
 
-test('지점·메뉴 권한은 서버가 강제한다', async () => {
-  const { cookie } = await login('staff'); // 202 소속, 4111 차단
-  const me = (await get(cookie, 'me')).body;
-  assert.deepEqual(me.branches.map((b: { code: string }) => b.code), ['202']);
-  // 수불현황(bm299)은 프로그램 권한 없이 모두에게 보인다
-  assert.deepEqual(me.menu, ['bm299', 'bm151', 'bm152', 'bm654', 'bm659', 'bm661']);
-  assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch: '201' })).status, 403);
-  assert.equal((await get(cookie, 'reports/bm651', { ...PERIOD, branch: '202', kind: '0' })).status, 403);
-  assert.ok(webdb.auditRows().some((r) => r.event === 'denied'));
+test('right_ck2가 1이 아닌 직원은 로그인할 수 없고, 값이 바뀌면 기존 세션도 막힌다', async () => {
+  const denied = await login('noweb');
+  assert.equal(denied.res.statusCode, 403);
+  assert.match(denied.res.json().message, /사용 권한이 없는/);
+  assert.equal((await login('noweb', 'wrong')).res.statusCode, 401, '비밀번호가 틀리면 권한 여부를 알리지 않는다');
+  const { cookie } = await login('branch');
+  assert.equal((await get(cookie, 'me')).status, 200);
+  await source.query("update employeemanage set right_ck2 = '0' where emp_no = 'S0002'");
+  assert.equal((await get(cookie, 'me')).status, 401);
+  await source.query("update employeemanage set right_ck2 = '1' where emp_no = 'S0002'");
 });
 
-test('지점 예외 설정이 있는 B 권한은 예외 지점을 쓴다', async () => {
-  webdb.addBranchException('S0002', '202');
-  webdb.addBranchException('S0002', '205');
-  const { cookie } = await login('branch');
+test('로그인한 직원은 소속과 관계없이 모든 지점을 보고, 메뉴 권한은 서버가 강제한다', async () => {
+  const { cookie } = await login('staff'); // 202 소속, 4111 차단
   const me = (await get(cookie, 'me')).body;
-  assert.deepEqual(me.branches.map((b: { code: string }) => b.code), ['202']);
+  const hq = (await get((await login('hq')).cookie, 'me')).body;
+  assert.deepEqual(me.branches, hq.branches);
+  assert.equal(me.branches[0].code, '200');
+  assert.equal(me.branchCode, '202', '처음 고르는 지점은 소속 지점');
+  // 수불현황(bm299)은 프로그램 권한 없이 모두에게 보인다
+  assert.deepEqual(me.menu, ['bm299', 'bm151', 'bm152', 'bm654', 'bm659', 'bm661']);
+  for (const branch of ['200', '201']) assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch })).status, 200);
+  assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch: '777' })).status, 403, '없는 지점');
+  assert.equal((await get(cookie, 'reports/bm651', { ...PERIOD, branch: '202', kind: '0' })).status, 403);
+  assert.ok(webdb.auditRows().some((r) => r.event === 'denied'));
 });
 
 test('입력 검증', async () => {
@@ -81,7 +89,6 @@ test('입력 검증', async () => {
   assert.equal(await bad({ from: '20260231', to: '20261201' }), 400);
   assert.equal(await bad({ from: '20240101', to: '20261201' }), 400);
   assert.equal(await bad({ from: "2026' or", to: '20261201' }), 400);
-  assert.equal((await get((await login('branch')).cookie, 'reports/bm151', { ...PERIOD, branch: '200' })).status, 403, '전 지점은 권한이 있는 사용자만');
 });
 
 test('전 지점: 상품별·매입처별 현황이 모든 지점을 합산하고, 상세 합계가 목록과 같다 (담당자 확인)', async () => {
@@ -133,7 +140,7 @@ test('uBM651: 전 지점 합계, 원가(%) 합계는 합계 값에서 다시 계
   }
 });
 
-test('uBM653: 열은 운영 중인 지점 전체이고, 권한 없는 지점의 값은 가린다 (담당자 확인)', async () => {
+test('uBM653: 열은 운영 중인 지점 전체이고, 누가 조회해도 같다', async () => {
   const q = { ...PERIOD, bizCode: '10001' };
   const hq = (await get((await login('hq')).cookie, 'reports/bm651/by-branch', q)).body.rows;
   const columns = Object.keys(hq[0]).filter((k) => /^b\d{3}$/.test(k));
@@ -143,12 +150,7 @@ test('uBM653: 열은 운영 중인 지점 전체이고, 권한 없는 지점의 
     await scalar(bothTables('sum(ea)', `bizcode='10001' and ${inPeriod}`)),
   );
   const branch = (await get((await login('branch')).cookie, 'reports/bm651/by-branch', q)).body.rows;
-  assert.deepEqual(Object.keys(branch[0]).filter((k) => /^b\d{3}$/.test(k)), columns, '열은 같다');
-  for (const r of branch) {
-    assert.equal(typeof r.b202, 'number', '허용 지점은 값이 있다');
-    for (const k of columns.filter((c) => c !== 'b202')) assert.equal(r[k], null, `${k}는 가려진다`);
-  }
-  assert.ok(branch.length <= hq.length, '허용 지점에 판매가 없는 행은 나오지 않는다');
+  assert.deepEqual(branch, hq);
 });
 
 test('uBM659: 도서(구분 1)는 나오지 않고 합계가 원자료와 같다', async () => {
@@ -187,10 +189,6 @@ test('출판사별 판매현황(II): 전 지점 합계, 상세 두 팝업의 수
   assert.equal(sum(books, 'sale_ea'), Number(first.sale_ea));
   const pivot = (await get(cookie, 'reports/bm654/by-branch', { ...PERIOD, pubCode: code })).body.rows;
   for (const r of rows.filter((x) => x.pubcode === code)) assert.equal(sum(pivot, `b${r.branchcode}`), Number(r.sale_ea));
-  const staff = await login('staff');
-  assert.equal((await get(staff.cookie, 'reports/bm654', { ...PERIOD, branch: '200' })).status, 403);
-  const masked = (await get(staff.cookie, 'reports/bm654/by-branch', { ...PERIOD, pubCode: code })).body.rows;
-  assert.ok(masked.every((r) => r.b201 === null && r.b202 !== null));
 });
 
 test('매입처별 집계: 상세 합계가 목록 행과 같고, 구분을 거른다', async () => {

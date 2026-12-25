@@ -1,0 +1,1232 @@
+{
+  "unit": "uBM142",
+  "title": "도서검색",
+  "progId": "1203",
+  "size": {
+    "width": 1426,
+    "height": 784
+  },
+  "conditions": [
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": ""
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": ""
+    },
+    {
+      "control": "combxKind",
+      "type": "select",
+      "label": "lblBranchName",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q17"
+    },
+    {
+      "control": "combxOncate1",
+      "type": "select",
+      "label": "",
+      "optionsFrom": "q20"
+    },
+    {
+      "control": "combxOncate2",
+      "type": "select",
+      "label": "",
+      "optionsFrom": "q21"
+    },
+    {
+      "control": "chkbxPubDate",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbxOnCate",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "edtFindCode",
+      "type": "text",
+      "label": "도서코드"
+    },
+    {
+      "control": "edtFindGoodsName",
+      "type": "text",
+      "label": "도서명"
+    },
+    {
+      "control": "chkbxGoodsNameInclude",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "edtLocate1Code",
+      "type": "text",
+      "label": "위치분류(1)"
+    },
+    {
+      "control": "edtLocate1Name",
+      "type": "text",
+      "label": ""
+    },
+    {
+      "control": "edtFindPubName",
+      "type": "text",
+      "label": "출판사명"
+    },
+    {
+      "control": "edtFindWriter",
+      "type": "text",
+      "label": "저자명"
+    },
+    {
+      "control": "chkbxStockZero",
+      "type": "check",
+      "label": "",
+      "default": "Checked=False"
+    },
+    {
+      "control": "chkbxSoldoutFlag",
+      "type": "check",
+      "label": "",
+      "default": "Checked=True"
+    },
+    {
+      "control": "edtLocate2Code",
+      "type": "text",
+      "label": "위치분류(2)"
+    },
+    {
+      "control": "edtLocate2Name",
+      "type": "text",
+      "label": ""
+    },
+    {
+      "control": "edtLocate3Code",
+      "type": "text",
+      "label": "위치분류(3)"
+    },
+    {
+      "control": "edtLocate3Name",
+      "type": "text",
+      "label": ""
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 2,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 46,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 352,
+          "align": "left",
+          "field": "goodsname",
+          "footer": [
+            {
+              "expr": "'도서종수 : ' + Add_Comma(IntTostr(RecordCount)) + ' 종'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 130,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 3,
+          "title": "저자",
+          "width": 92,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "정가",
+          "width": 61,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 5,
+          "title": "재고",
+          "width": 51,
+          "align": "right",
+          "field": "stock_ea"
+        },
+        {
+          "index": 6,
+          "title": "내용분류>대분류",
+          "width": 89,
+          "align": "left",
+          "field": "oncate1_name"
+        },
+        {
+          "index": 7,
+          "title": "내용분류>중분류",
+          "width": 106,
+          "align": "left",
+          "field": "oncate2_name"
+        },
+        {
+          "index": 8,
+          "title": "최초매입일자",
+          "width": 86,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "FieldByName('first_instockdate').AsString = ''"
+            },
+            {
+              "expr": "Copy(FieldByName('first_instockdate').AsString,1,4) + '-' + Copy(FieldByName('first_instockdate').AsString,5,2) + '-' + Copy(FieldByName('first_instockdate').AsString,7,2)",
+              "when": "not (FieldByName('first_instockdate').AsString = '')"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "주문일자",
+          "width": 70,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "''",
+              "when": "FieldByName('last_orderdate').AsString = ''"
+            },
+            {
+              "expr": "Copy(FieldByName('last_orderdate').AsString,1,4) + '-' + Copy(FieldByName('last_orderdate').AsString,5,2) + '-' + Copy(FieldByName('last_orderdate').AsString,7,2)",
+              "when": "not (FieldByName('last_orderdate').AsString = '')"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "title": "서가위치",
+          "width": 277,
+          "align": "left",
+          "field": "stand1_info",
+          "computed": [
+            {
+              "expr": "grdMain.Cells[10, grdMain.Row] + ' , ' + FieldByName('stand2_info').AsString",
+              "when": "FieldByName('stand2_info').AsString <> ''"
+            },
+            {
+              "expr": "grdMain.Cells[10, grdMain.Row] + ' , ' + FieldByName('stand3_info').AsString",
+              "when": "FieldByName('stand3_info').AsString <> ''"
+            },
+            {
+              "expr": "''"
+            },
+            {
+              "expr": "Cells[10, ARow] + ' , ' + FieldByName('stand2_info').AsString",
+              "when": "FieldByName('stand2_info').AsString <> ''"
+            },
+            {
+              "expr": "Cells[10, ARow] + ' , ' + FieldByName('stand3_info').AsString",
+              "when": "FieldByName('stand3_info').AsString <> ''"
+            },
+            {
+              "expr": "Cells[10, i+1] + ' , ' + FieldByName('stand2_info').AsString",
+              "when": "FieldByName('stand2_info').AsString <> ''"
+            },
+            {
+              "expr": "Cells[10, i+1] + ' , ' + FieldByName('stand3_info').AsString",
+              "when": "FieldByName('stand3_info').AsString <> ''"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "title": "상세",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 12,
+          "title": "도서코드",
+          "width": 61,
+          "align": "left",
+          "field": "goodscode"
+        },
+        {
+          "index": 13,
+          "title": "출판사코드",
+          "width": 64,
+          "align": "left",
+          "field": "pubcode"
+        },
+        {
+          "index": 14,
+          "title": "구분",
+          "width": 64,
+          "align": "left",
+          "field": "soldout_flag"
+        },
+        {
+          "index": 15,
+          "title": "바코드",
+          "width": 64,
+          "align": "left",
+          "field": "barcode"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.goodsname, g.writer, g.price, g.soldout_flag,   g.pub_date, g.reg_date, g.pubcode, g.pubname, g.book_or_not, o1.oncate1_code, o1.oncate1_name,   o2.oncate2_code, o2.oncate2_name, sm.first_instockdate, sm.last_orderdate,   nvl(lg.stand1_info, '') as stand1_info, nvl(lg.stand2_info, '') as stand2_info, nvl(lg.stand3_info, '') as stand3_info,   nvl(s.stock_ea, 0) as stock_ea, nvl(sr.wcost_or_rprice, 0) as wcost_or_rprice, nvl(sr.event_price, 0) as event_price from  (select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price,     g.soldout_flag, g.pub_date, g.reg_date, p.pubcode, p.name as pubname,     g.oncate1_code, g.oncate2_code, g.book_or_not   from goods g, pub p   where g.use_flag = 'Y'     and g.pubcode = p.pubcode "
+        },
+        {
+          "when": "combxKind.ItemIndex <> -1",
+          "sql": " and g.book_or_not = :intToStr_combxKind_ItemIndex_1 "
+        },
+        {
+          "when": "Length(Trim(edtFindCode.Text)) <> 0 and CodeFlag = cd_INBOOK",
+          "sql": "  and g.goodscode = :barcodeString "
+        },
+        {
+          "when": "Length(Trim(edtFindCode.Text)) <> 0 and not (CodeFlag = cd_INBOOK) and CodeFlag = cd_MBOOKS",
+          "sql": "  and g.goodscode = :barcodeString "
+        },
+        {
+          "when": "Length(Trim(edtFindCode.Text)) <> 0 and not (CodeFlag = cd_INBOOK) and not (CodeFlag = cd_MBOOKS)",
+          "sql": "  and g.barcode = :barcodeString "
+        },
+        {
+          "when": "Length(Trim(edtFindGoodsName.Text)) <> 0 and chkbxGoodsNameInclude.Checked",
+          "sql": "  and (replace(upper(g.name),' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%') "
+        },
+        {
+          "when": "Length(Trim(edtFindGoodsName.Text)) <> 0 and not (chkbxGoodsNameInclude.Checked)",
+          "sql": "  and (replace(upper(g.name),' ','') like :trimMaskString1 || '%' or g.name like :trimMaskString2 || '%') "
+        },
+        {
+          "when": "Length(Trim(edtFindPubName.Text)) <> 0",
+          "sql": "    and p.name like '%' || :pubName || '%' "
+        },
+        {
+          "when": "Length(Trim(edtFindWriter.Text)) <> 0",
+          "sql": "    and g.writer like '%' || :writer || '%' "
+        },
+        {
+          "when": "chkbxSoldoutFlag.Checked",
+          "sql": "    and g.soldout_flag <> '1' "
+        },
+        {
+          "when": "chkbxPubDate.Checked",
+          "sql": "    and g.pub_date between :formatDateTime_yyyymmdd_dtpFromDate_Date and :formatDateTime_yyyymmdd_dtpToDate_Date "
+        },
+        {
+          "when": "chkbxOnCate.Checked",
+          "sql": " and g.oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex "
+        },
+        {
+          "when": "chkbxOnCate.Checked and combxOncate2.ItemIndex <> 0",
+          "sql": " and g.oncate2_code = :format_2_2d_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex "
+        },
+        {
+          "sql": " ) g,  (select * from onlinecategory1 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o1,  (select * from onlinecategory2 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o2,  (select * from stockmanage where branchcode = :mainForm_UserBranchCode) sm,   (select goodscode, max(layer_name) as layer_name, max(stand1_info) as stand1_info, max(stand2_info) as stand2_info, max(stand3_info) as stand3_info    from     (select lg.goodscode, lb.layer_name,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand1_info,        '' as  stand2_info, '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate1_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as stand1_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand2_info,       '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate2_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as  stand1_info, '' as  stand2_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate3_code        and lg.branchcode = :mainForm_UserBranchCode     )    group by goodscode) lg,  (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea   from stock   where branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "  and (commit_ea+sellout_ea+cashbuy_ea) <> 0 "
+        },
+        {
+          "sql": "  group by goodscode) s,  (select * from goodsrate where branchcode = :mainForm_UserBranchCode) sr "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = sm.goodscode(+)   and g.goodscode = s.goodscode   and g.goodscode = sr.goodscode(+)   and g.goodscode = lg.goodscode(+) order by goodsname, pubname, writer, price desc "
+        },
+        {
+          "when": "not (chkbxStockZero.Checked)",
+          "sql": "where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = sm.goodscode(+)   and g.goodscode = s.goodscode(+)   and g.goodscode = sr.goodscode(+)   and g.goodscode = lg.goodscode(+) order by goodsname, pubname, writer, price desc "
+        }
+      ],
+      "params": [
+        {
+          "name": "intToStr_combxKind_ItemIndex_1",
+          "source": "IntToStr(combxKind.ItemIndex+1)"
+        },
+        {
+          "name": "barcodeString",
+          "source": "BarcodeString"
+        },
+        {
+          "name": "trimMaskString1",
+          "source": "TrimMaskString1"
+        },
+        {
+          "name": "trimMaskString2",
+          "source": "TrimMaskString2"
+        },
+        {
+          "name": "pubName",
+          "source": "StringReplace(edtFindPubName.Text,'''','''''',[rfReplaceAll])"
+        },
+        {
+          "name": "writer",
+          "source": "StringReplace(edtFindWriter.Text,'''','''''',[rfReplaceAll])"
+        },
+        {
+          "name": "formatDateTime_yyyymmdd_dtpFromDate_Date",
+          "source": "FormatDateTime('yyyymmdd', dtpFromDate.Date)"
+        },
+        {
+          "name": "formatDateTime_yyyymmdd_dtpToDate_Date",
+          "source": "FormatDateTime('yyyymmdd', dtpToDate.Date)"
+        },
+        {
+          "name": "format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "Format('%2.2d', [Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex])])"
+        },
+        {
+          "name": "format_2_2d_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex",
+          "source": "Format('%2.2d', [Integer(combxOncate2.Items.Objects[combxOncate2.ItemIndex])])"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.goodsname, g.writer, g.price, g.soldout_flag,   g.pub_date, g.reg_date, g.pubcode, g.pubname, g.book_or_not, o1.oncate1_code, o1.oncate1_name,   o2.oncate2_code, o2.oncate2_name, sm.first_instockdate, sm.last_orderdate,   coalesce(lg.stand1_info, '') as stand1_info, coalesce(lg.stand2_info, '') as stand2_info, coalesce(lg.stand3_info, '') as stand3_info,   coalesce(s.stock_ea, 0) as stock_ea, coalesce(sr.wcost_or_rprice, 0) as wcost_or_rprice, coalesce(sr.event_price, 0) as event_price from  (select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price,     g.soldout_flag, g.pub_date, g.reg_date, p.pubcode, p.name as pubname,     g.oncate1_code, g.oncate2_code, g.book_or_not   from goods g, pub p   where g.use_flag = 'Y'     and g.pubcode = p.pubcode "
+        },
+        {
+          "when": "combxKind.ItemIndex <> -1",
+          "sql": " and g.book_or_not = :intToStr_combxKind_ItemIndex_1 "
+        },
+        {
+          "when": "Length(Trim(edtFindCode.Text)) <> 0 and CodeFlag = cd_INBOOK",
+          "sql": "  and g.goodscode = :barcodeString "
+        },
+        {
+          "when": "Length(Trim(edtFindCode.Text)) <> 0 and not (CodeFlag = cd_INBOOK) and CodeFlag = cd_MBOOKS",
+          "sql": "  and g.goodscode = :barcodeString "
+        },
+        {
+          "when": "Length(Trim(edtFindCode.Text)) <> 0 and not (CodeFlag = cd_INBOOK) and not (CodeFlag = cd_MBOOKS)",
+          "sql": "  and g.barcode = :barcodeString "
+        },
+        {
+          "when": "Length(Trim(edtFindGoodsName.Text)) <> 0 and chkbxGoodsNameInclude.Checked",
+          "sql": "  and (replace(upper(g.name),' ','') like '%' || :trimMaskString1 || '%' or g.name like '%' || :trimMaskString2 || '%') "
+        },
+        {
+          "when": "Length(Trim(edtFindGoodsName.Text)) <> 0 and not (chkbxGoodsNameInclude.Checked)",
+          "sql": "  and (replace(upper(g.name),' ','') like :trimMaskString1 || '%' or g.name like :trimMaskString2 || '%') "
+        },
+        {
+          "when": "Length(Trim(edtFindPubName.Text)) <> 0",
+          "sql": "    and p.name like '%' || :pubName || '%' "
+        },
+        {
+          "when": "Length(Trim(edtFindWriter.Text)) <> 0",
+          "sql": "    and g.writer like '%' || :writer || '%' "
+        },
+        {
+          "when": "chkbxSoldoutFlag.Checked",
+          "sql": "    and g.soldout_flag <> '1' "
+        },
+        {
+          "when": "chkbxPubDate.Checked",
+          "sql": "    and g.pub_date between :formatDateTime_yyyymmdd_dtpFromDate_Date and :formatDateTime_yyyymmdd_dtpToDate_Date "
+        },
+        {
+          "when": "chkbxOnCate.Checked",
+          "sql": " and g.oncate1_code = :format_2_2d_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex "
+        },
+        {
+          "when": "chkbxOnCate.Checked and combxOncate2.ItemIndex <> 0",
+          "sql": " and g.oncate2_code = :format_2_2d_Integer_combxOncate2_Items_Objects_combxOncate2_ItemIndex "
+        },
+        {
+          "sql": " ) g,  (select * from onlinecategory1 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o1,  (select * from onlinecategory2 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o2,  (select * from stockmanage where branchcode = :mainForm_UserBranchCode) sm,   (select goodscode, max(layer_name) as layer_name, max(stand1_info) as stand1_info, max(stand2_info) as stand2_info, max(stand3_info) as stand3_info    from     (select lg.goodscode, lb.layer_name,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand1_info,        '' as  stand2_info, '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate1_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as stand1_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand2_info,       '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate2_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as  stand1_info, '' as  stand2_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate3_code        and lg.branchcode = :mainForm_UserBranchCode     )    group by goodscode) lg,  (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea   from stock   where branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "  and (commit_ea+sellout_ea+cashbuy_ea) <> 0 "
+        },
+        {
+          "sql": "  group by goodscode) s,  (select * from goodsrate where branchcode = :mainForm_UserBranchCode) sr "
+        },
+        {
+          "when": "chkbxStockZero.Checked",
+          "sql": "where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = sm.goodscode(+)   and g.goodscode = s.goodscode   and g.goodscode = sr.goodscode(+)   and g.goodscode = lg.goodscode(+) order by goodsname, pubname, writer, price desc "
+        },
+        {
+          "when": "not (chkbxStockZero.Checked)",
+          "sql": "where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = sm.goodscode(+)   and g.goodscode = s.goodscode(+)   and g.goodscode = sr.goodscode(+)   and g.goodscode = lg.goodscode(+) order by goodsname, pubname, writer, price desc "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "goods",
+        "goodsrate",
+        "locate_base",
+        "locate_goods",
+        "onlinecategory1",
+        "onlinecategory2",
+        "pub",
+        "stock",
+        "stockmanage"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "btnLocate1DeleteClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locateGoodscode",
+          "source": "edtLocateGoodscode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_goods"
+      ]
+    },
+    {
+      "id": "q3",
+      "procedure": "btnLocate2DeleteClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locateGoodscode",
+          "source": "edtLocateGoodscode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_goods"
+      ]
+    },
+    {
+      "id": "q4",
+      "procedure": "btnLocate3DeleteClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locateGoodscode",
+          "source": "edtLocateGoodscode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_goods"
+      ]
+    },
+    {
+      "id": "q5",
+      "procedure": "btnLocateChangeClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :goodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[12, grdMain.Row]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :goodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_goods"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q6",
+      "procedure": "btnLocateChangeClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate1Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate1Code",
+          "source": "edtLocate1Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate1Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q7",
+      "procedure": "btnLocateChangeClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate2Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate2Code",
+          "source": "edtLocate2Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate2Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q8",
+      "procedure": "btnLocateChangeClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate3Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate3Code",
+          "source": "edtLocate3Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate3Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q9",
+      "procedure": "btnLocatePanelRegistClick",
+      "fragments": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locateGoodscode",
+          "source": "edtLocateGoodscode.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_goods where branchcode = :mainForm_UserBranchCode   and goodscode = :locateGoodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_goods"
+      ]
+    },
+    {
+      "id": "q10",
+      "procedure": "btnLocatePanelRegistClick",
+      "fragments": [
+        {
+          "sql": "select goodscode, max(layer_name) as layer_name, max(stand1_info) as stand1_info, max(stand2_info) as stand2_info, max(stand3_info) as stand3_info from  (select lg.goodscode, lb.layer_name,     ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand1_info,     '' as  stand2_info, '' as  stand3_info   from locate_base lb, locate_goods lg   where lb.branchcode = lg.branchcode     and lb.locate_code = lg.locate1_code     and lg.branchcode = :mainForm_UserBranchCode     and lg.goodscode = :goodscode  union all   select lg.goodscode, '' as layer_name, '' as stand1_info,     ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand2_info,     '' as  stand3_info   from locate_base lb, locate_goods lg   where lb.branchcode = lg.branchcode     and lb.locate_code = lg.locate2_code     and lg.branchcode = :mainForm_UserBranchCode     and lg.goodscode = :goodscode  union all   select lg.goodscode, '' as layer_name, '' as  stand1_info, '' as  stand2_info,     ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand3_info   from locate_base lb, locate_goods lg   where lb.branchcode = lg.branchcode     and lb.locate_code = lg.locate3_code     and lg.branchcode = :mainForm_UserBranchCode     and lg.goodscode = :goodscode  ) group by goodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[12, grdMain.Row]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select goodscode, max(layer_name) as layer_name, max(stand1_info) as stand1_info, max(stand2_info) as stand2_info, max(stand3_info) as stand3_info from  (select lg.goodscode, lb.layer_name,     ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand1_info,     '' as  stand2_info, '' as  stand3_info   from locate_base lb, locate_goods lg   where lb.branchcode = lg.branchcode     and lb.locate_code = lg.locate1_code     and lg.branchcode = :mainForm_UserBranchCode     and lg.goodscode = :goodscode  union all   select lg.goodscode, '' as layer_name, '' as stand1_info,     ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand2_info,     '' as  stand3_info   from locate_base lb, locate_goods lg   where lb.branchcode = lg.branchcode     and lb.locate_code = lg.locate2_code     and lg.branchcode = :mainForm_UserBranchCode     and lg.goodscode = :goodscode  union all   select lg.goodscode, '' as layer_name, '' as  stand1_info, '' as  stand2_info,     ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand3_info   from locate_base lb, locate_goods lg   where lb.branchcode = lg.branchcode     and lb.locate_code = lg.locate3_code     and lg.branchcode = :mainForm_UserBranchCode     and lg.goodscode = :goodscode  ) group by goodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base",
+        "locate_goods"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q11",
+      "procedure": "edtLocate1CodeKeyPress",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate1Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate1Code",
+          "source": "edtLocate1Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate1Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q12",
+      "procedure": "edtLocate1CodeKeyUp",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate1Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate1Code",
+          "source": "edtLocate1Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate1Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q13",
+      "procedure": "edtLocate2CodeKeyPress",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate2Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate2Code",
+          "source": "edtLocate2Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate2Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q14",
+      "procedure": "edtLocate2CodeKeyUp",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate2Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate2Code",
+          "source": "edtLocate2Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate2Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q15",
+      "procedure": "edtLocate3CodeKeyPress",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate3Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate3Code",
+          "source": "edtLocate3Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate3Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q16",
+      "procedure": "edtLocate3CodeKeyUp",
+      "fragments": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate3Code "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "locate3Code",
+          "source": "edtLocate3Code.Text"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from locate_base where branchcode = :mainForm_UserBranchCode   and locate_code = :locate3Code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q17",
+      "procedure": "FormShow",
+      "fragments": [
+        {
+          "sql": "select * from goodskind order by kind_code "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from goodskind order by kind_code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goodskind"
+      ],
+      "lookupFor": "combxKind"
+    },
+    {
+      "id": "q18",
+      "procedure": "grdMainDblClickCell",
+      "fragments": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.goodsname, g.writer, g.price, g.soldout_flag, g.pub_date, g.reg_date,   g.pubcode, g.pubname, g.book_or_not, o1.oncate1_code, o1.oncate1_name, o2.oncate2_code, o2.oncate2_name,   sm.first_instockdate, sm.last_orderdate,   nvl(lg.stand1_info, '') as stand1_info, nvl(lg.stand2_info, '') as stand2_info, nvl(lg.stand3_info, '') as stand3_info,   nvl(s.stock_ea, 0) as stock_ea,   nvl(sr.wcost_or_rprice, 0) as wcost_or_rprice, nvl(sr.event_price, 0) as event_price from  (select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price, g.soldout_flag, g.pub_date,     g.reg_date, p.pubcode, p.name as pubname, g.oncate1_code, g.oncate2_code, g.book_or_not   from goods g, pub p   where g.pubcode = p.pubcode     and g.goodscode = :goodscode  ) g,  (select * from onlinecategory1 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o1,  (select * from onlinecategory2 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o2,   (select goodscode, max(layer_name) as layer_name, max(stand1_info) as stand1_info, max(stand2_info) as stand2_info, max(stand3_info) as stand3_info    from     (select lg.goodscode, lb.layer_name,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand1_info,        '' as  stand2_info, '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate1_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as stand1_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand2_info,       '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate2_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as  stand1_info, '' as  stand2_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate3_code        and lg.branchcode = :mainForm_UserBranchCode     )    group by goodscode) lg,  (select * from stockmanage   where branchcode = :mainForm_UserBranchCode     and goodscode = :goodscode) sm,  (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea   from stock   where branchcode = :mainForm_UserBranchCode     and goodscode = :goodscode   group by goodscode) s,  (select * from goodsrate   where branchcode = :mainForm_UserBranchCode     and goodscode = :goodscode) sr where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = lg.goodscode(+)   and g.goodscode = sm.goodscode(+)   and g.goodscode = s.goodscode(+)   and g.goodscode = sr.goodscode(+) "
+        }
+      ],
+      "params": [
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[12, ARow]"
+        },
+        {
+          "name": "intToStr_combxKind_ItemIndex_1",
+          "source": "IntToStr(combxKind.ItemIndex+1)"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select g.goodscode, g.barcode, g.goodsname, g.writer, g.price, g.soldout_flag, g.pub_date, g.reg_date,   g.pubcode, g.pubname, g.book_or_not, o1.oncate1_code, o1.oncate1_name, o2.oncate2_code, o2.oncate2_name,   sm.first_instockdate, sm.last_orderdate,   coalesce(lg.stand1_info, '') as stand1_info, coalesce(lg.stand2_info, '') as stand2_info, coalesce(lg.stand3_info, '') as stand3_info,   coalesce(s.stock_ea, 0) as stock_ea,   coalesce(sr.wcost_or_rprice, 0) as wcost_or_rprice, coalesce(sr.event_price, 0) as event_price from  (select g.goodscode, g.barcode, g.name as goodsname, g.writer, g.price, g.soldout_flag, g.pub_date,     g.reg_date, p.pubcode, p.name as pubname, g.oncate1_code, g.oncate2_code, g.book_or_not   from goods g, pub p   where g.pubcode = p.pubcode     and g.goodscode = :goodscode  ) g,  (select * from onlinecategory1 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o1,  (select * from onlinecategory2 where oncate_kind = :intToStr_combxKind_ItemIndex_1) o2,   (select goodscode, max(layer_name) as layer_name, max(stand1_info) as stand1_info, max(stand2_info) as stand2_info, max(stand3_info) as stand3_info    from     (select lg.goodscode, lb.layer_name,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand1_info,        '' as  stand2_info, '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate1_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as stand1_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand2_info,       '' as  stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate2_code        and lg.branchcode = :mainForm_UserBranchCode     union all      select lg.goodscode, '' as layer_name, '' as  stand1_info, '' as  stand2_info,       ('['||lb.section_code||To_Number(lb.stand_code)||'-'||To_Number(lb.layer_no)||'-'||To_Number(lb.layer_sort)||']  '||lb.layer_name) as stand3_info      from locate_base lb, locate_goods lg      where lb.branchcode = lg.branchcode        and lb.locate_code = lg.locate3_code        and lg.branchcode = :mainForm_UserBranchCode     )    group by goodscode) lg,  (select * from stockmanage   where branchcode = :mainForm_UserBranchCode     and goodscode = :goodscode) sm,  (select goodscode, sum(commit_ea+sellout_ea+cashbuy_ea) as stock_ea   from stock   where branchcode = :mainForm_UserBranchCode     and goodscode = :goodscode   group by goodscode) s,  (select * from goodsrate   where branchcode = :mainForm_UserBranchCode     and goodscode = :goodscode) sr where g.book_or_not = o1.oncate_kind(+)   and g.oncate1_code = o1.oncate1_code(+)   and g.book_or_not = o2.oncate_kind(+)   and g.oncate1_code = o2.oncate1_code(+)   and g.oncate2_code = o2.oncate2_code(+)   and g.goodscode = lg.goodscode(+)   and g.goodscode = sm.goodscode(+)   and g.goodscode = s.goodscode(+)   and g.goodscode = sr.goodscode(+) "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "goods",
+        "goodsrate",
+        "locate_base",
+        "locate_goods",
+        "onlinecategory1",
+        "onlinecategory2",
+        "pub",
+        "stock",
+        "stockmanage"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q19",
+      "procedure": "grdMainDblClickCell",
+      "fragments": [
+        {
+          "sql": "select lg.branchcode, lg.goodscode, lg.locate1_code, lg.locate2_code, lg.locate3_code, lb.stand_info from locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and lg.branchcode = :mainForm_UserBranchCode   and lg.goodscode = :goodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[12, ARow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select lg.branchcode, lg.goodscode, lg.locate1_code, lg.locate2_code, lg.locate3_code, lb.stand_info from locate_goods lg, locate_base lb where lg.branchcode = lb.branchcode   and lg.locate1_code = lb.locate_code   and lg.branchcode = :mainForm_UserBranchCode   and lg.goodscode = :goodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base",
+        "locate_goods"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q20",
+      "procedure": "OnCate1_Display",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = :intToStr_combxKind_ItemIndex_1 order by oncate1_code "
+        }
+      ],
+      "params": [
+        {
+          "name": "intToStr_combxKind_ItemIndex_1",
+          "source": "IntToStr(combxKind.ItemIndex+1)"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory1 where oncate_kind = :intToStr_combxKind_ItemIndex_1 order by oncate1_code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory1"
+      ],
+      "lookupFor": "combxOncate1"
+    },
+    {
+      "id": "q21",
+      "procedure": "OnCate2_Display",
+      "fragments": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :intToStr_combxKind_ItemIndex_1   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate1_code, oncate2_code "
+        }
+      ],
+      "params": [
+        {
+          "name": "intToStr_combxKind_ItemIndex_1",
+          "source": "IntToStr(combxKind.ItemIndex+1)"
+        },
+        {
+          "name": "intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex",
+          "source": "IntToStr(Integer(combxOncate1.Items.Objects[combxOncate1.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from onlinecategory2 where oncate_kind = :intToStr_combxKind_ItemIndex_1   and oncate1_code = :intToStr_Integer_combxOncate1_Items_Objects_combxOncate1_ItemIndex order by oncate1_code, oncate2_code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "onlinecategory2"
+      ],
+      "lookupFor": "combxOncate2"
+    },
+    {
+      "id": "q22",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select goodscode, max(stand1_info) as stand1_info,  max(stand2_info) as stand2_info, max(stand3_info) as stand3_info from   (select lg.goodscode,      ('['||lb.section_code||' '||lb.stand_code||'-'||lb.layer_no||']  '||lb.layer_name||'  / '||lb.stand_name) as stand1_info,       '' as  stand2_info, '' as  stand3_info    from locate_base lb, locate_goods lg    where lb.branchcode = lg.branchcode      and lb.locate_code = lg.locate1_code      and lg.branchcode = :mainForm_UserBranchCode      and lg.goodscode = :goodscode   union all    select lg.goodscode, '' as stand1_info,      ('['||lb.section_code||' '||lb.stand_code||'-'||lb.layer_no||']  '||lb.layer_name||'  / '||lb.stand_name) as stand2_info,      '' as  stand3_info    from locate_base lb, locate_goods lg    where lb.branchcode = lg.branchcode      and lb.locate_code = lg.locate2_code      and lg.branchcode = :mainForm_UserBranchCode      and lg.goodscode = :goodscode   union all    select lg.goodscode, '' as  stand1_info, '' as  stand2_info,      ('['||lb.section_code||' '||lb.stand_code||'-'||lb.layer_no||']  '||lb.layer_name||'  / '||lb.stand_name) as stand3_info    from locate_base lb, locate_goods lg    where lb.branchcode = lg.branchcode      and lb.locate_code = lg.locate3_code      and lg.branchcode = :mainForm_UserBranchCode      and lg.goodscode = :goodscode   ) group by goodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[12, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select goodscode, max(stand1_info) as stand1_info,  max(stand2_info) as stand2_info, max(stand3_info) as stand3_info from   (select lg.goodscode,      ('['||lb.section_code||' '||lb.stand_code||'-'||lb.layer_no||']  '||lb.layer_name||'  / '||lb.stand_name) as stand1_info,       '' as  stand2_info, '' as  stand3_info    from locate_base lb, locate_goods lg    where lb.branchcode = lg.branchcode      and lb.locate_code = lg.locate1_code      and lg.branchcode = :mainForm_UserBranchCode      and lg.goodscode = :goodscode   union all    select lg.goodscode, '' as stand1_info,      ('['||lb.section_code||' '||lb.stand_code||'-'||lb.layer_no||']  '||lb.layer_name||'  / '||lb.stand_name) as stand2_info,      '' as  stand3_info    from locate_base lb, locate_goods lg    where lb.branchcode = lg.branchcode      and lb.locate_code = lg.locate2_code      and lg.branchcode = :mainForm_UserBranchCode      and lg.goodscode = :goodscode   union all    select lg.goodscode, '' as  stand1_info, '' as  stand2_info,      ('['||lb.section_code||' '||lb.stand_code||'-'||lb.layer_no||']  '||lb.layer_name||'  / '||lb.stand_name) as stand3_info    from locate_base lb, locate_goods lg    where lb.branchcode = lg.branchcode      and lb.locate_code = lg.locate3_code      and lg.branchcode = :mainForm_UserBranchCode      and lg.goodscode = :goodscode   ) group by goodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "locate_base",
+        "locate_goods"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q23",
+      "procedure": "DetailDataFetch",
+      "fragments": [
+        {
+          "sql": "select gr.branchcode, gr.goodscode, decode(gr.wcost_or_rprice, 0, g.price, gr.wcost_or_rprice) as sale_price, g.price from goodsrate gr, goods g where gr.goodscode = g.goodscode   and gr.branchcode = :mainForm_UserBranchCode   and gr.goodscode = :goodscode "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "goodscode",
+          "source": "grdMain.Cells[12, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select gr.branchcode, gr.goodscode, case when gr.wcost_or_rprice = 0 then g.price else gr.wcost_or_rprice end as sale_price, g.price from goodsrate gr, goods g where gr.goodscode = g.goodscode   and gr.branchcode = :mainForm_UserBranchCode   and gr.goodscode = :goodscode "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "goods",
+        "goodsrate"
+      ],
+      "auxiliary": true
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "btnRegist.OnClick \"신간등록\"",
+      "action": "popup",
+      "target": "uBM143",
+      "args": {}
+    },
+    {
+      "trigger": "btnRegist2.OnClick \"이중정가등록\"",
+      "action": "popup",
+      "target": "uBM143",
+      "args": {}
+    },
+    {
+      "trigger": "mnuGoodsOrder.OnClick",
+      "action": "popup",
+      "target": "uBM161",
+      "args": {}
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색\r\n(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "검색취소\r\n   (F7)",
+      "handler": "btnClearClick"
+    },
+    {
+      "caption": "신간등록",
+      "handler": "btnRegistClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "위치변경 (F1)",
+      "handler": "btnLocateChangeClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelSaveClick"
+    },
+    {
+      "caption": "등 록",
+      "handler": "btnLocatePanelRegistClick"
+    },
+    {
+      "caption": "취 소",
+      "handler": "btnLocatePanelCancelClick"
+    },
+    {
+      "caption": "삭제",
+      "handler": "btnLocate1DeleteClick"
+    },
+    {
+      "caption": "삭제",
+      "handler": "btnLocate2DeleteClick"
+    },
+    {
+      "caption": "삭제",
+      "handler": "btnLocate3DeleteClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report142"
+    ],
+    "reportFile": "Report/bm142.fr3"
+  },
+  "warnings": [
+    "q1: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함",
+    "q18: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

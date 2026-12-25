@@ -1,0 +1,242 @@
+{
+  "unit": "uBM533",
+  "title": "베스트셀러-독자",
+  "progId": "4533",
+  "size": {
+    "width": 1243,
+    "height": 637
+  },
+  "conditions": [
+    {
+      "control": "cmbbxBranch",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=nIndex",
+      "optionsFrom": "허용 지점(MainForm.AccessBranch)"
+    },
+    {
+      "control": "cmbbxObject",
+      "type": "select",
+      "label": "",
+      "default": "ItemIndex=0",
+      "optionsFrom": "q2"
+    },
+    {
+      "control": "edtRank",
+      "type": "number",
+      "label": "순위"
+    },
+    {
+      "control": "dtpFromDate",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    },
+    {
+      "control": "dtpToDate",
+      "type": "date",
+      "label": "조회기간",
+      "default": "today"
+    }
+  ],
+  "grids": [
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "순위",
+          "width": 40,
+          "align": "center",
+          "field": "ranking"
+        },
+        {
+          "index": 1,
+          "title": "ISBN",
+          "width": 148,
+          "align": "center",
+          "field": "barcode"
+        },
+        {
+          "index": 2,
+          "title": "도서명",
+          "width": 349,
+          "align": "left",
+          "field": "goodsname"
+        },
+        {
+          "index": 3,
+          "title": "출판사명",
+          "width": 126,
+          "align": "left",
+          "field": "pubname"
+        },
+        {
+          "index": 4,
+          "title": "저자명",
+          "width": 104,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 5,
+          "title": "정가",
+          "width": 71,
+          "align": "right",
+          "field": "price"
+        },
+        {
+          "index": 6,
+          "title": "판매수량",
+          "width": 60,
+          "align": "right",
+          "field": "sale_ea"
+        },
+        {
+          "index": 7,
+          "title": "대분류명",
+          "width": 154,
+          "align": "left",
+          "field": "oncate1_name"
+        },
+        {
+          "index": 8,
+          "title": "중분류명",
+          "width": 183,
+          "align": "left",
+          "field": "oncate2_name"
+        }
+      ],
+      "hiddenColumns": []
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select rank() over (order by s.sale_ea desc) as ranking, g.barcode, g.name as goodsname,   p.name as pubname, g.writer, g.price, s.sale_ea, o1.oncate1_name, o2.oncate2_name from goods g, pub p, onlinecategory1 o1, onlinecategory2 o2,     (select goodscode, sum(ea) as sale_ea      from (select * from salede union all select * from tsalede)      where sale_date between :fromDate and :toDate        and salediv_flag in ('1','2') "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "       and branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N') and ((MainForm.UserBranchCode = '201') or (MainForm.UserBranchCode = '204')) and cmbbxBranch.ItemIndex <> 0",
+          "sql": "       and branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N') and (not ((MainForm.UserBranchCode = '201') or (MainForm.UserBranchCode = '204')))",
+          "sql": "       and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     group by goodscode) s where g.pubcode = p.pubcode   and g.book_or_not = o1.oncate_kind   and g.oncate1_code = o1.oncate1_code   and g.book_or_not = o2.oncate_kind   and g.oncate1_code = o2.oncate1_code   and g.oncate2_code = o2.oncate2_code   and g.goodscode = s.goodscode   and g.obj_code = :object "
+        }
+      ],
+      "params": [
+        {
+          "name": "fromDate",
+          "source": "xFromDate"
+        },
+        {
+          "name": "toDate",
+          "source": "xToDate"
+        },
+        {
+          "name": "branchCode",
+          "source": "IntToStr(Integer(cmbbxBranch.Items.Objects[cmbbxBranch.ItemIndex]))"
+        },
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "object",
+          "source": "IntToStr(Integer(cmbbxObject.Items.Objects[cmbbxObject.ItemIndex]))"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select rank() over (order by s.sale_ea desc) as ranking, g.barcode, g.name as goodsname,   p.name as pubname, g.writer, g.price, s.sale_ea, o1.oncate1_name, o2.oncate2_name from goods g, pub p, onlinecategory1 o1, onlinecategory2 o2,     (select goodscode, sum(ea) as sale_ea      from (select * from salede union all select * from tsalede)      where sale_date between :fromDate and :toDate        and salediv_flag in ('1','2') "
+        },
+        {
+          "when": "MainForm.UserLevel3 = 'N' and cmbbxBranch.ItemIndex <> 0",
+          "sql": "       and branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N') and ((MainForm.UserBranchCode = '201') or (MainForm.UserBranchCode = '204')) and cmbbxBranch.ItemIndex <> 0",
+          "sql": "       and branchcode = :branchCode "
+        },
+        {
+          "when": "not (MainForm.UserLevel3 = 'N') and (not ((MainForm.UserBranchCode = '201') or (MainForm.UserBranchCode = '204')))",
+          "sql": "       and branchcode = :mainForm_UserBranchCode "
+        },
+        {
+          "sql": "     group by goodscode) s where g.pubcode = p.pubcode   and g.book_or_not = o1.oncate_kind   and g.oncate1_code = o1.oncate1_code   and g.book_or_not = o2.oncate_kind   and g.oncate1_code = o2.oncate1_code   and g.oncate2_code = o2.oncate2_code   and g.goodscode = s.goodscode   and g.obj_code = :object "
+        }
+      ],
+      "manual": [
+        "DuckDB에서는 `salede ∪ tsalede` 하위 쿼리를 `salede_all` 뷰로 바꿈"
+      ],
+      "tables": [
+        "goods",
+        "onlinecategory1",
+        "onlinecategory2",
+        "pub",
+        "salede",
+        "tsalede"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q2",
+      "procedure": "FormCreate",
+      "fragments": [
+        {
+          "sql": "select * from objectcategory order by obj_code "
+        }
+      ],
+      "params": [],
+      "standardSql": [
+        {
+          "sql": "select * from objectcategory order by obj_code "
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "objectcategory"
+      ],
+      "lookupFor": "cmbbxObject"
+    }
+  ],
+  "interactions": [],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "엑셀저장",
+      "handler": "btnExcelClick"
+    }
+  ],
+  "output": {
+    "excel": [
+      "grdMain"
+    ],
+    "print": true,
+    "reportComponents": [
+      "Report533"
+    ],
+    "reportFile": "Report/bm533.fr3"
+  },
+  "warnings": []
+}

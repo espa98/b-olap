@@ -1,0 +1,432 @@
+{
+  "unit": "uBM167",
+  "title": "전송실패현황",
+  "progId": "1268",
+  "size": {
+    "width": 930,
+    "height": 616
+  },
+  "conditions": [],
+  "grids": [
+    {
+      "name": "grdOrder",
+      "heading": "주문목록",
+      "fixedRows": 1,
+      "hasFooter": true,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 24,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "inttostr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "도서명",
+          "width": 234,
+          "align": "left",
+          "field": "gname",
+          "footer": [
+            {
+              "expr": "' 합 계'"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "출판사명",
+          "width": 107,
+          "align": "left",
+          "field": "pname"
+        },
+        {
+          "index": 3,
+          "title": "저자명",
+          "width": 86,
+          "align": "left",
+          "field": "writer"
+        },
+        {
+          "index": 4,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'고객'",
+              "when": "fieldbyname('order_kind').asstring = '1'"
+            },
+            {
+              "expr": "'총판'",
+              "when": "not (fieldbyname('order_kind').asstring = '1') and fieldbyname('order_kind').asstring = '2'"
+            },
+            {
+              "expr": "'일반'",
+              "when": "not (fieldbyname('order_kind').asstring = '1') and not (fieldbyname('order_kind').asstring = '2')"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "구분",
+          "width": 34,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'위탁'",
+              "when": "fieldbyname('buydiv_flag').asinteger = 1"
+            },
+            {
+              "expr": "'현매'",
+              "when": "fieldbyname('buydiv_flag').asinteger = 3"
+            }
+          ],
+          "footer": [
+            {
+              "expr": "ColumnSum(5, 1, RowCount-2)"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "수량",
+          "width": 41,
+          "align": "right",
+          "field": "goods_ea"
+        },
+        {
+          "index": 7,
+          "title": "작성자",
+          "width": 61,
+          "align": "left",
+          "field": "ename"
+        },
+        {
+          "index": 8,
+          "title": "비고",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "'노원1'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '201'"
+            },
+            {
+              "expr": "'연신'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '202'"
+            },
+            {
+              "expr": "'노원2'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '203'"
+            },
+            {
+              "expr": "'연신2'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '205'"
+            },
+            {
+              "expr": "'중계'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '206'"
+            },
+            {
+              "expr": "'중계2'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '207'"
+            },
+            {
+              "expr": "'5매장'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '208'"
+            },
+            {
+              "expr": "'5매장2'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '209'"
+            },
+            {
+              "expr": "'신촌'",
+              "when": "fieldbyname('branchcode').AsString <> MainForm.UserBranchCode and fieldbyname('branchcode').AsString = '210'"
+            },
+            {
+              "expr": "''",
+              "when": "not (fieldbyname('branchcode').AsString <> MainForm.UserBranchCode)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 11,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "special_flag"
+        },
+        {
+          "index": 12,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buydiv_flag"
+        },
+        {
+          "index": 13,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goods_ea"
+        },
+        {
+          "index": 14,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_date"
+        },
+        {
+          "index": 15,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "buy_rate"
+        },
+        {
+          "index": 16,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_kind"
+        },
+        {
+          "index": 17,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_flag"
+        },
+        {
+          "index": 18,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "branchcode"
+        },
+        {
+          "index": 19,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_branchcode"
+        },
+        {
+          "index": 20,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "order_index"
+        },
+        {
+          "index": 21,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "goods_price"
+        }
+      ]
+    },
+    {
+      "name": "grdMain",
+      "heading": "검색목록",
+      "fixedRows": 1,
+      "hasFooter": false,
+      "columns": [
+        {
+          "index": 0,
+          "title": "No",
+          "width": 31,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "IntToStr(i)"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "title": "코드",
+          "width": 44,
+          "align": "center",
+          "field": "bizcode"
+        },
+        {
+          "index": 2,
+          "title": "매입처명",
+          "width": 112,
+          "align": "left",
+          "field": "name",
+          "computed": [
+            {
+              "expr": "FieldByName('name').asstring + ' (일원화)'",
+              "when": "FieldByName('order_kind').asinteger > 0"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "보류",
+          "width": 64,
+          "align": "center",
+          "computed": [
+            {
+              "expr": "(버튼·체크 칸)"
+            }
+          ]
+        }
+      ],
+      "hiddenColumns": [
+        {
+          "index": 4,
+          "title": "",
+          "width": 54,
+          "align": "left",
+          "field": "biztel"
+        },
+        {
+          "index": 5,
+          "title": "",
+          "width": 64,
+          "align": "left",
+          "field": "bizfax"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "procedure": "ApprovalPrint",
+      "fragments": [
+        {
+          "sql": "select * from Branch where BranchCode = :mainForm_UserBranchCode"
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select * from Branch where BranchCode = :mainForm_UserBranchCode"
+        }
+      ],
+      "manual": [],
+      "tables": [
+        "branch"
+      ],
+      "auxiliary": true
+    },
+    {
+      "id": "q2",
+      "procedure": "btnFindClick",
+      "fragments": [
+        {
+          "sql": "select b.bizcode, b.name, sum(o.order_kind) as order_kind,   nvl(bd.tel1, '') as biztel, nvl(bd.fax, '') as bizfax from (select bizcode, 0 as order_kind       from orders       where orderstate_flag = '3'          and branchcode = :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode      union all       select bizcode, 1 as order_kind       from orders       where orderstate_flag = '3'          and branchCode <> :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode      union all       select bizcode, 0 as order_kind       from orders2       where orderstate_flag = '3'          and branchcode = :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode      union all       select bizcode, 1 as order_kind       from orders2       where orderstate_flag = '3'          and branchCode <> :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode       ) o, biz b, (select * from bizde where branchcode = :mainForm_UserBranchCode) bd where o.bizcode = b.bizcode   and o.bizcode = bd.bizcode(+) group by b.bizcode, b.name, bd.tel1, bd.fax order by b.name "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select b.bizcode, b.name, sum(o.order_kind) as order_kind,   coalesce(bd.tel1, '') as biztel, coalesce(bd.fax, '') as bizfax from (select bizcode, 0 as order_kind       from orders       where orderstate_flag = '3'          and branchcode = :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode      union all       select bizcode, 1 as order_kind       from orders       where orderstate_flag = '3'          and branchCode <> :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode      union all       select bizcode, 0 as order_kind       from orders2       where orderstate_flag = '3'          and branchcode = :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode      union all       select bizcode, 1 as order_kind       from orders2       where orderstate_flag = '3'          and branchCode <> :mainForm_UserBranchCode         and order_branchCode = :mainForm_UserBranchCode       ) o, biz b, (select * from bizde where branchcode = :mainForm_UserBranchCode) bd where o.bizcode = b.bizcode   and o.bizcode = bd.bizcode(+) group by b.bizcode, b.name, bd.tel1, bd.fax order by b.name "
+        }
+      ],
+      "manual": [
+        "`(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+      ],
+      "tables": [
+        "bizde",
+        "orders",
+        "orders2"
+      ],
+      "grid": "grdMain"
+    },
+    {
+      "id": "q3",
+      "procedure": "OrderDataFetch",
+      "fragments": [
+        {
+          "sql": "select gname, pname, writer, special_flag, buydiv_flag, goods_ea, order_date, buy_rate,   goods_price, ename, order_flag, order_kind, order_flag, branchcode, order_branchcode, order_index from (select g.name as gname, p.name as pname, g.writer, o.special_flag, o.buydiv_flag, o.goods_ea,         nvl(g.price, 0) as goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 0 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, 0 as order_index       from orders o, goods g, pub p, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode = :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and g.pubcode = p.pubcode         and o.goodscode = g.goodscode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode      union all       select g.name as gname, p.name as pname, g.writer, o.special_flag, o.buydiv_flag, o.goods_ea,         nvl(g.price, 0) as goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 0 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, 0 as order_index       from orders o, goods g, pub p, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode <> :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and g.pubcode = p.pubcode         and o.goodscode = g.goodscode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode      union all       select o.goodsname as gname, o.pubname as pname, '' as writer, o.special_flag,         o.buydiv_flag, o.goods_ea, goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 2 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, order_index       from orders2 o, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode = :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode      union all       select o.goodsname as gname, o.pubname as pname, '' as writer, o.special_flag,         o.buydiv_flag, o.goods_ea, goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 2 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, order_index       from orders2 o, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode <> :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode) order by gname, pname, special_flag, buydiv_flag, order_index "
+        }
+      ],
+      "params": [
+        {
+          "name": "mainForm_UserBranchCode",
+          "source": "MainForm.UserBranchCode"
+        },
+        {
+          "name": "bizcode",
+          "source": "grdMain.Cells[1, iRow]"
+        }
+      ],
+      "standardSql": [
+        {
+          "sql": "select gname, pname, writer, special_flag, buydiv_flag, goods_ea, order_date, buy_rate,   goods_price, ename, order_flag, order_kind, order_flag, branchcode, order_branchcode, order_index from (select g.name as gname, p.name as pname, g.writer, o.special_flag, o.buydiv_flag, o.goods_ea,         coalesce(g.price, 0) as goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 0 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, 0 as order_index       from orders o, goods g, pub p, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode = :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and g.pubcode = p.pubcode         and o.goodscode = g.goodscode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode      union all       select g.name as gname, p.name as pname, g.writer, o.special_flag, o.buydiv_flag, o.goods_ea,         coalesce(g.price, 0) as goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 0 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, 0 as order_index       from orders o, goods g, pub p, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode <> :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and g.pubcode = p.pubcode         and o.goodscode = g.goodscode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode      union all       select o.goodsname as gname, o.pubname as pname, '' as writer, o.special_flag,         o.buydiv_flag, o.goods_ea, goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 2 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, order_index       from orders2 o, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode = :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode      union all       select o.goodsname as gname, o.pubname as pname, '' as writer, o.special_flag,         o.buydiv_flag, o.goods_ea, goods_price, to_date(o.order_date,'yyyy-mm-dd') as order_date,         o.buy_rate, e.name as ename, 2 as order_kind, o.order_flag, o.branchcode, o.order_branchcode, order_index       from orders2 o, employeemanage e       where o.orderstate_flag = '3'         and o.branchcode <> :mainForm_UserBranchCode         and o.order_branchcode = :mainForm_UserBranchCode         and o.emp_no = e.emp_no         and o.bizcode = :bizcode) order by gname, pname, special_flag, buydiv_flag, order_index "
+        }
+      ],
+      "manual": [
+        "날짜 변환 함수 확인 필요"
+      ],
+      "tables": [
+        "employeemanage",
+        "goods",
+        "orders",
+        "orders2",
+        "pub"
+      ],
+      "grid": "grdOrder"
+    }
+  ],
+  "interactions": [
+    {
+      "trigger": "grdMain.OnRowChanging",
+      "action": "query",
+      "target": "q3 → grdOrder"
+    }
+  ],
+  "buttons": [
+    {
+      "caption": "검색(F5)",
+      "handler": "btnFindClick"
+    },
+    {
+      "caption": "닫기",
+      "handler": "btnCloseClick"
+    },
+    {
+      "caption": "매입처별확정",
+      "handler": "btnBizApplovalClick"
+    },
+    {
+      "caption": "전체확정",
+      "handler": "btnAllApplovalClick"
+    }
+  ],
+  "output": {
+    "excel": [],
+    "print": true,
+    "reportComponents": [
+      "frxReport167"
+    ],
+    "reportFile": "Report/bm167.fr3"
+  },
+  "warnings": [
+    "q2: `(+)` 외부 조인을 LEFT JOIN으로 직접 바꿔야 함"
+  ]
+}

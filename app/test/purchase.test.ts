@@ -23,7 +23,7 @@ const dir = mkdtempSync(join(tmpdir(), 'bolap-buy-'));
 before(async () => {
   source = await duckDbSource(sampleSetup(today));
   const webdb = openWebDb(':memory:');
-  user = await loadUser(source, webdb, 'S0001');
+  user = await loadUser(source, 'S0001');
   webdb.close();
 });
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -614,6 +614,6 @@ test('수불현황: 매입·반품현황(II)와 줄·값이 같고, 상세 창�
 
 test('수불현황은 프로그램 권한 없이 모든 직원에게 보인다', async () => {
   const webdb = openWebDb(':memory:');
-  for (const empNo of ['S0001', 'S0003']) assert.ok((await loadUser(source, webdb, empNo)).menu.includes('bm299'), empNo);
+  for (const empNo of ['S0001', 'S0003']) assert.ok((await loadUser(source, empNo)).menu.includes('bm299'), empNo);
   webdb.close();
 });

@@ -10,6 +10,28 @@ import type { Warehouse } from './etl/warehouse.ts';
  *        조회 결과를 키별로 더해 합치는 화면에만 켠다
  */
 export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean }> = {
+  // 베스트셀러(4단계): 판매수량은 분할 조회, 도서 정보는 업무 DB
+  bm531: { duckdb: false, split: true },
+  bm532: { duckdb: false, split: true },
+  bm533: { duckdb: false, split: true },
+  // 주문(4단계): 당일 상태가 필요해 업무 DB에서만
+  bm166: { duckdb: false },
+  bm167: { duckdb: false },
+  bm168: { duckdb: false },
+  bm981: { duckdb: false },
+  bm982: { duckdb: false },
+  bm983: { duckdb: false },
+  bm985: { duckdb: false },
+  bm986: { duckdb: false },
+  bm987: { duckdb: false },
+  bm811: { duckdb: false },
+  bm851: { duckdb: false },
+  bm852: { duckdb: false },
+  bm853: { duckdb: false },
+  bm854: { duckdb: false },
+  // 거래처·공지(4단계): 기간이 없고 자료가 작다
+  bm135: { duckdb: false },
+  bm123: { duckdb: false },
   // 매입(2단계)
   // 반품. 351은 등록일자로도 조회해(저장소는 확정일자로 나눔) 업무 DB에서 읽는다
   bm351: { duckdb: false },

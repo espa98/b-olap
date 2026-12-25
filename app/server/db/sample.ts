@@ -327,6 +327,58 @@ export function sampleSetup(today = new Date()) {
     await run('alter table bizde add column limit_money integer');
     await run(`create table pay (branchcode varchar, pay_no varchar, pay_date varchar, bizcode varchar, memo varchar, co_ca_decisionmoney integer,
       co_dr_decisionmoney integer, co_on_decisionmoney integer, ca_ca_decisionmoney integer, ca_dr_decisionmoney integer, ca_on_decisionmoney integer)`);
+    // 거래처현황(uBM135)
+    for (const column of ['ceo', 'addr', 'post']) await run(`alter table biz add column ${column} varchar`);
+    await run("update biz set ceo = '샘플대표', addr = '샘플시 샘플구 1', post = '123456'");
+    await run('alter table bizde add column buy_rate integer');
+    for (const column of ['bizstop_flag', 'direct_flag', 'purchase_flag']) await run(`alter table bizde add column ${column} varchar`);
+    await run("update bizde set buy_rate = 70, limit_money = 1000, direct_flag = '1', purchase_flag = '0', bizstop_flag = '0'");
+    await run("update bizde set bizstop_flag = '1' where bizcode = '10002'");
+    // 베스트셀러(uBM531~533): 중분류와 독자대상
+    await run("update goods set oncate2_code = '01' where book_or_not = '1' and oncate1_code in ('01', '02')");
+    await run('alter table goods add column obj_code integer');
+    await run("update goods set obj_code = case when right(goodscode, 1) in ('1', '3', '5') then 2 else 1 end");
+    await run('create table objectcategory (obj_code integer, obj_name varchar)');
+    await insert('objectcategory', [[1, '샘플일반'], [2, '샘플어린이']]);
+    // 주문(uBM166~168): 1 예정, 3 확정 전, 4 확정. 202는 201이 대신 주문하는 지점
+    await run(`create table orders (branchcode varchar, order_branchcode varchar, orderstate_flag varchar, bizcode varchar, goodscode varchar,
+      goods_ea integer, instock_ea integer, order_flag varchar, special_flag varchar, buydiv_flag varchar, order_date varchar, fax_date varchar, emp_no varchar)`);
+    const order = (branch: string, state: string, biz: string, goodsNo: number, ea: number, date: string) =>
+      [branch, '201', state, biz, `G${String(goodsNo).padStart(5, '0')}`, ea, state === '4' ? ea - 1 : 0, '3', '0', '1', date, state === '4' ? date : '', 'S0002'];
+    await insert('orders', [
+      order('202', '1', '10001', 2, 4, ymd(today)),
+      order('201', '1', '10001', 2, 3, ymd(today)), order('201', '1', '10003', 3, 1, ymd(today)),
+      order('201', '3', '10001', 4, 2, ymd(today)), order('202', '3', '10001', 6, 5, ymd(today)), order('201', '3', '10003', 8, 1, ymd(today)),
+      order('201', '4', '10001', 2, 4, ymd(today)), order('201', '4', '10004', 10, 2, ymd(today)), order('201', '4', '10001', 8, 7, '20260105'),
+    ]);
+    await run(`create table orders2 (branchcode varchar, order_branchcode varchar, orderstate_flag varchar, bizcode varchar, goodsname varchar,
+      pubname varchar, special_flag varchar, buydiv_flag varchar, goods_ea integer, order_index integer, emp_no varchar)`);
+    await insert('orders2', [['201', '201', '3', '10001', '샘플총판도서', '샘플총판출판', '0', '3', 9, 1, 'S0002']]);
+    // 의뢰 주문(uBM985·986): 202가 의뢰하고 201이 대신 주문
+    await insert('orders', [['202', '201', '4', '10001', 'G00002', 6, 0, '3', '0', '1', ymd(today), ymd(today), 'S0002']]);
+    // 반품 예정(uBM987)
+    await run('alter table return add column memo varchar');
+    // 출고의뢰(uBM811)
+    await run('create table request (req_date varchar, goodscode varchar, special_flag varchar, f_branchcode varchar, t_branchcode varchar, req_ea integer, req_yn varchar)');
+    await insert('request', [[ymd(today), 'G00002', '0', '201', '202', 2, '1'], [ymd(today), 'G00003', '0', '201', '202', 1, '2']]);
+    // 내부업무(uBM851~854): 201 → 202. I1은 일반, I2는 물류 전표(매절)
+    await run('alter table intrade add column did_print varchar');
+    await run("update intrade set did_print = '1'");
+    for (const column of ['buydiv_flag', 'buy_cost', 'buy_rate', 'goods_price', 'goods_index']) await run(`alter table intradede add column ${column} ${column === 'buydiv_flag' ? 'varchar' : 'integer'}`);
+    await run("update intradede set buydiv_flag = case when right(goodscode, 1) in ('1', '2', '3') then '1' else '3' end, buy_cost = 6000, buy_rate = 60, goods_price = 10000, goods_index = 1");
+    await run('create table intrade2 as select * from intrade limit 0');
+    await run('create table intradede2 as select * from intradede limit 0');
+    await insert('intrade2', [['I2', '201', '202', ymd(today), ymd(today), '4', '1']]);
+    await run("insert into intradede2 (intra_no, goodscode, intra_ea, bizcode, buy_money, buydiv_flag, buy_cost, buy_rate, goods_price, goods_index) values ('I2', 'G00002', 5, '10001', 30000, '2', 6000, 60, 10000, 1)");
+    // 공지사항(uBM123)
+    await run('create table notices (noti_code varchar, noti_caption varchar, noti_contents varchar, from_date varchar, to_date varchar, reg_date varchar, emp_no varchar, finish_flag varchar)');
+    await insert('notices', [
+      ['00000001', '샘플 지난 공지', '지난 공지 내용', '20260101', '20260131', '20260101', 'S0001', '1'],
+      ['00000002', '샘플 재고조사 안내', '첫째 줄\n둘째 줄', ymd(today), ymd(today), ymd(today), 'S0001', '0'],
+    ]);
+    await run('create table notices_reply (noti_code varchar, noti_serial varchar, noti_reply varchar, emp_no varchar, reg_date varchar)');
+    await insert('notices_reply', [['00000002', '02', '두 번째 댓글', 'S0003', ymd(today)], ['00000002', '01', '첫 번째 댓글', 'S0002', ymd(today)]]);
+
     await run('create table settle (branchcode varchar, settle_date varchar, bizcode varchar, money integer, memo varchar)');
     await run('create table account_compare (branchcode varchar, bizcode varchar, compare_date varchar, dd_settle_money integer, memo varchar)');
     const pays: (string | number)[][] = [];
@@ -413,16 +465,17 @@ export function sampleSetup(today = new Date()) {
       ['201', '20111', 'C4', stamp, 'B1', '99', '현금영수증', '샘플영수', 0, 5500, 0],
     ]);
 
-    await run(`create table employeemanage (emp_no varchar, id varchar, password varchar, name varchar, branchcode varchar, right_ck3 varchar, work_flag varchar, email varchar)`);
+    await run(`create table employeemanage (emp_no varchar, id varchar, password varchar, name varchar, branchcode varchar, right_ck2 varchar, work_flag varchar, email varchar)`);
     await insert('employeemanage', [
-      ['S0001', 'hq', SAMPLE_PASSWORD, '샘플본사', '201', 'N', '1', ''],
-      ['S0002', 'branch', SAMPLE_PASSWORD, '샘플지점장', '201', 'B', '1', ''],
-      ['S0003', 'staff', SAMPLE_PASSWORD, '샘플직원', '202', '', '1', ''],
-      ['S0004', 'retired', SAMPLE_PASSWORD, '샘플퇴직', '201', 'N', '3', ''],
+      ['S0001', 'hq', SAMPLE_PASSWORD, '샘플본사', '201', '1', '1', ''],
+      ['S0002', 'branch', SAMPLE_PASSWORD, '샘플지점장', '201', '1', '1', ''],
+      ['S0003', 'staff', SAMPLE_PASSWORD, '샘플직원', '202', '1', '1', ''],
+      ['S0004', 'retired', SAMPLE_PASSWORD, '샘플퇴직', '201', '1', '3', ''],
+      ['S0005', 'noweb', SAMPLE_PASSWORD, '샘플미허용', '201', '0', '1', ''],
     ]);
 
     await run(`create table programlist (prog_id varchar, name varchar)`);
-    await insert('programlist', [['6201', 'BM410'], ['6206', 'BM415'], ['6250', 'BM450'], ['6210', 'BM419'], ['6213', 'BM423'], ['7113', 'BM713'], ['7153', 'BM7113'], ['7505', 'BM755'], ['7506', 'BM756'], ['7503', 'BM753'], ['7507', 'BM757'], ['7508', 'BM758'], ['7509', 'BM759'], ['7511', 'BM761'], ['7501', 'BM751'], ['7510', 'BM760'], ['7502', 'BM752'], ['7702', 'BM772'], ['7703', 'BM773'], ['7704', 'BM774'], ['7106', 'BM706'], ['7109', 'BM709'], ['6251', 'BM451'], ['6252', 'BM452'], ['6259', 'BM459'], ['6260', 'BM460'], ['6261', 'BM461'], ['6253', 'BM453'], ['6254', 'BM454'], ['6255', 'BM455'], ['6256', 'BM456'], ['6257', 'BM457'], ['6258', 'BM458'], ['6286', 'BM486'], ['6287', 'BM487'], ['6288', 'BM488'], ['9501', 'BM951'], ['9504', 'BM954'], ['9505', 'BM955'], ['9506', 'BM956'], ['9023', 'BM923'], ['9031', 'BM931'], ['9711', 'BM977'], ['9701', 'BM971'], ['9702', 'BM972'], ['9703', 'BM973'], ['9704', 'BM974'], ['9712', 'BM978'], ['9502', 'BM952'], ['9503', 'BM953'], ['9507', 'BM957'], ['6111', 'BM351'], ['6115', 'BM355'], ['6119', 'BM359'], ['6191', 'BM391'], ['6195', 'BM395'], ['6113', 'BM353'], ['6118', 'BM358'], ['6112', 'BM352'], ['6114', 'BM354'], ['6116', 'BM356'], ['6117', 'BM357'], ['6011', 'BM251'], ['6091', 'BM291'], ['6095', 'BM295'], ['6013', 'BM253'], ['6018', 'BM258'], ['6012', 'BM252'], ['6014', 'BM254'], ['6015', 'BM255'], ['6016', 'BM256'], ['6017', 'BM257'], ['4101', 'BM151'], ['4102', 'BM152'], ['4112', 'BM654'], ['4117', 'BM661'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191'], ['4116', 'BM660'], ['4201', 'BM551'], ['4401', 'BM571'], ['4403', 'BM573'], ['4520', 'BM560'], ['4521', 'BM561'], ['4202', 'BM552'], ['4203', 'BM553'], ['4204', 'BM554'], ['4205', 'BM555'], ['4206', 'BM556'], ['4207', 'BM557'], ['4208', 'BM558'], ['4209', 'BM559'], ['4402', 'BM572'], ['4404', 'BM574'], ['4405', 'BM575'], ['6601', 'BM1011'], ['6602', 'BM1012'], ['6603', 'BM1013'], ['6604', 'BM1014'], ['6605', 'BM1015'], ['6606', 'BM1016'], ['6613', 'BM1023'], ['4501', 'BM581'], ['4518', 'BM598'], ['4509', 'BM589'], ['4513', 'BM593'], ['4514', 'BM594'], ['4515', 'BM595'], ['4516', 'BM596'], ['4517', 'BM597'], ['1092', 'BM192'], ['1093', 'BM193'], ['1094', 'BM194'], ['1095', 'BM195'], ['1096', 'BM196'], ['1097', 'BM197'], ['4103', 'BM153'], ['4104', 'BM154'], ['4105', 'BM155'], ['4504', 'BM584'], ['4505', 'BM585'], ['4522', 'BM562'], ['4502', 'BM582'], ['4503', 'BM583'], ['4512', 'BM592'], ['4536', 'BM563'], ['4511', 'BM591'], ['4506', 'BM586'], ['4507', 'BM587'], ['4508', 'BM588'], ['9908', 'BM998'], ['9906', 'BM996'], ['9907', 'BM997'], ['9902', 'BM992'], ['9904', 'BM994'], ['9905', 'BM995']]);
+    await insert('programlist', [['6201', 'BM410'], ['6206', 'BM415'], ['6250', 'BM450'], ['6210', 'BM419'], ['6213', 'BM423'], ['7113', 'BM713'], ['7153', 'BM7113'], ['7505', 'BM755'], ['7506', 'BM756'], ['7503', 'BM753'], ['7507', 'BM757'], ['7508', 'BM758'], ['7509', 'BM759'], ['7511', 'BM761'], ['7501', 'BM751'], ['7510', 'BM760'], ['7502', 'BM752'], ['7702', 'BM772'], ['7703', 'BM773'], ['7704', 'BM774'], ['7106', 'BM706'], ['7109', 'BM709'], ['6251', 'BM451'], ['6252', 'BM452'], ['6259', 'BM459'], ['6260', 'BM460'], ['6261', 'BM461'], ['6253', 'BM453'], ['6254', 'BM454'], ['6255', 'BM455'], ['6256', 'BM456'], ['6257', 'BM457'], ['6258', 'BM458'], ['6286', 'BM486'], ['6287', 'BM487'], ['6288', 'BM488'], ['9501', 'BM951'], ['9504', 'BM954'], ['9505', 'BM955'], ['9506', 'BM956'], ['9023', 'BM923'], ['9031', 'BM931'], ['9711', 'BM977'], ['9701', 'BM971'], ['9702', 'BM972'], ['9703', 'BM973'], ['9704', 'BM974'], ['9712', 'BM978'], ['9502', 'BM952'], ['9503', 'BM953'], ['9507', 'BM957'], ['6111', 'BM351'], ['6115', 'BM355'], ['6119', 'BM359'], ['6191', 'BM391'], ['6195', 'BM395'], ['6113', 'BM353'], ['6118', 'BM358'], ['6112', 'BM352'], ['6114', 'BM354'], ['6116', 'BM356'], ['6117', 'BM357'], ['6011', 'BM251'], ['6091', 'BM291'], ['6095', 'BM295'], ['6013', 'BM253'], ['6018', 'BM258'], ['6012', 'BM252'], ['6014', 'BM254'], ['6015', 'BM255'], ['6016', 'BM256'], ['6017', 'BM257'], ['4101', 'BM151'], ['4102', 'BM152'], ['4112', 'BM654'], ['4117', 'BM661'], ['4111', 'BM651'], ['4115', 'BM659'], ['1091', 'BM191'], ['4116', 'BM660'], ['4201', 'BM551'], ['4401', 'BM571'], ['4403', 'BM573'], ['4520', 'BM560'], ['4521', 'BM561'], ['4202', 'BM552'], ['4203', 'BM553'], ['4204', 'BM554'], ['4205', 'BM555'], ['4206', 'BM556'], ['4207', 'BM557'], ['4208', 'BM558'], ['4209', 'BM559'], ['4402', 'BM572'], ['4404', 'BM574'], ['4405', 'BM575'], ['6601', 'BM1011'], ['6602', 'BM1012'], ['6603', 'BM1013'], ['6604', 'BM1014'], ['6605', 'BM1015'], ['6606', 'BM1016'], ['6613', 'BM1023'], ['4501', 'BM581'], ['4518', 'BM598'], ['4509', 'BM589'], ['4513', 'BM593'], ['4514', 'BM594'], ['4515', 'BM595'], ['4516', 'BM596'], ['4517', 'BM597'], ['1092', 'BM192'], ['1093', 'BM193'], ['1094', 'BM194'], ['1095', 'BM195'], ['1096', 'BM196'], ['1097', 'BM197'], ['4103', 'BM153'], ['4104', 'BM154'], ['4105', 'BM155'], ['4504', 'BM584'], ['4505', 'BM585'], ['4522', 'BM562'], ['4502', 'BM582'], ['4503', 'BM583'], ['4512', 'BM592'], ['4536', 'BM563'], ['4511', 'BM591'], ['4506', 'BM586'], ['4507', 'BM587'], ['4508', 'BM588'], ['9908', 'BM998'], ['9906', 'BM996'], ['9907', 'BM997'], ['9902', 'BM992'], ['9904', 'BM994'], ['9905', 'BM995'], ['1009', 'BM135'], ['1023', 'BM123'], ['4531', 'BM531'], ['4532', 'BM532'], ['4533', 'BM533'], ['1267', 'BM166'], ['1268', 'BM167'], ['1269', 'BM168'], ['9801', 'BM981'], ['9802', 'BM982'], ['9803', 'BM983'], ['9805', 'BM985'], ['9806', 'BM986'], ['9807', 'BM987'], ['8111', 'BM811'], ['8501', 'BM851'], ['8502', 'BM852'], ['8503', 'BM853'], ['8504', 'BM854']]);
 
     // staff는 4111(매입처별 판매현황 II) 차단
     await run(`create table "right" (emp_no varchar, prog_id varchar, access_flag varchar)`);
@@ -432,7 +485,7 @@ export function sampleSetup(today = new Date()) {
     }
     rights.push(['S0001', '1091', '0']); // 회원 조회 권한은 본사 계정에만
     // 전표·정산 화면은 본사 계정에만
-    for (const prog of ['7113', '7153', '7505', '7506', '7503', '7507', '7508', '7509', '7511', '7501', '7510', '7502', '7702', '7703', '7704', '7106', '7109', '6201', '6206', '6250', '6210', '6213', '6252', '6259', '6260', '6261', '6251', '6253', '6254', '6255', '6256', '6257', '6258', '6286', '6287', '6288', '9701', '9702', '9703', '9704', '9504', '9505', '9506', '9023', '9031', '9711', '9712', '9501', '9502', '9503', '9507', '6115', '6119', '6191', '6195', '6113', '6118', '6111', '6112', '6114', '6116', '6117', '6091', '6095', '6013', '6018', '6011', '6012', '6014', '6015', '6016', '6017', '4116', '4201', '4401', '4403', '4520', '4521', '4202', '4203', '4204', '4205', '4206', '4207', '4208', '4209', '4402', '4404', '4405', '6601', '6602', '6603', '6604', '6605', '6606', '6613', '4501', '4518', '4509', '4513', '4514', '4515', '4516', '4517', '1092', '1093', '1094', '1095', '1096', '1097', '4103', '4104', '4105', '4504', '4505', '4522', '4502', '4503', '4512', '4536', '4511', '4506', '4507', '4508', '9908', '9906', '9907', '9902', '9904', '9905']) rights.push(['S0001', prog, '0']);
+    for (const prog of ['7113', '7153', '7505', '7506', '7503', '7507', '7508', '7509', '7511', '7501', '7510', '7502', '7702', '7703', '7704', '7106', '7109', '6201', '6206', '6250', '6210', '6213', '6252', '6259', '6260', '6261', '6251', '6253', '6254', '6255', '6256', '6257', '6258', '6286', '6287', '6288', '9701', '9702', '9703', '9704', '9504', '9505', '9506', '9023', '9031', '9711', '9712', '9501', '9502', '9503', '9507', '6115', '6119', '6191', '6195', '6113', '6118', '6111', '6112', '6114', '6116', '6117', '6091', '6095', '6013', '6018', '6011', '6012', '6014', '6015', '6016', '6017', '4116', '4201', '4401', '4403', '4520', '4521', '4202', '4203', '4204', '4205', '4206', '4207', '4208', '4209', '4402', '4404', '4405', '6601', '6602', '6603', '6604', '6605', '6606', '6613', '4501', '4518', '4509', '4513', '4514', '4515', '4516', '4517', '1092', '1093', '1094', '1095', '1096', '1097', '4103', '4104', '4105', '4504', '4505', '4522', '4502', '4503', '4512', '4536', '4511', '4506', '4507', '4508', '9908', '9906', '9907', '9902', '9904', '9905', '1009', '1023', '4531', '4532', '4533', '1267', '1268', '1269', '9801', '9802', '9803', '9805', '9806', '9807', '8111', '8501', '8502', '8503', '8504']) rights.push(['S0001', prog, '0']);
     await insert('"right"', rights);
   };
 }
