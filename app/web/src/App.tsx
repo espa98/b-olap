@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { menuFor, SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
 import { api, ApiError } from './api.ts';
 import logoText from './assets/logo.png';
+import { Bm2991, Bm2992, Bm2993, Bm2994, Bm2995 } from './screens/inout.tsx';
 import { Bm1011, Bm1012, Bm1013, Bm1014, Bm1015, Bm1016, Bm1023, Bm581, Bm589, Bm598 } from './screens/analysis.tsx';
 import { Bm593, Bm594, Bm595, Bm596, Bm597 } from './screens/trade.tsx';
 import * as trend from './screens/trend.tsx';
@@ -37,7 +38,7 @@ import { Bm551, Bm560, Bm561, Bm571, Bm573, Bm660 } from './screens/branch.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
 
-const PAGES = { bm985: Bm985, bm986: Bm986, bm987: Bm987, bm811: Bm811, bm851: Bm851, bm852: Bm852, bm853: Bm853, bm854: Bm854, bm981: Bm981, bm982: Bm982, bm983: Bm983, bm166: Bm166, bm167: Bm167, bm168: Bm168, bm531: Bm531, bm532: Bm532, bm533: Bm533, bm123: Bm123, bm135: Bm135, bm713: Bm713, bm7113: Bm7113, bm755: Bm755, bm756: Bm756, bm753: Bm753, bm757: Bm757, bm758: Bm758, bm759: Bm759, bm761: Bm761, bm751: Bm751, bm760: Bm760, bm752: Bm752, bm772: Bm772, bm773: Bm773, bm774: Bm774, bm299: Bm299, bm706: Bm706, bm709: Bm709, bm410: Bm410, bm415: Bm415, bm450: Bm450, bm419: Bm419, bm423: Bm423, bm452: Bm452, bm459: Bm459, bm460: Bm460, bm461: Bm461, bm451: Bm451, bm453: Bm453, bm454: Bm454, bm455: Bm455, bm456: Bm456, bm457: Bm457, bm458: Bm458, bm486: Bm486, bm487: Bm487, bm488: Bm488, bm971: Bm971, bm972: Bm972, bm973: Bm973, bm974: Bm974, bm954: Bm954, bm955: Bm955, bm956: Bm956, bm923: Bm923, bm931: Bm931, bm977: Bm977, bm978: Bm978, bm951: Bm951, bm952: Bm952, bm953: Bm953, bm957: Bm957, bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
+const PAGES = { bm2991: Bm2991, bm2992: Bm2992, bm2993: Bm2993, bm2994: Bm2994, bm2995: Bm2995, bm985: Bm985, bm986: Bm986, bm987: Bm987, bm811: Bm811, bm851: Bm851, bm852: Bm852, bm853: Bm853, bm854: Bm854, bm981: Bm981, bm982: Bm982, bm983: Bm983, bm166: Bm166, bm167: Bm167, bm168: Bm168, bm531: Bm531, bm532: Bm532, bm533: Bm533, bm123: Bm123, bm135: Bm135, bm713: Bm713, bm7113: Bm7113, bm755: Bm755, bm756: Bm756, bm753: Bm753, bm757: Bm757, bm758: Bm758, bm759: Bm759, bm761: Bm761, bm751: Bm751, bm760: Bm760, bm752: Bm752, bm772: Bm772, bm773: Bm773, bm774: Bm774, bm299: Bm299, bm706: Bm706, bm709: Bm709, bm410: Bm410, bm415: Bm415, bm450: Bm450, bm419: Bm419, bm423: Bm423, bm452: Bm452, bm459: Bm459, bm460: Bm460, bm461: Bm461, bm451: Bm451, bm453: Bm453, bm454: Bm454, bm455: Bm455, bm456: Bm456, bm457: Bm457, bm458: Bm458, bm486: Bm486, bm487: Bm487, bm488: Bm488, bm971: Bm971, bm972: Bm972, bm973: Bm973, bm974: Bm974, bm954: Bm954, bm955: Bm955, bm956: Bm956, bm923: Bm923, bm931: Bm931, bm977: Bm977, bm978: Bm978, bm951: Bm951, bm952: Bm952, bm953: Bm953, bm957: Bm957, bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
   bm351: Bm351, bm352: Bm352, bm354: Bm354, bm356: Bm356, bm357: Bm357,
   bm253: Bm253, bm258: Bm258, bm291: Bm291, bm295: Bm295,
   bm353: Bm353, bm355: Bm355, bm358: Bm358, bm359: Bm359, bm391: Bm391, bm395: Bm395,

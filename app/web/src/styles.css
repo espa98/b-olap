@@ -39,7 +39,7 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 .ag-cell.num { text-align: right; font-variant-numeric: tabular-nums; }
 .ag-cell.mid { text-align: center; }
 /* 강조 열(수불현황의 매입금액): 연한 형광색 */
-.ag-cell.hl, .ag-header-cell.hl { background-color: #f7ffb3; }
+.ag-cell.hl, .ag-header-cell.hl { background-color: #fdffec; }
 /* 모든 표의 머리글(윗단·아랫단): 가운데, 굵게 */
 .ag-header-cell-label, .ag-header-group-cell-label { justify-content: center; }
 .ag-header-cell-text, .ag-header-group-text { font-weight: 700; }

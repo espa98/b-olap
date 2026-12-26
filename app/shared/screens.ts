@@ -1056,14 +1056,25 @@ export const compareColumns = (branch: string): Column[] => [
 ];
 
 /** 매입처별 수불현황: 합계·위탁·매절·현매 묶음마다 매입과 반품(2026-12-24 요청한 순서) */
-export const INOUT_COLUMNS: Column[] = [
+/** 수불현황의 금액 열: 합계·위탁·매절·현매 묶음마다 매입과 반품 */
+const INOUT_AMOUNTS: Column[] = ([['total', '합계'], ['commit', '위탁'], ['sellout', '매절'], ['cashbuy', '현매']] as const).flatMap(([k, kind]) =>
+  ([['buy', '매입'], ['ret', '반품']] as const).flatMap(([side, word]) => [
+    c(`${side}_${k}_ea`, `${word}수량`, 'qty', 85, { group: `${kind} 현황`, ...sum }),
+    c(`${side}_${k}_money`, `${word}금액`, 'money', 105, { group: `${kind} 현황`, highlight: side === 'buy', ...sum }),
+  ]));
+const inoutColumns = (...head: Column[]): Column[] => [...head, ...INOUT_AMOUNTS];
+export const INOUT_COLUMNS: Column[] = inoutColumns(
   rowno, c('branchname', '지점명', 'text', 90), c('bizname', '매입처명', 'text', 170), c('bizcode', '코드', 'code', 70),
-  ...([['total', '합계'], ['commit', '위탁'], ['sellout', '매절'], ['cashbuy', '현매']] as const).flatMap(([k, kind]) =>
-    ([['buy', '매입'], ['ret', '반품']] as const).flatMap(([side, word]) => [
-      c(`${side}_${k}_ea`, `${word}수량`, 'qty', 85, { group: `${kind} 현황`, ...sum }),
-      c(`${side}_${k}_money`, `${word}금액`, 'money', 105, { group: `${kind} 현황`, highlight: side === 'buy', ...sum }),
-    ])),
-];
+);
+/** 출판사·분류(대·중)·도서·일보·월보의 수불현황(2026-12-26 요청) */
+export const INOUT2_COLUMNS = {
+  bm2991: inoutColumns(rowno, c('branchname', '지점명', 'text', 90), c('pubname', '출판사명', 'text', 170), c('pubcode', '코드', 'code', 70)),
+  bm2992: inoutColumns(rowno, c('name', '대분류명', 'text', 180)),
+  bm2992Sub: inoutColumns(rowno, c('name', '중분류명', 'text', 180)),
+  bm2993: inoutColumns(rowno, c('goodsname', '도서명', 'text', 240), c('pubname', '출판사명', 'text', 130), c('price', '정가', 'money', 80)),
+  bm2994: inoutColumns(c('reg_date', '일자(일)', 'text', 95)),
+  bm2995: inoutColumns(c('reg_date', '일자(월)', 'text', 95)),
+} satisfies Record<string, Column[]>;
 
 /** uBM757·761: 매입처가 행, 합계와 지점마다 (매입 또는 매출)·지불·(%). (%)는 지불 ÷ 기준 금액, 하나라도 0이면 0 */
 export function ratioPivot(long: Row[], word: string): { columns: Column[]; rows: Row[] } {
@@ -1341,6 +1352,11 @@ export const SCREENS = {
   bm291: { progId: '6091', title: '매입처별 매입현황(II)' },
   // 원본에 없는 새 화면. 프로그램 번호가 없어 모든 직원에게 연다
   bm299: { progId: '', title: '매입처별 수불현황' },
+  bm2991: { progId: '', title: '출판사별 수불현황' },
+  bm2992: { progId: '', title: '분류별 수불현황' },
+  bm2993: { progId: '', title: '도서별 수불현황' },
+  bm2994: { progId: '', title: '수불일보' },
+  bm2995: { progId: '', title: '수불월보' },
   bm295: { progId: '6095', title: '출판사별 매입현황(II)' },
   bm253: { progId: '6013', title: '분류별 매입현황' },
   bm258: { progId: '6018', title: '매입평균현황' },
@@ -1421,7 +1437,7 @@ export type ScreenId = keyof typeof SCREENS;
 export const MENU: { category: string; groups: { title: string; screens: ScreenId[] }[] }[] = [
   { category: '수불관리', groups: [{ title: '매입현황', screens: ['bm251', 'bm291', 'bm252', 'bm295', 'bm253', 'bm254', 'bm255', 'bm256', 'bm257', 'bm258'] },
     { title: '반품현황', screens: ['bm351', 'bm391', 'bm352', 'bm395', 'bm353', 'bm354', 'bm355', 'bm356', 'bm357', 'bm358', 'bm359'] },
-    { title: '수불현황', screens: ['bm299'] }] },
+    { title: '수불현황', screens: ['bm299', 'bm2991', 'bm2992', 'bm2993', 'bm2994', 'bm2995'] }] },
   {
     category: '판매관리',
     groups: [

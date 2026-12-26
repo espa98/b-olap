@@ -55,22 +55,24 @@ export function ListPopup({ screen, title, label, path, params, columns, onClose
 }
 
 /** 지점이 열인 창의 열. 권한 없는 지점의 값은 서버가 비워서 보낸다 */
-const useBranchColumns = (me: Me, group: string) =>
+export const useBranchColumns = (me: Me, group: string) =>
   useMemo(() => buyByBranchColumns(me.operatingBranches.filter((b) => b.code !== ALL_BRANCHES), group), [me, group]);
 
 /** 매입 화면과 반품 화면의 다른 점 */
 interface Trade { word: '매입' | '반품'; slips: Column[]; lines: Column[] }
 
 /** 전표 목록 → 전표의 도서. uBM292→293, uBM296→297 */
-function SlipPopups(props: {
-  screen: Screen | 'bm299'; trade: Trade; row: Row; params: Params; name: string; onClose: () => void;
+export function SlipPopups(props: {
+  screen: Screen | 'bm299' | 'bm2991'; trade?: Trade; side?: 'buy' | 'return'; row: Row; params: Params; name: string; onClose: () => void;
   /** 조회 경로의 앞부분. 없으면 화면 번호 */
   path?: string;
 }) {
-  const { screen, trade, row, params, name, onClose, path = props.screen } = props;
+  const { screen, row, params, name, onClose, path = props.screen } = props;
+  // 수불현황은 매입·반품 중 어느 쪽인지만 알려 준다
+  const trade = props.trade ?? (props.side === 'return' ? RETURN_PUB : BUY_PUB);
   const [slip, setSlip] = useState<Row>();
   const close = useCallback(() => setSlip(undefined), []);
-  const biz = screen === 'bm299' || isBiz(screen);
+  const biz = screen === 'bm299' || (screen !== 'bm2991' && isBiz(screen));
   const { word } = trade;
   const label = `지점: ${row.branchname} / ${name} / ${word}일자: ${span(params)}`;
   return (

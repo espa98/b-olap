@@ -89,6 +89,11 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm706: { duckdb: false },
   bm709: { duckdb: false },
   bm299: { duckdb: false }, // 391과 같이 업무 DB만
+  bm2991: { duckdb: true },
+  bm2992: { duckdb: false }, // 분류 테이블은 적재하지 않는다
+  bm2993: { duckdb: true },
+  bm2994: { duckdb: true },
+  bm2995: { duckdb: true },
   bm451: { duckdb: false },
   bm452: { duckdb: false },
   bm459: { duckdb: false },

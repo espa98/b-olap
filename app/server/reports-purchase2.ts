@@ -12,7 +12,7 @@ import {
 const n = (v: unknown) => Number(v ?? 0);
 const KINDS = ['commit', 'sellout', 'cashbuy'];
 /** 상세 줄의 매입 구분별 수량·금액 */
-const LINE_SUMS = KINDS.flatMap((name, i) => [
+export const LINE_SUMS = KINDS.flatMap((name, i) => [
   `sum(case when d.buydiv_flag = '${i + 1}' then d.buy_ea else 0 end) as ${name}_ea`,
   `sum(case when d.buydiv_flag = '${i + 1}' then d.buy_money else 0 end) as ${name}_money`,
 ]).join(', ');

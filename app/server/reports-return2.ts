@@ -19,7 +19,7 @@ const goodsKind = (kind: string) => (kind === '0' ? '' : 'and g.book_or_not = :k
 /** 일자 기준에 따른 기간 조건(확정 전표만) */
 const dateCond = (v: '0' | '1') => `r.${v === '1' ? 'reg_date' : 'decision_date'} between :fromDate and :toDate and r.decision_flag = '1'`;
 const KINDS = ['commit', 'sellout', 'cashbuy'];
-const LINE_SUMS = KINDS.flatMap((name, i) => [
+export const LINE_SUMS = KINDS.flatMap((name, i) => [
   `sum(case when d.buydiv_flag = '${i + 1}' then d.return_ea else 0 end) as ${name}_ea`,
   `sum(case when d.buydiv_flag = '${i + 1}' then d.return_price else 0 end) as ${name}_money`,
 ]).join(', ');

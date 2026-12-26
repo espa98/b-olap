@@ -74,8 +74,8 @@ test('로그인한 직원은 소속과 관계없이 모든 지점을 보고, 메
   assert.deepEqual(me.branches, hq.branches);
   assert.equal(me.branches[0].code, '200');
   assert.equal(me.branchCode, '202', '처음 고르는 지점은 소속 지점');
-  // 수불현황(bm299)은 프로그램 권한 없이 모두에게 보인다
-  assert.deepEqual(me.menu, ['bm299', 'bm151', 'bm152', 'bm654', 'bm659', 'bm661']);
+  // 수불현황(bm299, bm2991~2995)은 프로그램 권한 없이 모두에게 보인다
+  assert.deepEqual(me.menu, ['bm299', 'bm2991', 'bm2992', 'bm2993', 'bm2994', 'bm2995', 'bm151', 'bm152', 'bm654', 'bm659', 'bm661']);
   for (const branch of ['200', '201']) assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch })).status, 200);
   assert.equal((await get(cookie, 'reports/bm151', { ...PERIOD, branch: '777' })).status, 403, '없는 지점');
   assert.equal((await get(cookie, 'reports/bm651', { ...PERIOD, branch: '202', kind: '0' })).status, 403);
