@@ -1,7 +1,7 @@
 // 1단계 4번 묶음: 영업분석 (uBM1011~1016, 1023), 지점별/매입처별 (uBM581, 589, 598)
 import { useMemo, useState } from 'react';
 import {
-  ALL_BRANCHES, branchSalesColumns, branchSummary, goodsSalesColumns, kindParam, supplierBranchColumns, supplierColumns, withSupplierSubtotals, majorCategoryColumns, paymentColumns, SCREENS,
+  ALL_BRANCHES, branchColumns, branchSalesColumns, branchSummary, goodsSalesColumns, kindParam, supplierBranchColumns, supplierColumns, withSupplierSubtotals, majorCategoryColumns, paymentColumns, SCREENS,
   type Column, type Me, type Row, type ScreenId,
 } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
@@ -142,9 +142,11 @@ function TradeScreen({ me, active, screen }: Props & { screen: 'bm581' | 'bm598'
   };
 
   const data = report.data?.rows;
-  const rows = useMemo(() => (screen === 'bm598' ? withSupplierSubtotals(data ?? []) : (data ?? [])), [screen, data]);
+  // 지점별 화면(uBM589)은 지점을 고르지 않는다
+  const shownBranch = perBranch ? ALL_BRANCHES : (report.data && search?.params.branch) || branch;
+  const rows = useMemo(() => (screen === 'bm598' ? withSupplierSubtotals(data ?? [], shownBranch) : (data ?? [])), [screen, data, shownBranch]);
   const summary = useMemo(() => (screen === 'bm598' ? branchSummary(data ?? []) : []), [screen, data]);
-  const columns = screen === 'bm581' ? supplierColumns : screen === 'bm598' ? supplierBranchColumns : branchSalesColumns;
+  const columns = screen === 'bm581' ? supplierColumns : screen === 'bm598' ? branchColumns(supplierBranchColumns, shownBranch) : branchSalesColumns;
   const title = SCREENS[screen].title;
   return (
     <>
@@ -175,7 +177,7 @@ function TradeScreen({ me, active, screen }: Props & { screen: 'bm581' | 'bm598'
       </GridBox>
       {screen === 'bm598' && (
         <GridBox title="지점별 합계" className="h-56">
-          <DataGrid columns={supplierBranchColumns} rows={summary} loading={report.isFetching} noTotals />
+          <DataGrid columns={branchColumns(supplierBranchColumns, shownBranch)} rows={summary} loading={report.isFetching} noTotals />
         </GridBox>
       )}
       <StatusLine result={report.data} error={report.error} count={data?.length ?? 0}>

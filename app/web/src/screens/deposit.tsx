@@ -1,6 +1,6 @@
 // 예금 입금현황 (3단계 1번 묶음: uBM486~488). 원본에는 엑셀·인쇄가 없다
 import { useState } from 'react';
-import { DEPOSIT_COLUMNS, type Me } from '../../../shared/screens.ts';
+import { branchColumns, DEPOSIT_COLUMNS, type Me } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { BranchSelect, ConditionBar, defaultBranch, GridBox, Period, StatusLine, todayIso, toYmd } from '../components/ui.tsx';
@@ -15,6 +15,7 @@ function Deposit({ me, active, screen }: Props & { screen: 'bm486' | 'bm487' | '
   const [search, start] = useSearch();
   const main = useReport(screen, search?.params ?? null, search?.run);
   const rows = main.data?.rows ?? [];
+  const columns = branchColumns(DEPOSIT_COLUMNS[screen], search?.params.branch ?? branch);
   const [row, pick] = usePicked(rows);
   const lines = useReport(`${screen}/lines`, search && row ? { ...search.params, branch: String(row.branchcode), key: String(row.key) } : null, search?.run);
   const lineRows = row ? (lines.data?.rows ?? []) : [];
@@ -29,7 +30,7 @@ function Deposit({ me, active, screen }: Props & { screen: 'bm486' | 'bm487' | '
       </ConditionBar>
       <div className="flex min-h-0 flex-1">
         <GridBox title="검색목록" className="w-1/2">
-          <DataGrid columns={DEPOSIT_COLUMNS[screen]} rows={rows} loading={main.isFetching} selected={row} onSelect={pick} />
+          <DataGrid columns={columns} rows={rows} loading={main.isFetching} selected={row} onSelect={pick} />
         </GridBox>
         <GridBox title="상세목록" note={row && `${row.nickname} · ${row.label}`} className="w-1/2">
           <DataGrid columns={DEPOSIT_COLUMNS.lines} rows={lineRows} loading={lines.isFetching} />

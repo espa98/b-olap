@@ -1,7 +1,7 @@
 // 매입 화면(uBM291~298, 253, 253_1, 258)과 같은 틀의 반품 화면(uBM391~398, 353, 353_1, 358)
 import { useCallback, useMemo, useState } from 'react';
 import {
-  ALL_BRANCHES, averagePivot, BUY_COLUMNS, buyByBranchColumns, INOUT_COLUMNS, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row, type ScreenId,
+  ALL_BRANCHES, averagePivot, BUY_COLUMNS, INOUT_COLUMNS, buyByBranchColumns, branchColumns, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row, type ScreenId,
 } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
@@ -101,7 +101,7 @@ function BranchList(props: {
   at: ReturnType<typeof useBranchPeriod>; kind: ReturnType<typeof useKind>;
   input: React.ReactNode; filter: Params; filterLabel: string;
 }) {
-  const { me, active, screen, trade, columns, at, kind, input, filter, filterLabel } = props;
+  const { me, active, screen, trade, at, kind, input, filter, filterLabel } = props;
   const biz = isBiz(screen);
   const [search, start] = useSearch();
   const report = useReport(screen, search?.params ?? null, search?.run);
@@ -109,7 +109,8 @@ function BranchList(props: {
   const [row, pick] = usePicked(rows);
   const [popup, setPopup] = useState<{ type: 'slips' | 'books'; row: Row; params: Params }>();
   const close = useCallback(() => setPopup(undefined), []);
-  const branchColumns = useBranchColumns(me, `${trade.word}현황`);
+  const byBranchColumns = useBranchColumns(me, `${trade.word}현황`);
+  const columns = branchColumns(props.columns, search?.params.branch ?? at.branch);
   const title = SCREENS[screen].title;
 
   const onSearch = () => start({
@@ -155,7 +156,7 @@ function BranchList(props: {
       {popup?.type === 'books' && (
         <ListPopup screen={screen} title={biz ? '매입처별 도서현황(II)' : '출판사별 도서현황(II)'} onClose={close}
           label={`${name} / ${trade.word}일자: ${span(popup.params)}`}
-          path={`${screen}/by-branch`} params={{ ...dates!, ...rowKey! }} columns={branchColumns} />
+          path={`${screen}/by-branch`} params={{ ...dates!, ...rowKey! }} columns={byBranchColumns} />
       )}
     </>
   );
@@ -331,6 +332,8 @@ export function Bm299({ me, active }: Props) {
   const buyColumns = useBranchColumns(me, '매입현황');
   const returnColumns = useBranchColumns(me, '반품현황');
   const title = SCREENS.bm299.title;
+  // 조회한 지점을 따른다(조회 전에는 고른 지점). 엑셀도 같은 열
+  const columns = branchColumns(INOUT_COLUMNS, search?.params.branch ?? at.branch);
 
   const onSearch = () => start({
     params: { ...at.params, kind: kind.value, basis: by, ...bizParams(biz) },
@@ -362,7 +365,7 @@ export function Bm299({ me, active }: Props) {
         </Field>
       </ConditionBar>
       <GridBox title="검색목록" className="flex-1">
-        <DataGrid columns={INOUT_COLUMNS} rows={rows} loading={report.isFetching} selected={row} onSelect={pick} />
+        <DataGrid columns={columns} rows={rows} loading={report.isFetching} selected={row} onSelect={pick} />
       </GridBox>
       <StatusLine result={report.data} error={report.error} count={rows.length}>
         <button type="button" className="btn" disabled={!has('buy')} onClick={() => open('buy', 'slips')}>매입 전표상세</button>
@@ -370,7 +373,7 @@ export function Bm299({ me, active }: Props) {
         <button type="button" className="btn" disabled={!has('ret')} onClick={() => open('return', 'slips')}>반품 전표상세</button>
         <button type="button" className="btn" disabled={!has('ret')} onClick={() => open('return', 'books')}>반품 도서상세</button>
         <ExcelButton screen="bm299" rows={rows.length} condition={search?.label ?? ''} name={title}
-          build={(x) => x.gridWorkbook(title, search!.label, INOUT_COLUMNS, rows)} />
+          build={(x) => x.gridWorkbook(title, search!.label, columns, rows)} />
       </StatusLine>
       {popup?.type === 'slips' && (
         <SlipPopups screen="bm299" path={`bm299/${popup.side}`} trade={popup.side === 'buy' ? BUY_BIZ : RETURN_BIZ} row={popup.row}

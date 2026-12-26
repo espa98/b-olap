@@ -1,6 +1,6 @@
 // 수불현황: 출판사별·분류별·도서별·일보·월보. 매입처별(uBM299, purchase2.tsx)과 같은 열이고, 상세 창은 매입·반품 화면의 것
 import { useCallback, useState } from 'react';
-import { BUY_COLUMNS, INOUT2_COLUMNS, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row } from '../../../shared/screens.ts';
+import { branchColumns, BUY_COLUMNS, INOUT2_COLUMNS, RETURN_COLUMNS, SCREENS, type Column, type Me, type Row } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { ExcelButton } from '../components/ExcelButton.tsx';
@@ -47,7 +47,7 @@ export function Bm2991({ me, active }: Props) {
   const close = useCallback(() => setPopup(undefined), []);
   const buyColumns = useBranchColumns(me, '매입현황');
   const returnColumns = useBranchColumns(me, '반품현황');
-  const columns = INOUT2_COLUMNS.bm2991;
+  const columns = branchColumns(INOUT2_COLUMNS.bm2991, search?.params.branch ?? at.branch);
 
   const onSearch = () => start({
     params: { ...at.params, kind: kind.value, pubName },

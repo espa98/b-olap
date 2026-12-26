@@ -1,6 +1,6 @@
 // 지불 목록·일보·월보 (3단계 5번 묶음: uBM713, 7113, 755, 756, 753)
 import { useState, type ReactNode } from 'react';
-import { ALL_BRANCHES, PAY_COLUMNS, SCREENS, type Column, type Me, type Row, type ScreenId } from '../../../shared/screens.ts';
+import { ALL_BRANCHES, branchColumns, PAY_COLUMNS, SCREENS, type Column, type Me, type Row, type ScreenId } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { ExcelButton } from '../components/ExcelButton.tsx';
@@ -209,6 +209,7 @@ export function Bm753({ me, active }: Props) {
   const [search, start] = useSearch();
   const main = useReport('bm753', search?.params ?? null, search?.run);
   const rows = main.data?.rows ?? [];
+  const columns = branchColumns(PAY_COLUMNS.bm753, search?.params.branch ?? at.branch);
   const [row, pick] = usePicked(rows);
   const lines = useReport('bm753/lines', search && row
     ? { branch: String(row.branchcode), bizCode: String(row.bizcode), from: search.params.from, to: search.params.to } : null, search?.run);
@@ -228,14 +229,14 @@ export function Bm753({ me, active }: Props) {
         </Field>
       </ConditionBar>
       <GridBox title="검색목록" className="h-3/5">
-        <DataGrid columns={PAY_COLUMNS.bm753} rows={rows} loading={main.isFetching} selected={row} onSelect={pick} />
+        <DataGrid columns={columns} rows={rows} loading={main.isFetching} selected={row} onSelect={pick} />
       </GridBox>
       <GridBox title="지불상세목록" note={row && `${row.branchname} · ${row.bizname}`} className="flex-1">
         <DataGrid columns={PAY_COLUMNS.bm753Lines} rows={lineRows} loading={lines.isFetching} />
       </GridBox>
       <StatusLine result={main.data} error={main.error ?? lines.error} count={rows.length}>
-        <PrintButtons doc={search ? printDoc('bm753', search.label, search.branchName, PAY_COLUMNS.bm753, rows) : null} />
-        <Excel screen="bm753" label={search?.label ?? ''} columns={PAY_COLUMNS.bm753} rows={rows} />
+        <PrintButtons doc={search ? printDoc('bm753', search.label, search.branchName, columns, rows) : null} />
+        <Excel screen="bm753" label={search?.label ?? ''} columns={columns} rows={rows} />
       </StatusLine>
     </>
   );

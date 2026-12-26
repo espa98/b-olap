@@ -1,7 +1,7 @@
 // 1단계 5번 묶음: 기간 비교·추이 (uBM582, 583, 591, 592, 563, 586~588, 992, 994~998)
 import { useMemo, useState } from 'react';
 import {
-  ALL_BRANCHES, dailyDerive, dailyReportColumns, dailyTradeColumns, hourSalesColumns, kindParam, monthlyDerive, monthlyReportColumns,
+  ALL_BRANCHES, branchColumns, dailyDerive, dailyReportColumns, dailyTradeColumns, hourSalesColumns, kindParam, monthlyDerive, monthlyReportColumns,
   planColumns, publisherColumns, spanColumns, spanCount, spanDerive, taxDateColumns, taxSupplierColumns, trendTables, weekdayColumns,
   yearColumns, yearDerive, type Column, type Derive, type Me, type Row, type ScreenId,
 } from '../../../shared/screens.ts';
@@ -157,17 +157,23 @@ function TrendLayout(props: {
   report: ReturnType<typeof useSearch>['report'];
   columns: Column[];
   derive: Derive;
+  /** 고른 지점. 조회한 뒤에는 조회한 지점을 따른다 */
+  branch: string;
   onSearch: () => void;
   fields: React.ReactNode;
 }) {
   const data = props.report.data?.rows;
   const { rows, summary } = useMemo(() => trendTables(data ?? [], props.derive), [data, props.derive]);
+  const shown = props.search?.params.branch ?? props.branch;
+  const columns = branchColumns(props.columns, shown);
+  // 지점명 열이 없으면 엑셀에서 구분별 합계 줄이 섞이지 않게 구분 칸에 표시한다
+  const exported = shown === ALL_BRANCHES ? summary : summary.map((r) => ({ ...r, kindname: `구분별 ${r.kindname}` }));
   return (
     <Layout
-      {...props} rows={rows} noSort noTotals extra={summary}
+      {...props} columns={columns} rows={rows} noSort noTotals extra={exported}
       below={
         <GridBox title="구분별 합계" className="h-56">
-          <DataGrid columns={props.columns} rows={summary} loading={props.report.isFetching} noTotals noSort />
+          <DataGrid columns={columns} rows={summary} loading={props.report.isFetching} noTotals noSort />
         </GridBox>
       }
     />
@@ -183,7 +189,7 @@ export function Bm998({ me, active }: Props) {
   const columns = useMemo(() => yearColumns(shown), [shown]);
   return (
     <TrendLayout
-      screen="bm998" {...{ active, search, report, columns }} derive={yearDerive}
+      screen="bm998" {...{ active, search, report, columns }} derive={yearDerive} branch={sales.params.branch}
       onSearch={() => start({ ...sales.params, year }, `${sales.label} / ${year}년`)}
       fields={
         <>
@@ -206,7 +212,7 @@ export function Bm996({ me, active }: Props) {
   const columns = useMemo(() => spanColumns(count, '월'), [count]);
   return (
     <TrendLayout
-      screen="bm996" {...{ active, search, report, columns }} derive={spanDerive}
+      screen="bm996" {...{ active, search, report, columns }} derive={spanDerive} branch={sales.params.branch}
       onSearch={() => start({ ...sales.params, year }, `${sales.label} / ${year}년`)}
       fields={
         <>
@@ -229,7 +235,7 @@ export function Bm997({ me, active }: Props) {
   const columns = useMemo(() => spanColumns(count, '일'), [count]);
   return (
     <TrendLayout
-      screen="bm997" {...{ active, search, report, columns }} derive={spanDerive}
+      screen="bm997" {...{ active, search, report, columns }} derive={spanDerive} branch={sales.params.branch}
       onSearch={() => start({ ...sales.params, month: toYmd(month) }, `${sales.label} / ${month}`)}
       fields={
         <>
@@ -263,7 +269,7 @@ export function Bm994({ me, active }: Props) {
   const columns = useMemo(() => dailyReportColumns(dailyLabels(shown)), [shown]);
   return (
     <TrendLayout
-      screen="bm994" {...{ active, search, report, columns }} derive={dailyDerive}
+      screen="bm994" {...{ active, search, report, columns }} derive={dailyDerive} branch={sales.params.branch}
       onSearch={() => start({ ...sales.params, date: toYmd(date) }, `${sales.label} / ${date}`)}
       fields={
         <>
@@ -297,7 +303,7 @@ export function Bm995({ me, active }: Props) {
   );
   return (
     <TrendLayout
-      screen="bm995" {...{ active, search, report, columns }} derive={monthlyDerive}
+      screen="bm995" {...{ active, search, report, columns }} derive={monthlyDerive} branch={sales.params.branch}
       onSearch={() => start(
         { ...sales.params, from: toYmd(from), to: toYmd(to), from2: toYmd(from2), to2: toYmd(to2) },
         `${sales.label} / 조회 ${from} ~ ${to} / 대비 ${from2} ~ ${to2}`,

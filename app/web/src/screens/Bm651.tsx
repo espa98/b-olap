@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { COLUMNS, kindParam, SCREENS, type Me, type Row } from '../../../shared/screens.ts';
+import { branchColumns, COLUMNS, kindParam, SCREENS, type Me, type Row } from '../../../shared/screens.ts';
 import { useReport } from '../api.ts';
 import { DataGrid } from '../components/DataGrid.tsx';
 import { bizParams, BranchSelect, ConditionBar, dashed, defaultBranch, Field, GridBox, Modal, Period, StatusLine, todayIso, toYmd } from '../components/ui.tsx';
@@ -25,6 +25,7 @@ export function Bm651({ me, active }: { me: Me; active: boolean }) {
   const report = useReport('bm651', search?.params ?? null, search?.run);
   const rows = report.data?.rows ?? [];
   const selected = picked && rows.includes(picked) ? picked : rows[0];
+  const columns = branchColumns(COLUMNS.bm651, search?.params.branch ?? branch);
 
   const onSearch = () =>
     setSearch((s) => ({
@@ -48,7 +49,7 @@ export function Bm651({ me, active }: { me: Me; active: boolean }) {
           title,
           left: [`매입처명 : ${search.params.bizName || '전체'}`, `조회기간 : ${dashed(search.params.from)} ~ ${dashed(search.params.to)}`],
           right: [`지점명 : ${me.branches.find((b) => b.code === search.params.branch)?.name ?? ''}`],
-          columns: COLUMNS.bm651,
+          columns,
           rows,
           condition: search.label,
         }
@@ -75,7 +76,7 @@ export function Bm651({ me, active }: { me: Me; active: boolean }) {
         <Period from={from} to={to} onFrom={setFrom} onTo={setTo} />
       </ConditionBar>
       <GridBox title="검색목록" className="flex-1">
-        <DataGrid columns={COLUMNS.bm651} rows={rows} loading={report.isFetching} selected={selected} onSelect={setPicked} onOpen={(row) => open('pub', row)} />
+        <DataGrid columns={columns} rows={rows} loading={report.isFetching} selected={selected} onSelect={setPicked} onOpen={(row) => open('pub', row)} />
       </GridBox>
       <StatusLine result={report.data} error={report.error} count={rows.length}>
         <button type="button" className="btn" disabled={!selected} onClick={() => open('branch')}>도서상세현황</button>
@@ -83,7 +84,7 @@ export function Bm651({ me, active }: { me: Me; active: boolean }) {
         {printError && <span role="alert" className="self-center text-red-700">{printError}</span>}
         <button type="button" className="btn" disabled={!rows.length || !!job} onClick={() => startPrint(printDoc())}>인쇄</button>
         <button type="button" className="btn" disabled={!rows.length} onClick={() => setPreview(printDoc())}>미리보기</button>
-        <ExcelButton screen="bm651" rows={rows.length} condition={search?.label ?? ''} name={title} build={(x) => x.gridWorkbook(title, search!.label, COLUMNS.bm651, rows)} />
+        <ExcelButton screen="bm651" rows={rows.length} condition={search?.label ?? ''} name={title} build={(x) => x.gridWorkbook(title, search!.label, columns, rows)} />
       </StatusLine>
       {preview && (
         <Modal title={`${title} 미리보기`} onClose={() => setPreview(null)}>

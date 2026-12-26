@@ -292,7 +292,9 @@ function tradeTotal(rows: Row[], head: Row): Row {
   return out;
 }
 /** uBM598: 매입처마다 지점 행 뒤에 소계. 번호와 매입처명은 첫 행에만. 입력은 매입처 순으로 정렬돼 있어야 한다 */
-export function withSupplierSubtotals(rows: Row[]): Row[] {
+export function withSupplierSubtotals(rows: Row[], branch: string = ALL_BRANCHES): Row[] {
+  // 지점 하나면 지점명 열이 없어 "소계"를 매입처명 칸에 둔다
+  const label = branch === ALL_BRANCHES ? { bizname: '', branchname: '소계' } : { bizname: '소계', branchname: '' };
   const groups = new Map<string, Row[]>();
   for (const r of rows) {
     const key = String(r.bizcode);
@@ -300,7 +302,7 @@ export function withSupplierSubtotals(rows: Row[]): Row[] {
   }
   return [...groups.values()].flatMap((list, i) => [
     ...list.map((r, j) => (j ? { ...r, no: null, bizname: '' } : { ...r, no: i + 1 })),
-    tradeTotal(list, { no: null, bizname: '', branchname: '소계', nosum: 1, tone: 'sub' }),
+    tradeTotal(list, { no: null, ...label, nosum: 1, tone: 'sub' }),
   ]);
 }
 /** uBM598 아래 표: 지점별 합계 */
@@ -1066,6 +1068,14 @@ const inoutColumns = (...head: Column[]): Column[] => [...head, ...INOUT_AMOUNTS
 export const INOUT_COLUMNS: Column[] = inoutColumns(
   rowno, c('branchname', '지점명', 'text', 90), c('bizname', '매입처명', 'text', 170), c('bizcode', '코드', 'code', 70),
 );
+const oneBranchColumns = new WeakMap<Column[], Column[]>();
+/** 현황의 열: 지점 하나를 조회하면 지점명이 모두 같아 뺀다. 전 지점이면 그대로(2026-12-26 요청) */
+export function branchColumns(columns: Column[], branch: string): Column[] {
+  if (branch === ALL_BRANCHES) return columns;
+  let one = oneBranchColumns.get(columns);
+  if (!one) oneBranchColumns.set(columns, (one = columns.filter((x) => x.header !== '지점명')));
+  return one;
+}
 /** 출판사·분류(대·중)·도서·일보·월보의 수불현황(2026-12-26 요청) */
 export const INOUT2_COLUMNS = {
   bm2991: inoutColumns(rowno, c('branchname', '지점명', 'text', 90), c('pubname', '출판사명', 'text', 170), c('pubcode', '코드', 'code', 70)),
