@@ -58,6 +58,28 @@ const FIELDS = ['prior', ...Object.keys(ITEMS)];
 const SUM_COLUMNS = FIELDS.flatMap((f) => [`x.${f}_ea`, `x.${f}_money`]).join(', ');
 
 const n = (v: unknown) => Number(v ?? 0);
+
+/** 분할 조회는 같은 키의 줄이 저장소와 당일에서 한 번씩 온다. 수량·금액(`_ea`, `_money`)을 더해 한 줄로 */
+function mergeBy(rows: Row[], key: string): Row[] {
+  const out = new Map<string, Row>();
+  for (const r of rows) {
+    const k = s(r[key]);
+    const seen = out.get(k);
+    if (!seen) out.set(k, { ...r });
+    else for (const f of Object.keys(r)) if (/_(ea|money)$/.test(f)) seen[f] = n(seen[f]) + n(r[f]);
+  }
+  return [...out.values()];
+}
+/** 저장소(DuckDB)의 정렬과 같게: 글자 코드 순, 빈 값은 뒤 */
+const orderBy = (...keys: string[]) => (a: Row, b: Row) => {
+  for (const k of keys) {
+    const [x, y] = [a[k], b[k]];
+    if (x === y) continue;
+    if (x === null || y === null) return x === null ? 1 : -1;
+    return x < y ? -1 : 1;
+  }
+  return 0;
+};
 const change = (r: Row, v: 'ea' | 'money') => (Object.entries(ITEMS) as [Item, number][]).reduce((a, [k, sign]) => a + sign * n(r[`${k}_${v}`]), 0);
 /** 현재고 = 전재고 + 기간의 입출 */
 const withStock = (r: Row): Row => ({ ...r, stock_ea: n(r.prior_ea) + change(r, 'ea'), stock_money: n(r.prior_money) + change(r, 'money') });
@@ -84,7 +106,7 @@ function byTime(screen: 'bm973' | 'bm974', key: string) {
   return define(screen, period(bizShape), async (source, user, p) => {
     check(user, p);
     const scope = bizScope(p);
-    const rows = await source.query(
+    const found = await source.query(
       `select x.k, ${SUM_COLUMNS} from (
          select case when m.day < :fromDate then '0' else ${key} end as k, ${SUMS}
          from (${MOVES}) m join biz z on z.bizcode = m.bizcode
@@ -93,6 +115,7 @@ function byTime(screen: 'bm973' | 'bm974', key: string) {
        ) x order by x.k`,
       { ...flowParams(p), ...scope.params },
     );
+    const rows = mergeBy(found, 'k').sort(orderBy('k'));
     const prior = rows.find((r) => s(r.k) === '0');
     let ea = n(prior?.prior_ea);
     let money = n(prior?.prior_money);
@@ -112,17 +135,37 @@ export const STOCKFLOW_REPORTS: Record<string, Report> = {
   'bm971': define('bm971', period({ branch: code, kind: code, goods: text }), async (source, user, p) => {
     check(user, p);
     const filter = goodsFilter(p.goods);
-    const rows = await source.query(
-      `select * from (
+    const where = `${filter.cond} 1 = 1 ${p.kind === '0' ? '' : 'and g.book_or_not = :kind'}`;
+    const params = { ...flowParams(p), ...filter.params, kind: p.kind };
+    const sql = `select * from (
          select x.goodscode, g.name as goodsname, ${PUBNAME} as pubname, g.writer, g.price, ${SUM_COLUMNS},
                 row_number() over (order by g.name, ${PUBNAME}, g.writer, g.price, x.goodscode) as seq, count(*) over () as all_rows
          from (select m.goodscode, ${SUMS} from (${MOVES}) m group by m.goodscode) x
          join goods g on g.goodscode = x.goodscode left join pub p on p.pubcode = g.pubcode
-         where ${filter.cond} 1 = 1 ${p.kind === '0' ? '' : 'and g.book_or_not = :kind'}
-       ) t where seq <= ${FLOW_LIMIT} order by seq`,
-      { ...flowParams(p), ...filter.params, kind: p.kind },
-    );
-    return rows.map((r) => withStock({ ...r, goodscode: s(r.goodscode) }));
+         where ${where}
+       ) t where seq <= ${FLOW_LIMIT} order by seq`;
+    const [first, recent = []] = source.parts ? await source.parts(sql, params) : [await source.query(sql, params)];
+    const rows = [...first, ...recent];
+    const merged = mergeBy(rows, 'goodscode').sort(orderBy('goodsname', 'pubname', 'writer', 'price', 'goodscode'));
+    let total = merged.length;
+    // 저장소(DuckDB)는 잘라 낸 조회의 count(*) over ()가 상한(5,000)으로 나와 따로 센다
+    if (source.parts && (first.length >= FLOW_LIMIT || recent.length >= FLOW_LIMIT)) {
+      const moved = `select count(*) as n from (select distinct m.goodscode from (${MOVES}) m) x
+        join goods g on g.goodscode = x.goodscode left join pub p on p.pubcode = g.pubcode
+        where ${where}`;
+      const [stored, today] = await source.parts(moved, params);
+      total = n(stored.length && stored[0].n);
+      if (today) {
+        // 당일에만 움직인 상품을 더한다. 겹치는 상품 확인은 저장소에서만(Oracle의 in 목록 1,000개 제한을 피한다)
+        const codes: Params = Object.fromEntries(recent.map((r, i) => [`c${i}`, String(r.goodscode)]));
+        const [both] = recent.length
+          ? await source.query(`${moved} and x.goodscode in (${Object.keys(codes).map((k) => `:${k}`).join(', ')})`,
+              { ...params, ...codes, toDate: source.storedUntil! })
+          : [{ n: 0 }];
+        total += n(today[0].n) - n(both.n);
+      }
+    }
+    return merged.slice(0, FLOW_LIMIT).map((r, i) => withStock({ ...r, goodscode: s(r.goodscode), seq: i + 1, all_rows: total }));
   }),
   // ── uBM972 매입처별 재고추이 ──
   'bm972': define('bm972', period(bizShape), async (source, user, p) => {
@@ -136,7 +179,7 @@ export const STOCKFLOW_REPORTS: Record<string, Report> = {
        order by bizname, x.bizcode`,
       { ...flowParams(p), ...scope.params },
     );
-    return rows.map((r) => withStock({ ...r, bizcode: s(r.bizcode) }));
+    return mergeBy(rows, 'bizcode').sort(orderBy('bizname', 'bizcode')).map((r) => withStock({ ...r, bizcode: s(r.bizcode) }));
   }),
   'bm973': byTime('bm973', 'm.day'),
   'bm974': byTime('bm974', 'substr(m.day, 1, 6)'),

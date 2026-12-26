@@ -9,6 +9,10 @@ export interface DataSource {
   /** `right`는 DuckDB에서 예약어, Oracle에서는 따옴표 없이 써야 한다 */
   rightTable: string;
   query(sql: string, params?: Params): Promise<Row[]>;
+  /** 분할 조회에만 있음: 저장소와 당일의 결과를 따로 돌려준다(한쪽만 읽으면 하나) */
+  parts?(sql: string, params?: Params): Promise<Row[][]>;
+  /** 분할 조회에만 있음: 저장소 기준일. toDate를 이 날로 주면 저장소만 읽는다 */
+  storedUntil?: string;
   /** 적재용: 결과를 나눠 읽는다 */
   stream(sql: string, params: Params, onRows: (rows: Row[]) => Promise<void>): Promise<void>;
   /** 샘플 원천에만 있음(시험에서 원천 자료를 바꿀 때) */

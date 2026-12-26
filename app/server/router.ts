@@ -57,10 +57,10 @@ export const SCREEN_ROUTING: Record<ScreenId, { duckdb: boolean; split?: boolean
   bm931: { duckdb: false },
   bm977: { duckdb: false },
   // 재고추이: 2018년부터 누계라 업무 DB에서는 느리다. 기간이 저장소 기준일 안이면 저장소
-  bm971: { duckdb: true },
-  bm972: { duckdb: true },
-  bm973: { duckdb: true },
-  bm974: { duckdb: true },
+  bm971: { duckdb: false, split: true },
+  bm972: { duckdb: false, split: true },
+  bm973: { duckdb: false, split: true },
+  bm974: { duckdb: false, split: true },
   bm978: { duckdb: false },
   bm486: { duckdb: false }, // 예금 테이블은 적재하지 않는다
   bm487: { duckdb: false },
@@ -190,6 +190,11 @@ const dayAfter = (ymd: string) =>
 export const useBranchIndex = (sql: string) =>
   /\bjoin branch\b/.test(sql) ? sql : sql.replace(/\b(\w+)\.sale_date between :fromDate/g, '$1.branchcode in (select branchcode from branch) and $&');
 const SHORT_DAYS = 31;
+/**
+ * 누계 조회(재고추이)는 입출 8종을 union한 뒤 결합한다. Oracle이 결합 조건을 union 안으로 밀어 넣으면
+ * 자료가 없는 하루에도 8초가 걸려(개발DB) 막는다(0.5초). 긴 기간에 붙이면 거꾸로 30초를 넘는다
+ */
+const noPushPredicate = (sql: string) => sql.replace('select', 'select /*+ no_push_pred */');
 const daysBetween = (from: string, to: string) => {
   const time = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
   return (time(to) - time(from)) / 86_400_000 + 1;
@@ -203,8 +208,9 @@ export function splitSource(live: DataSource, stored: DataSource, asOf: string) 
   const used = { stored: false, live: false };
   const fromLive = (sql: string, params: Params) => {
     used.live = true;
-    const short = daysBetween(String(params.fromDate), String(params.toDate)) <= SHORT_DAYS;
-    return live.query(short ? useBranchIndex(sql) : sql, params);
+    const short = daysBetween(String(params.startDate ?? params.fromDate), String(params.toDate)) <= SHORT_DAYS;
+    if (!short) return live.query(sql, params);
+    return live.query(/:startDate\b/.test(sql) ? noPushPredicate(sql) : useBranchIndex(sql), params);
   };
   const fromStored = (sql: string, params: Params) => {
     used.stored = true;
@@ -212,16 +218,22 @@ export function splitSource(live: DataSource, stored: DataSource, asOf: string) 
   };
   const source: DataSource = {
     ...live,
+    storedUntil: asOf,
     async query(sql, params) {
+      return (await source.parts!(sql, params)).flat();
+    },
+    async parts(sql, params) {
       const { fromDate, toDate } = params ?? {};
-      if (!/:fromDate\b/.test(sql) || !fromDate || !toDate) return live.query(sql, params);
-      if (String(toDate) <= asOf) return fromStored(sql, params!);
-      if (String(fromDate) > asOf) return fromLive(sql, params!);
+      if (!/:(fromDate|startDate)\b/.test(sql) || !fromDate || !toDate) return [await live.query(sql, params)];
+      // 누계 조회(재고추이)는 :startDate부터 읽는다. :fromDate는 전재고를 가르는 기준일 뿐이라 나누지 않는다
+      const lower = /:startDate\b/.test(sql) ? 'startDate' : 'fromDate';
+      if (String(toDate) <= asOf) return [await fromStored(sql, params!)];
+      if (String(params![lower]) > asOf) return [await fromLive(sql, params!)];
       const [old, recent] = await Promise.all([
         fromStored(sql, { ...params, toDate: asOf }),
-        fromLive(sql, { ...params, fromDate: dayAfter(asOf) }),
+        fromLive(sql, { ...params, [lower]: dayAfter(asOf) }),
       ]);
-      return [...old, ...recent];
+      return [old, recent];
     },
   };
   /** 실제로 읽은 곳 */
