@@ -28,6 +28,9 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 .btn:hover:not(:disabled) { border-color: #71717a; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn-primary { background: #e9fc87; border-color: #d3e85c; color: #18181b; font-weight: 700; }
+/* 로그인 버튼: 종로서적 로고 색. 마우스를 올려도 테두리를 같은 색으로 둔다 */
+.btn-brand { background: #062f6e; color: #fff; font-weight: 700; }
+.btn.btn-brand { border-color: #062f6e; }
 
 .ag-row.row-selected { background-color: #eaf7b4; }
 .ag-row.row-red { color: #b91c1c; }

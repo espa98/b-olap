@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
 import { menuFor, SCREENS, type Me, type ScreenId } from '../../shared/screens.ts';
 import { api, ApiError } from './api.ts';
-import logoIcon from './assets/logo.ico';
 import logoText from './assets/logo.png';
 import { Bm1011, Bm1012, Bm1013, Bm1014, Bm1015, Bm1016, Bm1023, Bm581, Bm589, Bm598 } from './screens/analysis.tsx';
 import { Bm593, Bm594, Bm595, Bm596, Bm597 } from './screens/trade.tsx';
@@ -93,7 +92,7 @@ function Login({ onDone }: { onDone: () => void }) {
         <p className="text-center font-semibold text-gray-600">종로서적 영업관리 조회 시스템</p>
         <input className="field" placeholder="아이디" aria-label="아이디" autoFocus required value={id} onChange={(e) => setId(e.target.value)} />
         <input className="field" type="password" placeholder="비밀번호" aria-label="비밀번호" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" className="btn btn-primary">로그인</button>
+        <button type="submit" className="btn btn-brand">로그인</button>
         <p role="alert" className="min-h-5 text-red-700">{message}</p>
         <p className="text-center text-xs text-gray-500">비밀번호 변경은 영업관리에서 하세요.</p>
       </form>
@@ -226,12 +225,7 @@ function Icon({ path }: { path?: string }) {
   );
 }
 
-/** 종로서적 표시: 아이콘 + 글자 로고. multiply로 흰 바탕을 배경에 녹인다 */
+/** 종로서적 글자 로고. multiply로 흰 바탕을 배경에 녹인다 */
 function Logo() {
-  return (
-    <span className="flex items-center gap-1">
-      <img src={logoIcon} alt="" className="size-[26px] shrink-0" />
-      <img src={logoText} alt="종로서적" className="h-[26px] mix-blend-multiply" />
-    </span>
-  );
+  return <img src={logoText} alt="종로서적" className="h-[26px] mix-blend-multiply" />;
 }
