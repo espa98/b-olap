@@ -3,9 +3,9 @@ import type { Row } from './screens.ts';
 
 /** 화면의 열 묶음: [항목, 머리글] */
 export const HOME_GROUPS = [
-  { title: '수불', columns: [['buy', '매입금액'], ['ret', '반품확정금액'], ['paid', '지불금액']] },
-  { title: '판매', columns: [['list', '정가판매금액'], ['sale', '실제판매금액'], ['discount', '할인금액']] },
-  { title: '회원', columns: [['joined', '신규가입자'], ['users', '사용자수'], ['saved', '적립금액'], ['used', '사용적립금']] },
+  { title: '수불현황', columns: [['buy', '매입금액'], ['ret', '반품확정금액'], ['paid', '지불금액']] },
+  { title: '판매현황', columns: [['list', '정가판매금액'], ['sale', '실제판매금액'], ['discount', '할인금액']] },
+  { title: '회원현황', columns: [['joined', '신규가입자'], ['users', '사용자수'], ['saved', '적립금액'], ['used', '사용적립금']] },
 ] as const;
 export const HOME_FIELDS = HOME_GROUPS.flatMap((g) => g.columns.map(([field]) => field));
 export interface HomeResult {

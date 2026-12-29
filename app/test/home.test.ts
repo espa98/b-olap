@@ -5,7 +5,7 @@ import { buildApp } from '../server/app.ts';
 import { sampleSetup, SAMPLE_PASSWORD, ymd } from '../server/db/sample.ts';
 import { duckDbSource, type DataSource } from '../server/db/source.ts';
 import { openWebDb } from '../server/webdb.ts';
-import { homeRange } from '../shared/home.ts';
+import { HOME_GROUPS, homeRange } from '../shared/home.ts';
 import type { Row } from '../shared/screens.ts';
 
 const today = new Date(2026, 11, 13);
@@ -102,4 +102,8 @@ test('지점별 신규가입자·사용자수·적립금액·사용적립금. �
     assert.ok(Number(body.total[f]) > 0, f);
     assert.equal(body.total[f], sum(body.rows, f));
   }
+});
+
+test('Home 표의 열 묶음 머리글', () => {
+  assert.deepEqual(HOME_GROUPS.map((g) => g.title), ['수불현황', '판매현황', '회원현황']);
 });

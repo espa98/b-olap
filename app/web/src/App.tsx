@@ -172,10 +172,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <header className="flex min-h-11 items-center gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-lg leading-6 font-bold">안녕하세요, {me.name}님</p>
-            <p className="truncate pl-[5px] font-semibold text-zinc-600">{branch} · {new Date().toLocaleDateString('ko-KR')}</p>
-          </div>
+          <p className="min-w-0 truncate pl-[5px] font-semibold text-zinc-600">{branch} · {new Date().toLocaleDateString('ko-KR')} · {me.name}</p>
           <div className="panel ml-auto flex shrink-0 items-center gap-3 rounded-full! py-1.5 pr-4 pl-1.5">
             <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-zinc-800 font-bold text-white">{me.name.slice(0, 1)}</span>
             {me.source === 'sample' && <span className="whitespace-nowrap rounded-full bg-orange-500 px-2.5 py-0.5 text-white">샘플 데이터</span>}
