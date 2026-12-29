@@ -16,9 +16,10 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 /* 반투명 둥근 패널: 탭 줄, 조회 조건, 상태 줄 */
 .panel { background: rgb(255 255 255 / 0.5); border-radius: var(--corner); }
 /* 왼쪽 메뉴와 화면 탭 */
-.pill { display: block; width: calc(100% - 20px); margin-left: auto; border-radius: var(--corner); background: rgb(255 255 255 / 0.42); padding: 5px 16px; text-align: center; cursor: pointer; }
-.pill:hover { background: rgb(255 255 255 / 0.75); }
-.pill[aria-current='true'] { background: #e9fc87; font-weight: 700; }
+.side { background: #103d40; color: #fff; border-radius: var(--corner); }
+.pill { display: block; width: calc(100% - 20px); margin-left: auto; border-radius: var(--corner); background: rgb(255 255 255 / 0.12); padding: 5px 16px; text-align: center; cursor: pointer; }
+.pill:hover { background: rgb(255 255 255 / 0.25); }
+.pill[aria-current='true'] { background: #e9fc87; color: #103d40; font-weight: 700; }
 .tab { cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; padding: 3px 1px; color: #52525b; }
 .tab:hover { color: #18181b; }
 .tab[aria-current='true'] { border-bottom-color: #18181b; color: #18181b; font-weight: 700; }

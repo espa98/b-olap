@@ -135,8 +135,8 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
 
   return (
     <div className="app-bg flex h-full gap-3 p-3">
-      <div className="flex w-44 shrink-0 flex-col gap-3">
-        <div className="flex h-12 shrink-0 items-center justify-center"><Logo /></div>
+      <div className="side flex w-44 shrink-0 flex-col gap-3 p-2">
+        <div className="flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white"><Logo /></div>
         <nav aria-label="메뉴 묶음" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto whitespace-nowrap [scrollbar-width:none]">
           {menu.map((m) => {
             const opened = !closed.includes(m.category);
@@ -144,7 +144,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
               <div key={m.category} className="flex shrink-0 flex-col gap-1">
                 <button
                   type="button" aria-expanded={opened} onClick={() => toggle(m.category)}
-                  className="flex cursor-pointer items-center gap-2 rounded-full px-3 py-0.5 font-bold text-zinc-600 hover:bg-white/50"
+                  className="flex cursor-pointer items-center gap-2 rounded-full px-3 py-0.5 font-bold text-white hover:bg-white/15"
                 >
                   <Icon path={ICONS[m.category]} />{m.category}
                 </button>
