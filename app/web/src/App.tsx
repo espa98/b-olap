@@ -37,6 +37,7 @@ import { Bm552, Bm553, Bm554, Bm555, Bm556, Bm557, Bm558, Bm559, Bm572, Bm574, B
 import { Bm551, Bm560, Bm561, Bm571, Bm573, Bm660 } from './screens/branch.tsx';
 import { Bm651 } from './screens/Bm651.tsx';
 import { Bm659 } from './screens/Bm659.tsx';
+import { Home } from './screens/Home.tsx';
 
 const PAGES = { bm2991: Bm2991, bm2992: Bm2992, bm2993: Bm2993, bm2994: Bm2994, bm2995: Bm2995, bm985: Bm985, bm986: Bm986, bm987: Bm987, bm811: Bm811, bm851: Bm851, bm852: Bm852, bm853: Bm853, bm854: Bm854, bm981: Bm981, bm982: Bm982, bm983: Bm983, bm166: Bm166, bm167: Bm167, bm168: Bm168, bm531: Bm531, bm532: Bm532, bm533: Bm533, bm123: Bm123, bm135: Bm135, bm713: Bm713, bm7113: Bm7113, bm755: Bm755, bm756: Bm756, bm753: Bm753, bm757: Bm757, bm758: Bm758, bm759: Bm759, bm761: Bm761, bm751: Bm751, bm760: Bm760, bm752: Bm752, bm772: Bm772, bm773: Bm773, bm774: Bm774, bm299: Bm299, bm706: Bm706, bm709: Bm709, bm410: Bm410, bm415: Bm415, bm450: Bm450, bm419: Bm419, bm423: Bm423, bm452: Bm452, bm459: Bm459, bm460: Bm460, bm461: Bm461, bm451: Bm451, bm453: Bm453, bm454: Bm454, bm455: Bm455, bm456: Bm456, bm457: Bm457, bm458: Bm458, bm486: Bm486, bm487: Bm487, bm488: Bm488, bm971: Bm971, bm972: Bm972, bm973: Bm973, bm974: Bm974, bm954: Bm954, bm955: Bm955, bm956: Bm956, bm923: Bm923, bm931: Bm931, bm977: Bm977, bm978: Bm978, bm951: Bm951, bm952: Bm952, bm953: Bm953, bm957: Bm957, bm251: Bm251, bm252: Bm252, bm254: Bm254, bm255: Bm255, bm256: Bm256, bm257: Bm257,
   bm351: Bm351, bm352: Bm352, bm354: Bm354, bm356: Bm356, bm357: Bm357,
@@ -104,15 +105,19 @@ function Login({ onDone }: { onDone: () => void }) {
 function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const [tabs, setTabs] = useState<ScreenId[]>([]);
   const [current, setCurrent] = useState<ScreenId>();
+  /** 첫 화면은 Home. 메뉴나 탭을 고르면 벗어난다 */
+  const [atHome, setAtHome] = useState(true);
+  const active = atHome ? undefined : current;
   const menu = menuFor(me.menu);
   const [group, setGroup] = useState(menu[0]?.groups[0]?.title);
   const screens = menu.flatMap((m) => m.groups).find((g) => g.title === group)?.screens ?? [];
-  /** 접어 둔 분류. 처음에는 모두 펼친다 */
-  const [closed, setClosed] = useState<string[]>([]);
+  /** 접어 둔 분류. 처음에는 모두 접는다 */
+  const [closed, setClosed] = useState<string[]>(() => menu.map((m) => m.category));
   const toggle = (category: string) =>
     setClosed((c) => (c.includes(category) ? c.filter((x) => x !== category) : [...c, category]));
   /** 탭을 고르면 그 화면이 속한 소묶음을 함께 편다 */
   const show = (id: ScreenId) => {
+    setAtHome(false);
     setCurrent(id);
     const category = menu.find((m) => m.groups.some((g) => g.screens.includes(id)));
     const owner = category?.groups.find((g) => g.screens.includes(id));
@@ -123,6 +128,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const open = (id: ScreenId) => {
     if (!tabs.includes(id)) api('audit', { body: { event: 'screen_open', screen: id } }).catch(() => {});
     setTabs((t) => (t.includes(id) ? t : [...t, id]));
+    setAtHome(false);
     setCurrent(id);
   };
   const close = (id: ScreenId) => {
@@ -138,6 +144,12 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
       <div className="side flex w-44 shrink-0 flex-col gap-3 p-2">
         <div className="flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white"><Logo /></div>
         <nav aria-label="메뉴 묶음" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto whitespace-nowrap [scrollbar-width:none]">
+          <button
+            type="button" aria-current={atHome} onClick={() => setAtHome(true)}
+            className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 py-0.5 font-bold text-white hover:bg-white/15 aria-[current=true]:bg-[#e9fc87] aria-[current=true]:text-[#103d40]"
+          >
+            <Icon path={ICONS.Home} />Home
+          </button>
           {menu.map((m) => {
             const opened = !closed.includes(m.category);
             return (
@@ -149,7 +161,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
                   <Icon path={ICONS[m.category]} />{m.category}
                 </button>
                 {opened && m.groups.map((g) => (
-                  <button key={g.title} type="button" className="pill" aria-current={g.title === group} onClick={() => setGroup(g.title)}>
+                  <button key={g.title} type="button" className="pill" aria-current={!atHome && g.title === group} onClick={() => { setAtHome(false); setGroup(g.title); }}>
                     {g.title}
                   </button>
                 ))}
@@ -170,29 +182,32 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
             <button type="button" className="cursor-pointer whitespace-nowrap hover:underline" onClick={onLogout}>로그아웃</button>
           </div>
         </header>
-        <nav aria-label={`${group ?? ''} 화면`} className="panel flex max-h-28 shrink-0 flex-wrap gap-x-6 gap-y-1 overflow-auto px-5 py-1.5">
-          {screens.map((id) => (
-            <button key={id} type="button" className="tab" aria-current={id === current} onClick={() => open(id)}>
-              {SCREENS[id].title}
-            </button>
-          ))}
-        </nav>
+        {!atHome && (
+          <nav aria-label={`${group ?? ''} 화면`} className="panel flex max-h-28 shrink-0 flex-wrap gap-x-6 gap-y-1 overflow-auto px-5 py-1.5">
+            {screens.map((id) => (
+              <button key={id} type="button" className="tab" aria-current={id === current} onClick={() => open(id)}>
+                {SCREENS[id].title}
+              </button>
+            ))}
+          </nav>
+        )}
         {tabs.length > 0 && (
           <div className="flex shrink-0 flex-wrap gap-1.5">
             {tabs.map((id) => (
-              <div key={id} className={`flex items-center gap-2 rounded-full border py-0.5 pr-2.5 pl-3.5 ${id === current ? 'border-zinc-800 bg-white font-bold' : 'border-transparent bg-white/45 hover:bg-white/75'}`}>
+              <div key={id} className={`flex items-center gap-2 rounded-full border py-0.5 pr-2.5 pl-3.5 ${id === active ? 'border-zinc-800 bg-white font-bold' : 'border-transparent bg-white/45 hover:bg-white/75'}`}>
                 <button type="button" className="cursor-pointer" onClick={() => show(id)}>{SCREENS[id].title}</button>
                 <button type="button" className="cursor-pointer text-zinc-500 hover:text-zinc-900" aria-label={`${SCREENS[id].title} 닫기`} onClick={() => close(id)}>×</button>
               </div>
             ))}
           </div>
         )}
-        {tabs.length === 0 && <p className="panel flex-1 p-6 text-zinc-600">{me.menu.length ? '메뉴에서 화면을 선택하세요.' : '접근할 수 있는 화면이 없습니다.'}</p>}
+        <main className={atHome ? 'flex min-h-0 flex-1 flex-col gap-1.5' : 'hidden'} aria-label="Home"><Home /></main>
+        {!atHome && tabs.length === 0 && <p className="panel flex-1 p-6 text-zinc-600">{me.menu.length ? '메뉴에서 화면을 선택하세요.' : '접근할 수 있는 화면이 없습니다.'}</p>}
         {tabs.map((id) => {
           const Page = PAGES[id];
           return (
-            <main key={id} className={id === current ? 'flex min-h-0 flex-1 flex-col' : 'hidden'} aria-label={SCREENS[id].title}>
-              <Page me={me} active={id === current} />
+            <main key={id} className={id === active ? 'flex min-h-0 flex-1 flex-col' : 'hidden'} aria-label={SCREENS[id].title}>
+              <Page me={me} active={id === active} />
             </main>
           );
         })}
@@ -203,6 +218,7 @@ function Frame({ me, onLogout }: { me: Me; onLogout: () => void }) {
 
 /** 왼쪽 메뉴 분류별 선 아이콘(24×24) */
 const ICONS: Record<string, string> = {
+  Home: 'M3 11l9-8 9 8M5 10v11h14V10',
   수불관리: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
   판매관리: 'M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01',
   지불관리: 'M3 6h18v12H3zM3 10h18M7 15h4',

@@ -10,7 +10,7 @@ const theme = themeQuartz.withParams({
   accentColor: '#4d5d0a',
   backgroundColor: '#fbfbfc',
   headerBackgroundColor: '#e7e7ea',
-  borderColor: '#d4d4d8',
+  borderColor: '#b4b4bc',
   wrapperBorderRadius: 'var(--corner)',
   columnBorder: true,
   headerColumnBorder: true,

@@ -9,6 +9,7 @@ import { SCREENS, type Me, type QueryResult, type ScreenId } from '../shared/scr
 import { checkLogin, HttpError, loadUser, requireScreen, type User } from './auth.ts';
 import type { DataSource } from './db/source.ts';
 import { findBody, find, maskName } from './find.ts';
+import { home, homeParams } from './home.ts';
 import { REPORTS } from './reports.ts';
 import { route } from './router.ts';
 import type { Warehouse } from './etl/warehouse.ts';
@@ -127,6 +128,15 @@ export async function buildApp(
     if (body.target === 'member') {
       webdb.audit('find', user.empNo, request.ip, { target: body.target, q: maskName(body.q), rows: result.rows.length });
     }
+    return result;
+  });
+
+  app.get('/api/home', async (request) => {
+    const user = await currentUser(request);
+    const started = Date.now();
+    const params = homeParams.parse(request.query);
+    const result = await home(source, user, params);
+    webdb.audit('query', user.empNo, request.ip, { path: 'home', params, rows: result.rows.length, ms: Date.now() - started });
     return result;
   });
 

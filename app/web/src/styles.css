@@ -33,6 +33,8 @@ body { font-family: Pretendard, 'Malgun Gothic', sans-serif; font-size: 13px; co
 .btn-brand { background: #062f6e; color: #fff; font-weight: 700; }
 .btn.btn-brand { border-color: #062f6e; }
 
+/* Home 표의 세로선. 오른쪽 끝 열에는 긋지 않는다(두 번째 머리글 줄의 끝 칸 포함) */
+.home-table :is(th, td):not(:last-child) { border-right: 1px solid #b4b4bc; }
 .ag-row.row-selected { background-color: #eaf7b4; }
 .ag-row.row-red { color: #b91c1c; }
 .ag-row.row-sub { font-weight: 700; background-color: #f4f4f5; }

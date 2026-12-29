@@ -66,10 +66,10 @@ export function sampleSetup(today = new Date()) {
     await run(`create table locate_base (branchcode varchar, locate_code varchar, stand_info varchar, section_code varchar, stand_code varchar, layer_no varchar, layer_sort varchar, layer_name varchar)`);
     await insert('locate_base', [['201', 'A01', '샘플서가 A-1', 'A', '01', '1', '1', '문학'], ['201', 'A02', '샘플서가 A-2', 'A', '02', '1', '2', '경제'], ['201', 'B01', '샘플평대 B-1', 'B', '01', '2', '1', '평대'], ['202', 'B01', '샘플평대 C-1', 'B', '01', '1', '1', '평대']]);
 
-    await run(`create table membermanage (mem_no varchar, name varchar, tel varchar, hp varchar, birth varchar, div varchar, point integer, reg_date varchar)`);
+    await run(`create table membermanage (mem_no varchar, name varchar, tel varchar, hp varchar, birth varchar, div varchar, point integer, reg_date varchar, branchcode varchar)`);
     await insert(
       'membermanage',
-      Array.from({ length: 30 }, (_, i) => [`M${String(i + 1).padStart(5, '0')}`, `가상회원${i + 1}`, tel(i, 9000), `010-0000-${String(i + 1).padStart(4, '0')}`, `19${String(60 + i)}0101`, String(i % 3), 1000 * i, '20200101']),
+      Array.from({ length: 30 }, (_, i) => [`M${String(i + 1).padStart(5, '0')}`, `가상회원${i + 1}`, tel(i, 9000), `010-0000-${String(i + 1).padStart(4, '0')}`, `19${String(60 + i)}0101`, String(i % 3), 1000 * i, i < 4 ? ymd(today) : '20200101', i % 2 ? '202' : '201']),
     );
 
     await run(`create table goods (goodscode varchar, barcode varchar, name varchar, pubcode varchar, writer varchar, price integer, book_or_not varchar, oncate1_code varchar, oncate2_code varchar, translator varchar, pub_date varchar, soldout_flag varchar, reg_date varchar, mod_date varchar)`);
